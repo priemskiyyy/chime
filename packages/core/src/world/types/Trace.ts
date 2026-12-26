@@ -1,0 +1,48 @@
+import type { Change } from "src/world/types/Change";
+import type { Command } from "src/world/types/Command";
+import type { Delivery } from "src/world/types/Delivery";
+import type { HandlerCall } from "src/world/types/HandlerCall";
+import type { Observation } from "src/world/types/Observation";
+import type { PermissionNote } from "src/world/types/PermissionNote";
+import type { SdkCall } from "src/world/types/SdkCall";
+import type { TimerMode } from "src/world/types/TimerMode";
+import type { Truth } from "src/world/types/Truth";
+
+export type Trace = {
+  timers: TimerMode;
+  calls: SdkCall[];
+  changes: Change[];
+  commands: Command[];
+  observations: Observation[];
+  notes: PermissionNote[];
+  deliveries: Delivery[];
+  handlerCalls: HandlerCall[];
+  background: { delivery: number; tick: number; disposed: boolean }[];
+  received: { tick: number; delivery: number; origin: string }[];
+  stuck: { step: number; command: number; op: string }[];
+  retried: Map<number, number>;
+  discarded: Set<number>;
+  disposal: { tick: number } | null;
+  finale: {
+    clock: number;
+    pending: number;
+    able: boolean;
+    settled: {
+      permission: string;
+      token: string | null;
+      badge: number | null;
+      truth: Truth;
+    };
+  } | null;
+  leaks: {
+    timers: number | null;
+    executionListeners: number;
+    unhandled: string[];
+  };
+  consumes: {
+    tick: number;
+    code: string | null;
+    live: boolean;
+    disposed: boolean;
+  }[];
+};
