@@ -1,0 +1,20 @@
+node_modules/
+.idea/
+.DS_Store
+.env
+.env.*
+!.env.example
+dist/
+.expo/
+coverage/
+*.tgz
+.artifacts/
+examples/*/ios/
+examples/*/android/
+docs/.vitepress/cache/
+
+# pnpm store created by the packed-consumer check
+.pnpm-store/
+
+# Local notes
+tasks/
