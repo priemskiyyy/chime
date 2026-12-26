@@ -1,0 +1,55 @@
+import type { NotificationRef } from "@priemskiyyy/chime";
+import {
+  useChime,
+  useChimeStatus,
+  useNotificationEvent,
+} from "@priemskiyyy/chime-react";
+import { useCallback, useEffect, useState } from "react";
+
+import { useLab } from "src/hooks/useLab";
+import { useObservable } from "src/hooks/useObservable";
+import { settle } from "src/utils/settle";
+
+/** What the OS shows and has scheduled for Relay, read once the Chime is active, after each action that calls `refresh`, whenever a notification is received and whenever the app changes visibility. A notification that fires while the app is not running raises no event, so `read` asks the OS for an action that must not trust the last lists, and does not store what it reads. A failed read is an empty list. */
+export const useNotificationLists = () => {
+  const chime = useChime();
+  const status = useChimeStatus();
+  const { execution } = useLab();
+  const { visibility } = useObservable(execution);
+
+  const [lists, setLists] = useState<{
+    shown: NotificationRef[];
+    scheduled: NotificationRef[];
+  }>({ shown: [], scheduled: [] });
+
+  const read = useCallback(async () => {
+    const [shown, scheduled] = await Promise.all([
+      chime.displayed.list(),
+      chime.scheduled.list(),
+    ]);
+
+    return {
+      shown: shown.status === "ready" ? shown.value.refs : [],
+      scheduled: scheduled.status === "ready" ? scheduled.value.refs : [],
+    };
+  }, [chime]);
+
+  const refresh = useCallback(() => {
+    settle(read().then(setLists));
+  }, [read]);
+
+  // The event fires while the OS is still presenting, before it lists the notification: read once that has finished.
+  useNotificationEvent("received", () => {
+    setTimeout(refresh, 0);
+  });
+
+  useEffect(() => {
+    if (status.state !== "active") {
+      return;
+    }
+
+    refresh();
+  }, [status.state, visibility, refresh]);
+
+  return { ...lists, refresh, read };
+};
