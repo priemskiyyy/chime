@@ -1,0 +1,61 @@
+{
+  "name": "@priemskiyyy/chime-onesignal",
+  "version": "0.1.0",
+  "description": "OneSignal adapter for Chime: subscription discovery, foreground handling and click actions over the initialized react-native-onesignal module you inject.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/priemskiyyy/chime.git",
+    "directory": "packages/adapters/onesignal"
+  },
+  "bugs": {
+    "url": "https://github.com/priemskiyyy/chime/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint:typescript": "tsc --noEmit",
+    "lint:eslint": "eslint src",
+    "test:unit": "vitest run --root ../../.. --project onesignal"
+  },
+  "peerDependencies": {
+    "@priemskiyyy/chime": ">=0.1.0 <0.2",
+    "react-native-onesignal": ">=5.5.0 <6"
+  },
+  "peerDependenciesMeta": {
+    "react-native-onesignal": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@priemskiyyy/chime": "workspace:*"
+  },
+  "keywords": [
+    "onesignal",
+    "push-notifications",
+    "notifications",
+    "react-native",
+    "typescript",
+    "chime",
+    "adapter"
+  ],
+  "homepage": "https://priemskiyyy.github.io/chime/"
+}
