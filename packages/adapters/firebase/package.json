@@ -1,0 +1,66 @@
+{
+  "name": "@priemskiyyy/chime-firebase",
+  "version": "0.1.0",
+  "description": "Firebase Cloud Messaging adapter for Chime: push registration and delivery over the React Native Firebase messaging exports you inject, paired with a presenter such as Notifee.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/priemskiyyy/chime.git",
+    "directory": "packages/adapters/firebase"
+  },
+  "bugs": {
+    "url": "https://github.com/priemskiyyy/chime/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint:typescript": "tsc --noEmit",
+    "lint:eslint": "eslint src",
+    "test:unit": "vitest run --root ../../.. --project firebase"
+  },
+  "peerDependencies": {
+    "@priemskiyyy/chime": ">=0.1.0 <0.2",
+    "@react-native-firebase/messaging": ">=26.4.0 <27",
+    "@react-native-firebase/app": ">=26.4.0 <27"
+  },
+  "peerDependenciesMeta": {
+    "@react-native-firebase/messaging": {
+      "optional": true
+    },
+    "@react-native-firebase/app": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@priemskiyyy/chime": "workspace:*"
+  },
+  "keywords": [
+    "firebase",
+    "fcm",
+    "firebase-cloud-messaging",
+    "push-notifications",
+    "react-native",
+    "typescript",
+    "chime",
+    "adapter"
+  ],
+  "homepage": "https://priemskiyyy.github.io/chime/"
+}
