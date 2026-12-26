@@ -1,0 +1,389 @@
+import { ChimeError } from "src/utils/ChimeError";
+import type { DiagnosticCode } from "src/types/DiagnosticCode";
+import type { ConsumerOptions } from "src/types/ConsumerOptions";
+import type { ConsumerRegistration } from "src/types/ConsumerRegistration";
+import type { Failure } from "src/types/Failure";
+import type { HandlingContext } from "src/types/HandlingContext";
+import type { InteractionSummary } from "src/types/InteractionSummary";
+import type { InteractionAdmission } from "src/types/internal/InteractionAdmission";
+import type { ValidatedInteraction } from "src/types/internal/ValidatedInteraction";
+import { ValueStore } from "src/utils/common/ValueStore";
+import { isExpired } from "src/utils/common/isExpired";
+import { noop } from "src/utils/common/noop";
+import { waitFor } from "src/utils/common/waitFor";
+
+type RecordEntry<TInteraction> = {
+  summary: InteractionSummary;
+  value: TInteraction;
+  admission: InteractionAdmission;
+};
+type Consumer<TInteraction> = {
+  ready: boolean;
+  scope: string | null;
+  handler: (
+    interaction: TInteraction,
+    context: HandlingContext,
+  ) => void | Promise<void>;
+};
+type Attempt<TInteraction> = {
+  record: RecordEntry<TInteraction>;
+  controller: AbortController;
+};
+
+export class InteractionCoordinator<
+  TInteraction extends Pick<
+    ValidatedInteraction,
+    "type" | "interaction" | "captured"
+  > & {
+    kind: "press" | "action";
+    execution: "foreground";
+  },
+> {
+  #records = new Map<string, RecordEntry<TInteraction>>();
+  #consumer: Consumer<TInteraction> | null = null;
+  #attempt: Attempt<TInteraction> | null = null;
+  #enabled = false;
+  #disposed = false;
+  #store;
+  #options;
+
+  constructor(options: {
+    capacity: number;
+    timeout: number;
+    now: () => number;
+    report: (code: DiagnosticCode) => void;
+  }) {
+    this.#options = options;
+
+    const summaries: InteractionSummary[] = [];
+
+    Object.freeze(summaries);
+    this.#store = new ValueStore<InteractionSummary[]>(summaries, () =>
+      options.report("observer.failed"),
+    );
+  }
+
+  get = () => this.#store.get();
+  subscribe = (listener: () => void) => this.#store.subscribe(listener);
+
+  admit = (
+    interaction: TInteraction,
+    admission: InteractionAdmission,
+  ): { status: "accepted" } | Failure => {
+    if (isExpired(admission.expires, this.#options.now())) {
+      return this.#failure("EXPIRED");
+    }
+
+    for (const record of this.#records.values()) {
+      if (
+        record.summary.state !== "handling" &&
+        isExpired(record.admission.expires, this.#options.now())
+      ) {
+        this.#expire(record);
+      }
+    }
+
+    if (this.#records.size >= this.#options.capacity) {
+      return this.#failure("QUEUE_OVERFLOW");
+    }
+
+    this.#records.set(interaction.interaction.id, {
+      value: interaction,
+      admission,
+      summary: {
+        id: interaction.interaction.id,
+        type: interaction.type,
+        kind: interaction.kind,
+        state: "pending",
+        captured: interaction.captured,
+        attempts: 0,
+        reason: null,
+      },
+    });
+    this.#publish();
+    this.#pump();
+
+    return { status: "accepted" };
+  };
+
+  enable = (mode: "open" | "held" | "abandoned") => {
+    this.#enabled = mode === "open";
+
+    if (mode === "abandoned") {
+      this.#invalidate();
+    }
+
+    this.#pump();
+  };
+
+  consume = (
+    handler: Consumer<TInteraction>["handler"],
+    options: ConsumerOptions,
+  ): ConsumerRegistration => {
+    if (this.#disposed) {
+      throw new ChimeError({
+        code: "DISPOSED",
+        operation: "interactions.consume",
+      });
+    }
+
+    if (this.#consumer !== null) {
+      throw new ChimeError({
+        code: "INTERACTION_CONSUMER_CONFLICT",
+        operation: "interactions.consume",
+      });
+    }
+
+    const consumer: Consumer<TInteraction> = {
+      handler,
+      ready: options.ready,
+      scope: options.scope ?? null,
+    };
+
+    this.#consumer = consumer;
+    this.#pump();
+
+    return {
+      update: (next) => {
+        if (this.#consumer !== consumer) {
+          return;
+        }
+
+        const scope = next.scope ?? null;
+
+        if (next.ready === consumer.ready && scope === consumer.scope) {
+          return;
+        }
+
+        const invalidated = !next.ready || scope !== consumer.scope;
+
+        consumer.ready = next.ready;
+        consumer.scope = scope;
+
+        if (invalidated) {
+          this.#invalidate();
+        }
+
+        this.#pump();
+      },
+      dispose: () => {
+        if (this.#consumer !== consumer) {
+          return;
+        }
+
+        this.#consumer = null;
+        this.#invalidate();
+      },
+    };
+  };
+
+  retry = async (
+    id: string,
+    options: { uncertain?: boolean } = {},
+  ): Promise<{ status: "pending" } | Failure> => {
+    if (this.#disposed) {
+      return this.#failure("DISPOSED");
+    }
+
+    const record = this.#records.get(id);
+
+    if (
+      record === undefined ||
+      record.summary.state === "handling" ||
+      record.summary.state === "pending"
+    ) {
+      return this.#failure("NOT_CURRENT");
+    }
+
+    if (record.summary.state === "uncertain" && options.uncertain !== true) {
+      return this.#failure("OUTCOME_UNKNOWN");
+    }
+
+    if (isExpired(record.admission.expires, this.#options.now())) {
+      this.#expire(record);
+      this.#publish();
+
+      return this.#failure("EXPIRED");
+    }
+
+    record.summary = { ...record.summary, state: "pending", reason: null };
+    this.#publish();
+    this.#pump();
+
+    return { status: "pending" };
+  };
+
+  discard = async (id: string): Promise<{ status: "discarded" } | Failure> => {
+    if (this.#disposed) {
+      return this.#failure("DISPOSED");
+    }
+
+    const record = this.#records.get(id);
+
+    if (record === undefined || record.summary.state === "handling") {
+      return this.#failure("NOT_CURRENT");
+    }
+
+    this.#records.delete(id);
+    this.#publish();
+
+    return { status: "discarded" };
+  };
+
+  dispose = () => {
+    this.#disposed = true;
+    this.#consumer = null;
+    this.#invalidate();
+    this.#store.close();
+    this.#records.clear();
+  };
+
+  #invalidate() {
+    const attempt = this.#attempt;
+
+    if (attempt === null) {
+      return;
+    }
+
+    this.#attempt = null;
+    attempt.record.summary = {
+      ...attempt.record.summary,
+      state: "uncertain",
+      reason: "OUTCOME_UNKNOWN",
+    };
+    attempt.controller.abort();
+    this.#publish();
+    this.#options.report("interaction.uncertain");
+  }
+
+  #pump() {
+    const consumer = this.#consumer;
+
+    if (
+      !this.#enabled ||
+      this.#attempt !== null ||
+      consumer === null ||
+      !consumer.ready
+    ) {
+      return;
+    }
+
+    const record = this.#next();
+
+    if (record === null) {
+      return;
+    }
+
+    this.#start(consumer, record);
+  }
+
+  #next() {
+    for (const record of this.#records.values()) {
+      if (record.summary.state !== "pending") {
+        continue;
+      }
+
+      if (isExpired(record.admission.expires, this.#options.now())) {
+        this.#expire(record);
+        this.#publish();
+        continue;
+      }
+
+      return record;
+    }
+
+    return null;
+  }
+
+  #expire(record: RecordEntry<TInteraction>) {
+    this.#records.delete(record.summary.id);
+    this.#options.report("interaction.expired");
+  }
+
+  #start(consumer: Consumer<TInteraction>, record: RecordEntry<TInteraction>) {
+    const attempt: Attempt<TInteraction> = {
+      record,
+      controller: new AbortController(),
+    };
+
+    this.#attempt = attempt;
+    record.summary = {
+      ...record.summary,
+      state: "handling",
+      attempts: record.summary.attempts + 1,
+    };
+    this.#publish();
+
+    // A subscriber may have disposed the consumer or the Chime, which abandoned this attempt.
+    if (this.#attempt !== attempt) {
+      return;
+    }
+
+    const context: HandlingContext = {
+      signal: attempt.controller.signal,
+      idempotency: record.admission.idempotency,
+    };
+
+    waitFor(
+      () => consumer.handler(record.value, context),
+      { timeout: this.#options.timeout },
+      "interactions.handle",
+      "unknown",
+      attempt.controller.signal,
+    )
+      .then((result) => this.#settle(attempt, result))
+      .catch(noop);
+  }
+
+  #settle(
+    attempt: Attempt<TInteraction>,
+    result: { status: "completed"; value: void } | Failure,
+  ) {
+    if (this.#attempt !== attempt) {
+      return;
+    }
+
+    const { record, controller } = attempt;
+
+    this.#attempt = null;
+
+    if (result.status === "completed") {
+      this.#records.delete(record.summary.id);
+      this.#options.report("interaction.completed");
+    } else {
+      const timedOut = result.error.code === "TIMEOUT";
+
+      record.summary = {
+        ...record.summary,
+        state: timedOut ? "uncertain" : "failed",
+        reason: timedOut ? "OUTCOME_UNKNOWN" : "HANDLER_FAILED",
+      };
+      controller.abort();
+      this.#options.report(
+        timedOut ? "interaction.uncertain" : "interaction.failed",
+      );
+    }
+
+    this.#publish();
+    this.#pump();
+  }
+
+  #publish() {
+    const summaries = [...this.#records.values()].map(({ summary }) =>
+      Object.freeze({
+        ...summary,
+        captured: Object.freeze({ ...summary.captured }),
+      }),
+    );
+
+    Object.freeze(summaries);
+    this.#store.set(summaries);
+  }
+
+  #failure(code: ChimeError["code"]): Failure {
+    return {
+      status: "failed",
+      error: new ChimeError({ code, operation: "interactions" }),
+    };
+  }
+}
