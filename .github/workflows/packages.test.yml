@@ -1,0 +1,105 @@
+name: packages-test
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  push:
+    branches:
+      - "main"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+
+# Named, not derived from the workflow: when publish calls this workflow, every
+# called workflow shares the caller's name and they would cancel each other.
+concurrency:
+  group: packages-test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: packages-test (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22.18.0", "24"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Linting Typescript
+        run: pnpm lint:typescript
+
+      - name: Linting Eslint
+        run: pnpm lint:eslint
+
+      - name: Lint rule probes
+        run: pnpm test:lint
+
+      # Every provider SDK is faked in process, so the whole suite runs here
+      # with no device, no service and no credentials. Passing it says the
+      # JavaScript mapping is right, not that a notification was shown.
+      - name: Unit tests and coverage
+        run: pnpm test:coverage
+
+      # Line coverage cannot see a guard that was quietly removed, so the paths
+      # where a wrong answer is silent are mutated instead.
+      - name: Mutation tests
+        run: pnpm test:mutation
+
+  react-floor:
+    name: packages-test (react floor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      # The lockfile pins one React for the whole workspace. A root override to
+      # the floor of the react package's peer range replaces react and react-dom
+      # for every project, so the hooks and the example render on one copy of the
+      # oldest React the range allows. It installs without the setup action
+      # because a second install would leave the pinned copy in the store, and it
+      # changes the lockfile in place and commits nothing.
+      - name: Install React at the peer floor
+        run: |
+          floor=$(node -p "require('./packages/react/package.json').peerDependencies.react.match(/\d+\.\d+\.\d+/)[0]")
+          sed -i "s/^overrides:$/overrides:\n  react: $floor\n  react-dom: $floor/" pnpm-workspace.yaml
+          pnpm install --no-frozen-lockfile
+          test "$(ls node_modules/.pnpm | grep -cE '^react(-dom)?@')" -eq 2
+          test -d "node_modules/.pnpm/react@$floor"
+          test -d "node_modules/.pnpm/react-dom@${floor}_react@$floor"
+
+      - name: Test the React package and the example
+        run: pnpm exec vitest run --project react --project examples
