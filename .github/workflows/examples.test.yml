@@ -1,0 +1,65 @@
+name: examples-test
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "vitest.config.ts"
+      - ".github/actions/setup/**"
+      - ".github/workflows/examples.test.yml"
+      - "examples/**"
+      - "packages/**"
+  push:
+    branches:
+      - "main"
+    paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "vitest.config.ts"
+      - ".github/actions/setup/**"
+      - ".github/workflows/examples.test.yml"
+      - "examples/**"
+      - "packages/**"
+
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+
+concurrency:
+  group: examples-test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  bundle:
+    name: examples-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+
+      - name: Build packages
+        run: pnpm build
+
+      # The tour runs the app on the simulated phone. It is not a device test.
+      - name: Run the Expo tour
+        run: pnpm test:examples
+
+      # Metro resolves the example against the packages as they ship. A bundle
+      # that exports says the imports resolve, not that anything ran on a device.
+      - name: Export the Expo bundles
+        run: pnpm test:metro
+
+      - name: Export the Expo web bundle
+        run: pnpm --filter example-expo build
