@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+dist
+node_modules
+coverage
+.idea
+.artifacts
+tasks
+examples/*/ios
+examples/*/android
+docs/.vitepress/cache
