@@ -1,0 +1,66 @@
+{
+  "name": "@priemskiyyy/chime-expo",
+  "version": "0.1.0",
+  "description": "Expo adapter for Chime: push registration, permission, local display, one-shot scheduling and interactions over the expo-notifications and expo-task-manager modules you inject.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/priemskiyyy/chime.git",
+    "directory": "packages/adapters/expo"
+  },
+  "bugs": {
+    "url": "https://github.com/priemskiyyy/chime/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint:typescript": "tsc --noEmit",
+    "lint:eslint": "eslint src",
+    "test:unit": "vitest run --root ../../.. --project expo"
+  },
+  "peerDependencies": {
+    "@priemskiyyy/chime": ">=0.1.0 <0.2",
+    "expo-notifications": ">=57.0.0 <58",
+    "expo-task-manager": ">=57.0.0 <58"
+  },
+  "peerDependenciesMeta": {
+    "expo-notifications": {
+      "optional": true
+    },
+    "expo-task-manager": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@priemskiyyy/chime": "workspace:*"
+  },
+  "keywords": [
+    "expo",
+    "expo-notifications",
+    "push-notifications",
+    "notifications",
+    "react-native",
+    "typescript",
+    "chime",
+    "adapter"
+  ],
+  "homepage": "https://priemskiyyy.github.io/chime/"
+}
