@@ -1,0 +1,24 @@
+packages:
+  - packages/*
+  - packages/adapters/*
+  - examples/*
+
+# A release younger than a day is not installed, so a compromised publish has
+# time to be caught before it reaches this workspace.
+minimumReleaseAge: 1440
+
+allowBuilds:
+  # The provider SDKs are here for their types and tests only. None of their
+  # install scripts, binaries or generated code is ever run.
+  "@firebase/util": false
+  esbuild: true
+  protobufjs: false
+
+# Known holes in what the examples and the tools bring along.
+overrides:
+  cross-spawn@7: ^7.1.1
+  node-forge@1: ^1.4.1
+  shell-quote@1: ^1.11.0
+  vite@8: ~8.3.8
+  vitepress>vite: 6.4.6
+  websocket-driver@0.7: ^0.8.3
