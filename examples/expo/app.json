@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Relay",
+    "slug": "chime-relay",
+    "version": "0.1.0",
+    "scheme": "relay",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "bundleIdentifier": "dev.chime.example"
+    },
+    "android": {
+      "package": "dev.chime.example"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": ["expo-notifications"]
+  }
+}
