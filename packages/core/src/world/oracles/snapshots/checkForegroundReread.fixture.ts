@@ -1,0 +1,66 @@
+import { violate } from "src/world/oracles/violate.fixture";
+import { getExecutionChange } from "src/world/trace/getExecutionChange.fixture";
+import { isPermissionReadOpen } from "src/world/trace/permission/isPermissionReadOpen.fixture";
+import type { Trace } from "src/world/types/Trace";
+import type { Violation } from "src/world/types/Violation";
+
+export const checkForegroundReread = (trace: Trace): Violation[] => {
+  const violations: Violation[] = [];
+  const disposal = trace.disposal?.tick ?? Infinity;
+  let visibility = "active";
+
+  for (const change of trace.changes) {
+    if (change.what !== "execution") {
+      continue;
+    }
+
+    const before = visibility;
+
+    visibility = getExecutionChange(change.value).visibility;
+
+    const resumed =
+      visibility === "active" &&
+      (before === "inactive" || before === "background");
+
+    const active = trace.commands.some(
+      ({ op, resolved }) =>
+        op === "start" &&
+        resolved?.outcome.status === "active" &&
+        resolved.tick < change.tick,
+    );
+
+    if (!resumed || !active || change.tick > disposal) {
+      continue;
+    }
+
+    const next = [
+      ...trace.changes.map(({ tick }) => tick),
+      ...trace.commands.map(({ issued }) => issued),
+      ...trace.deliveries.map(({ tick }) => tick),
+      ...trace.observations.map(({ tick }) => tick),
+    ].filter((tick) => tick > change.tick);
+
+    const limit = Math.min(...next);
+
+    const read = trace.calls.some(
+      (call) =>
+        call.op === "permission.read" &&
+        call.invoked > change.tick &&
+        call.invoked < limit,
+    );
+
+    if (read || isPermissionReadOpen(trace, change.tick)) {
+      continue;
+    }
+
+    violations.push(
+      violate(
+        "foreground.no-reread",
+        null,
+        `the app came back from ${before} (tick ${change.tick}) and the runtime never read the permission again`,
+      ),
+    );
+  }
+
+  return violations;
+};
