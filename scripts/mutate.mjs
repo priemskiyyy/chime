@@ -1,183 +1,271 @@
-import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
+import path from "node:path";
+import { performance } from "node:perf_hooks";
+import { clearTimeout, setTimeout } from "node:timers";
+import { mutants } from "./mutants.mjs";
+import { workspace } from "./packages.mjs";
 
-const workspace = fileURLToPath(new URL("..", import.meta.url));
+// `pnpm test:mutation expo` runs only the mistakes that say so, or that are in a file with that name.
+const [, , wanted = ""] = process.argv;
 
-const mutations = [
-  {
-    name: "Adapter capability conformance",
-    file: "packages/adapters/onesignal/src/oneSignal.ts",
-    before: '        "push.refresh",',
-    after: "",
-    test: "packages/adapters/onesignal/src/conformance.test.ts",
-    pattern: "construction is cold",
-  },
-  {
-    name: "Core generation fence",
-    file: "packages/core/src/utils/Chime.ts",
-    before:
-      "generation === this.#acquisition.generation &&\n      !this.#disposal.signal.aborted",
-    after: "!this.#disposal.signal.aborted",
-    test: "packages/core/src/utils/Chime.recovery.test.ts",
-    pattern: "failed startup generation",
-  },
-  {
-    name: "Interaction expiry fence",
-    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
-    before:
-      "      if (isExpired(record.admission.expires, this.#options.now())) {\n        this.#expire(record);\n        this.#publish();\n        continue;",
-    after:
-      "      if (false) {\n        this.#expire(record);\n        this.#publish();\n        continue;",
-    test: "packages/core/src/utils/Chime.interactions.test.ts",
-    pattern: "queue capacity and expiry",
-  },
-  {
-    name: "Consumer scope invalidation",
-    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
-    before: "!next.ready || scope !== consumer.scope;",
-    after: "!next.ready;",
-    test: "packages/core/src/utils/Chime.foreground.test.ts",
-    pattern: "scope replacement fences",
-  },
-  {
-    name: "Combine interaction authority",
-    file: "packages/core/src/utils/combine.ts",
-    before: "          interaction: noop,\n",
-    after: "",
-    test: "packages/core/src/utils/combine.test.ts",
-    pattern: "transport interaction is dropped",
-  },
-  {
-    name: "Native uncertainty fence",
-    file: "packages/core/src/utils/internal/operations/Lane.ts",
-    before: 'if (this.#unresolved) {\n      return { status: "blocked" };',
-    after: 'if (false) {\n      return { status: "blocked" };',
-    test: "packages/core/src/utils/Chime.reconciliation.test.ts",
-    pattern: "native timeout is unknown",
-  },
-  {
-    name: "Queued cancellation",
-    file: "packages/core/src/utils/internal/operations/Lane.ts",
-    before:
-      'if (turn.status === "failed") {\n        return { status: "refused", error: turn.error };\n      }\n\n      return execution;',
-    after:
-      'if (false) {\n        return { status: "refused", error: turn.error };\n      }\n\n      return execution;',
-    test: "packages/core/src/utils/Chime.recovery.test.ts",
-    pattern: "cancellation and deadlines",
-  },
-  {
-    name: "Permission gate",
-    file: "packages/core/src/utils/internal/operations/NativeOperations.ts",
-    before: "if (!(await this.#options.readDenied(guard, baseline))) {",
-    after: "if (true) {",
-    test: "packages/core/src/utils/Chime.gate.test.ts",
-    pattern: "a denied permission fails display",
-  },
-  {
-    name: "Stale permission cache",
-    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
-    before:
-      "    if (!this.#options.supported) {\n      return false;\n    }\n\n    const read = await waitFor(",
-    after:
-      '    if (!this.#options.supported) {\n      return false;\n    }\n\n    if (this.get().status !== "uninitialized" && this.get().authorization !== "denied") {\n      return false;\n    }\n\n    const read = await waitFor(',
-    test: "packages/core/src/world/world.fuzz.test.ts",
-    pattern: "the world is the oracle",
-  },
-  {
-    name: "Denial newer than the command",
-    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
-    before: "      this.#commits > baseline &&\n",
-    after: "",
-    test: "packages/core/src/world/world.findings.test.ts",
-    pattern: "snapshot taken while a prompt was open",
-  },
-  {
-    name: "Permission gate bound",
-    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
-    before: '    if (read.status === "failed") {\n      return false;\n    }',
-    after: '    if (read.status === "failed") {\n      return true;\n    }',
-    test: "packages/core/src/utils/Chime.gate.test.ts",
-    pattern: "gate's bound",
-  },
-  {
-    name: "Transient inactive keeps a running handler",
-    file: "packages/core/src/utils/internal/runtime/Ingress.ts",
-    before:
-      'if (this.#execution.visibility === "inactive") {\n      this.#options.interactions.enable("held");',
-    after:
-      'if (this.#execution.visibility === "inactive") {\n      this.#options.interactions.enable("abandoned");',
-    test: "packages/core/src/utils/Chime.execution.test.ts",
-    pattern: "turns inactive and back completes",
-  },
-  {
-    name: "Badge write settled only by a later read",
-    file: "packages/core/src/utils/internal/operations/BadgeStore.ts",
-    before: "generation <= unknown.after",
-    after: "false",
-    test: "packages/core/src/utils/Chime.badge.test.ts",
-    pattern: "began before the write timed out",
-  },
-];
+// How long all tests of a package may take before any mistake is planted, also on a slow machine.
+const BASELINE_PATIENCE = 300_000;
 
-const run = (mutation) =>
-  spawnSync(
-    "pnpm",
-    [
-      "exec",
-      "vitest",
-      "run",
-      mutation.test,
-      "--testNamePattern",
-      mutation.pattern,
-      "--testTimeout",
-      "1000",
-    ],
-    { cwd: workspace, encoding: "utf8", timeout: 30_000 },
-  );
+// Tests that hang on a mistake have noticed it. On a slow machine a run is slow without hanging, so the first run of its package says what is too long.
+const getPatience = (took) => Math.max(60_000, took * 3);
 
-for (const mutation of mutations) {
-  const source = readFileSync(mutation.file, "utf8");
+for (const { file, find, describes } of mutants) {
+  const places =
+    readFileSync(path.join(workspace, file), "utf8").split(find).length - 1;
 
-  assert(
-    source.includes(mutation.before),
-    `${mutation.name}: source changed; update the mutation deliberately.`,
-  );
-
-  const baseline = run(mutation);
-
-  assert.equal(
-    baseline.status,
-    0,
-    `${mutation.name}: baseline failed.\n${baseline.stdout}\n${baseline.stderr}`,
-  );
-
-  const changed = source.replace(mutation.before, mutation.after);
-
-  try {
-    writeFileSync(mutation.file, changed);
-
-    const result = run(mutation);
-
-    assert.notEqual(
-      result.status,
-      0,
-      `${mutation.name}: the regression test did not catch the fault.`,
+  if (places !== 1) {
+    console.error(
+      `"${describes}" fits ${places} places in ${file}. It has to fit one:\n${find}`,
     );
-    assert(
-      /Failed Tests/.test(result.stdout + result.stderr),
-      `${mutation.name}: failure must be a test assertion, not a parse failure.\n${result.stdout}\n${result.stderr}`,
-    );
-    console.log(`Detected: ${mutation.name}`);
-  } finally {
-    assert.equal(
-      readFileSync(mutation.file, "utf8"),
-      changed,
-      `${mutation.name}: concurrent source edit detected; restore manually.`,
-    );
-    writeFileSync(mutation.file, source);
+    process.exit(1);
   }
 }
 
-console.log(`Verified ${mutations.length} targeted faults; source restored.`);
+// Vitest writes its report into one file for all runs unless it is told otherwise.
+const reports = mkdtempSync(path.join(tmpdir(), "chime-mutants-"));
+
+const running = new Set();
+
+// Each run is a process group of its own, so one that hangs would outlive this script.
+process.on("exit", () => {
+  for (const pid of running) {
+    process.kill(-pid, "SIGKILL");
+  }
+
+  rmSync(reports, { recursive: true, force: true });
+});
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => process.exit(1));
+}
+
+// Vitest says it so for a test and for a hook.
+const OUT_OF_TIME = /(?:Test|Hook) timed out in \d+ms/;
+
+const readFailures = (report) => {
+  try {
+    return JSON.parse(readFileSync(report, "utf8")).testResults.flatMap(
+      ({ assertionResults }) =>
+        assertionResults
+          .filter(({ status }) => status === "failed")
+          .map(({ fullName, failureMessages }) => ({
+            // The first line says what was expected, and the rest is the way there.
+            said: `${fullName} (${(failureMessages[0] ?? "").split("\n")[0]})`,
+            isOutOfTime: failureMessages.every((message) =>
+              OUT_OF_TIME.test(message),
+            ),
+          })),
+    );
+  } catch {
+    return null;
+  }
+};
+
+// A mistake runs the tests of the package it is in.
+const getProject = (file) => {
+  const [, group, adapter] = file.split("/");
+
+  return group === "adapters" ? adapter : group;
+};
+
+const run = (project, number, patience, bail = 1) =>
+  new Promise((resolve) => {
+    const report = path.join(reports, `${project}-${number}.json`);
+
+    const child = spawn(
+      "node_modules/.bin/vitest",
+      [
+        "run",
+        "--config",
+        "scripts/mutate.config.mjs",
+        "--project",
+        project,
+        "--reporter",
+        "json",
+        "--outputFile",
+        report,
+        // What a random story notices today, it can miss tomorrow. A mistake counts only when a fixed test sees it.
+        "--exclude",
+        "**/*.property.test.ts",
+        "--exclude",
+        "**/*.fuzz.test.ts",
+        // One red test has noticed it. Zero runs them all.
+        "--bail",
+        `${bail}`,
+        // Four runs share the machine, and the 5 seconds of Vitest are for one.
+        "--testTimeout",
+        "30000",
+        "--maxWorkers",
+        "1",
+      ],
+      {
+        cwd: workspace,
+        env: { ...process.env, CHIME_MUTANT: number },
+        stdio: "ignore",
+        detached: true,
+      },
+    );
+
+    running.add(child.pid);
+
+    const started = performance.now();
+    let hangs = false;
+
+    const timer = setTimeout(() => {
+      hangs = true;
+      process.kill(-child.pid, "SIGKILL");
+    }, patience);
+
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      running.delete(child.pid);
+      resolve({
+        code,
+        hangs,
+        took: performance.now() - started,
+        failed: readFailures(report),
+      });
+    });
+  });
+
+const waiting = [...mutants.entries()].filter(([, { file, describes }]) =>
+  `${file}: ${describes}`.includes(wanted),
+);
+
+const count = waiting.length;
+
+const projects = [...new Set(waiting.map(([, { file }]) => getProject(file)))];
+
+// All at once they starve each other, and a test with a short limit turns red without any mistake.
+const runAll = async (items, task) => {
+  const queue = [...items.entries()];
+  const answers = [];
+
+  const drain = async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const [index, item] = next;
+
+      answers[index] = await task(item);
+    }
+  };
+
+  await Promise.all(Array.from({ length: availableParallelism() }, drain));
+
+  return answers;
+};
+
+const baselines = await runAll(projects, (project) =>
+  run(project, undefined, BASELINE_PATIENCE),
+);
+
+const describeProblem = ({ code, hangs, failed }) => {
+  if (hangs) {
+    return `too slow, not done after ${BASELINE_PATIENCE / 1000} seconds`;
+  }
+
+  if (failed === null) {
+    return `no report, Vitest ended with ${code}`;
+  }
+
+  if (failed.length > 0) {
+    return `red: ${failed.map(({ said }) => said).join(", ")}`;
+  }
+
+  return code === 0 ? null : `Vitest ended with ${code}, and no test is red`;
+};
+
+const problems = projects.flatMap((project, index) => {
+  const problem = describeProblem(baselines[index]);
+
+  return problem === null ? [] : [`${project}: ${problem}`];
+});
+
+if (problems.length > 0) {
+  console.error(
+    `Before any mistake is planted:\n  ${problems.join("\n  ")}\nA mutation run against them proves nothing.`,
+  );
+  process.exit(1);
+}
+
+const patiences = new Map(
+  projects.map((project, index) => [
+    project,
+    getPatience(baselines[index].took),
+  ]),
+);
+
+console.log(`Baseline green. Planting ${count} mistakes.\n`);
+
+// "SLOW" says nothing yet: the mistake may have made a test wait for ever, or the machine was busy.
+const plant = async ([number, { file }], bail) => {
+  const project = getProject(file);
+  const patience = patiences.get(project);
+  const { hangs, failed } = await run(project, `${number}`, patience, bail);
+
+  if (hangs) {
+    return "SLOW";
+  }
+
+  // A run also fails when the mistake does not compile, and then no test has noticed it.
+  if (failed === null || failed.length === 0) {
+    return "SURVIVED";
+  }
+
+  return failed.every(({ isOutOfTime }) => isOutOfTime) ? "SLOW" : "CAUGHT";
+};
+
+const survivors = [];
+const slow = [];
+
+await runAll(waiting, async (mutant) => {
+  const [, { describes }] = mutant;
+  const answer = await plant(mutant);
+
+  if (answer === "SLOW") {
+    slow.push(mutant);
+
+    return;
+  }
+
+  if (answer === "CAUGHT") {
+    console.log(`caught   ${describes}`);
+
+    return;
+  }
+
+  survivors.push(describes);
+  console.log(`SURVIVED ${describes}`);
+});
+
+// A test that hangs on a mistake says nothing about what is wrong, so all of them run once more, alone on the machine, and an assertion has to fail.
+for (const mutant of slow) {
+  const [, { describes }] = mutant;
+  const answer = await plant(mutant, 0);
+
+  if (answer === "CAUGHT") {
+    console.log(`caught   ${describes} (alone, a test beside it never ends)`);
+
+    continue;
+  }
+
+  survivors.push(describes);
+  console.log(
+    `SURVIVED ${describes}${answer === "SLOW" ? " (a test never ends, and no assertion fails)" : ""}`,
+  );
+}
+
+console.log(`\n${count - survivors.length} of ${count} mutants caught.`);
+
+if (survivors.length > 0) {
+  console.error(
+    `\nSurvivors, each a missing test or dead code:\n  ${survivors.join("\n  ")}`,
+  );
+  process.exit(1);
+}
