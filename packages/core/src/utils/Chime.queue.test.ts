@@ -403,6 +403,19 @@ test("a subscriber that changes the scope when an expired press leaves starts on
   client.dispose();
 });
 
+test("an expired press stays in the list while nobody could take it, and leaves when somebody can", async () => {
+  const { client, registration } = await createWaiting();
+
+  registration.update({ ready: false, scope: "next" });
+
+  expect(client.interactions.get()).toHaveLength(3);
+
+  registration.update({ ready: true, scope: "next" });
+
+  expect(client.interactions.get()).toHaveLength(2);
+  client.dispose();
+});
+
 test("a press held back from a consumer that just left keeps its place, and was never tried", async () => {
   const { client, registration, handled } = await createWaiting();
 

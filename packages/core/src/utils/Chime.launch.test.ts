@@ -148,14 +148,23 @@ test("a launch press that takes longer than ten seconds is reported as late and 
   client.dispose();
 });
 
-test("a launch press that answers after disposal is dropped", async () => {
+test("a launch press that answers after disposal is dropped, and the schema never sees it", async () => {
   const mock = createMockAdapter();
   const launch = createDeferred<NativeInteraction | null>();
   const heard: string[] = [];
 
   mock.controls.initial = () => launch.promise;
 
-  const client = new Chime({ adapter: mock.adapter, schema });
+  const client = new Chime({
+    adapter: mock.adapter,
+    schema: {
+      message: schema.message.refine(() => {
+        heard.push("validated");
+
+        return true;
+      }),
+    },
+  });
 
   client.events.on("interaction", () => {
     heard.push("interaction");
@@ -195,6 +204,32 @@ test("a press that opens an app whose JavaScript was already running behind is r
   application.show("active");
   await flushMicrotasks();
 
+  expect(launch.read).toHaveBeenCalledTimes(2);
+  client.dispose();
+});
+
+test("an app on its way to the front is not asked before it is there", async () => {
+  const mock = createMockAdapter();
+  const application = createApplication("background");
+  const launch = createLaunch(mock);
+
+  const client = new Chime({
+    adapter: mock.adapter,
+    schema,
+    execution: application.execution,
+  });
+
+  await client.start();
+  await flushMicrotasks();
+
+  // iOS goes through `inactive`, and hands the press over only at the end of the way.
+  application.show("inactive");
+  await flushMicrotasks();
+  launch.open();
+  application.show("active");
+  await flushMicrotasks();
+
+  expect(client.interactions.get()).toMatchObject([{ kind: "press" }]);
   expect(launch.read).toHaveBeenCalledTimes(2);
   client.dispose();
 });

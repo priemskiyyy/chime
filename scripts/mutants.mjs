@@ -359,4 +359,22 @@ export const mutants = [
     replace: "if (true) {",
     describes: "a consumer lost after a fast refresh",
   },
+  {
+    file: "packages/core/src/utils/Chime.ts",
+    find: '      isAway(this.#execution) ||\n      this.#execution.visibility !== "active"\n',
+    replace: "      isAway(this.#execution)\n",
+    describes: "an app asked for its launch press on its way to the front",
+  },
+  {
+    file: "packages/core/src/utils/Chime.ts",
+    find: "    if (this.#disposal.signal.aborted) {\n      return;\n    }\n\n    this.#ingress.interaction(this.#options.adapter",
+    replace: "    this.#ingress.interaction(this.#options.adapter",
+    describes: "a launch press validated after the end",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    if (this.#getIdleConsumer() === null) {\n      return;\n    }\n\n    const record",
+    replace: "    const record",
+    describes: "an expired press dropped while nobody could take it",
+  },
 ];
