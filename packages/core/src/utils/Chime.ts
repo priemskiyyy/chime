@@ -1181,7 +1181,8 @@ export class Chime<
         }
       },
       background: async (event) => {
-        if (!current() || this.#background === null) {
+        // A press is never for the handler alone, so it is taken although none is registered.
+        if (!current() || (this.#background === null && !("kind" in event))) {
           return;
         }
 
