@@ -13,9 +13,9 @@ import type { RegisteredInteraction } from "src/types/RegisteredInteraction";
 /**
  * Consumes the foreground presses and actions while the component is
  * mounted: it registers `chime.interactions.consume` from a microtask that
- * unmounting cancels and disposes the registration on cleanup, so Strict
- * Mode's simulated unmount never registers, and never abandons a press that
- * was queued before the component mounted. The handler is read from the
+ * unmounting cancels, and disposes the registration when it leaves. Strict
+ * Mode's simulated unmount registers nothing and abandons no press, neither
+ * one that waited nor one that is being handled. The handler is read from the
  * latest commit, so an inline handler needs no `useCallback` and a new one
  * never interrupts a running attempt. The interaction is typed by the
  * registered Chime: it narrows on `type`, then `action`, then `input`. Until a
@@ -66,7 +66,7 @@ export const useNotificationConsumer = (
 
   const register = useEffectEvent(() => {
     slot.open(
-      { ready, scope },
+      { chime, ready, scope },
       (current) =>
         chime.interactions.consume(
           (interaction, context) => handle(interaction, context),
@@ -78,17 +78,18 @@ export const useNotificationConsumer = (
 
   // The consumer lives as long as the passive effects do: a hidden Activity gives it back, and a Suspense boundary that shows its fallback does not.
   useEffect(() => {
+    slot.mount();
     register();
 
-    return slot.close;
+    return slot.hide;
   }, [slot, chime]);
 
   // Passive effects run some time after the commit, and a press in between would reach the new handler under the old readiness and scope. There is no cleanup, because Suspense runs that when it hides the component.
   useLayoutEffect(() => {
-    if (slot.isStale({ ready, scope })) {
+    if (slot.isOpen()) {
       register();
     }
-  }, [slot, ready, scope]);
+  }, [slot, chime, ready, scope]);
 
   // React runs this cleanup only when the component really leaves, and before the next event.
   useInsertionEffect(() => {

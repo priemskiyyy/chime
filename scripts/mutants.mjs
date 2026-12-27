@@ -233,9 +233,9 @@ export const mutants = [
   },
   {
     file: "packages/react/src/hooks/useNotificationConsumer.ts",
-    find: "      register();\n    }\n  }, [slot, ready, scope]);",
+    find: "      register();\n    }\n  }, [slot, chime, ready, scope]);",
     replace:
-      "      register();\n    }\n\n    return slot.close;\n  }, [slot, ready, scope]);",
+      "      register();\n    }\n\n    return slot.hide;\n  }, [slot, chime, ready, scope]);",
     describes: "a handler abandoned because Suspense hides its consumer",
   },
   {
@@ -246,14 +246,14 @@ export const mutants = [
   },
   {
     file: "packages/react/src/hooks/useNotificationConsumer.ts",
-    find: "    return slot.close;\n",
+    find: "    return slot.hide;\n",
     replace: "",
     describes: "a consumer kept by a screen that an Activity hides",
   },
   {
     file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
-    find: "      queueMicrotask(() => {\n        if (!isMounted) {\n          close();\n        }\n      });",
-    replace: "      close();",
+    find: "    queueMicrotask(() => {\n      if (!isMounted) {\n        close();\n      }\n    });",
+    replace: "    close();",
     describes: "an attempt ended while React commits",
   },
   {
@@ -264,9 +264,28 @@ export const mutants = [
   },
   {
     file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
-    find: "current !== null && (current.ready !== ready || current.scope !== scope)",
-    replace: "current !== null",
+    find: "current !== null && isSame(current, options)",
+    replace: "false",
     describes: "a consumer registered again although nothing changed",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "      unmount();\n    },",
+    replace: "      close();\n    },",
+    describes:
+      "a handler abandoned in Strict Mode because Suspense shows its consumer again",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "      if (!isMounted) {\n        close();\n\n        return;\n      }\n\n      try",
+    replace: "      try",
+    describes: "a press begun by a screen that was hidden before it registered",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "      if (!isMounted) {\n        close();\n\n        return;\n      }\n\n      unmount",
+    replace: "      unmount",
+    describes: "a consumer that leaves and frees its place only a moment later",
   },
   {
     file: "packages/adapters/expo/src/utils/ExpoRegistration.ts",
@@ -355,8 +374,8 @@ export const mutants = [
   },
   {
     file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
-    find: "if (!isMounted) {",
-    replace: "if (true) {",
+    find: "      if (!isMounted) {\n        close();\n      }\n",
+    replace: "      close();\n",
     describes: "a consumer lost after a fast refresh",
   },
   {
