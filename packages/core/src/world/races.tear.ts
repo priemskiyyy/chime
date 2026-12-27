@@ -40,7 +40,7 @@ const observe = ({ run, isOver }: Phone) => {
     isLaunched: trace.deliveries.some(({ how }) => how === "launch"),
     isFailed: world.chime.status.get().state === "failed",
     isStopped: trace.handlerCalls.some(({ aborted }) => aborted !== null),
-    isDropped: trace.signOuts.some(({ dropped }) => dropped.length > 0),
+    isDropped: trace.leavings.some(({ queued }) => queued.length > 0),
     isRotated: trace.changes.some(
       ({ what, cause }) => what === "token" && cause === "notify",
     ),

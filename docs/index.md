@@ -24,7 +24,7 @@ Calling `Notifications.scheduleNotificationAsync` is one line. The cases around 
 
 1. **Separate facts stay separate.** Permission, push registration and presentation are three snapshots with their own freshness. A token can exist while permission is denied, a granted permission is not a token, and a failed refresh never turns into a denial.
 2. **A native call is never more than it proved.** Operations answer `submitted`, `failed` or `unknown`. Submitted means the SDK accepted the request, never that anything is visible. An unknown outcome blocks conflicting commands for that notification until the SDK answers, and nothing retries or rolls back on its own.
-3. **One consumer, one attempt.** Foreground presses and actions wait in a bounded in-memory queue until exactly one consumer is ready. A session change, a timeout or a removal aborts the attempt and parks it as uncertain.
+3. **One consumer, one attempt.** Foreground presses and actions wait in a bounded in-memory queue until exactly one consumer is ready. A timeout or a removal aborts the attempt and parks it as uncertain, and a session that ends takes its presses with it.
 4. **Cold until you say so.** Constructing a Chime, subscribing and rendering hooks do no native work. `start()` and `registerBackgroundHandler()` acquire, each native resource has one owner, and `dispose()` is terminal.
 
 ## What Chime is not

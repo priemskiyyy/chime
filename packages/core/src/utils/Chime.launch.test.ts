@@ -302,6 +302,38 @@ test("an app that comes to the front while the launch read is still open reads o
   client.dispose();
 });
 
+test("an app that was asked in front is not asked again when the read from behind finds nothing", async () => {
+  const mock = createMockAdapter();
+  const application = createApplication("background");
+  const early = createDeferred<NativeInteraction | null>();
+  const read = vi.fn(() => Promise.resolve<NativeInteraction | null>(null));
+
+  mock.controls.initial = read;
+  mock.controls.ready = () => Promise.reject(new Error("no channel"));
+
+  const client = new Chime({
+    adapter: mock.adapter,
+    schema,
+    execution: application.execution,
+  });
+
+  expect((await client.start()).status).toBe("failed");
+
+  mock.controls.ready = () => Promise.resolve();
+  read.mockReturnValueOnce(early.promise);
+  await client.start();
+  application.show("active");
+  await flushMicrotasks();
+
+  expect(read).toHaveBeenCalledTimes(3);
+
+  early.resolve(null);
+  await flushMicrotasks();
+
+  expect(read).toHaveBeenCalledTimes(3);
+  client.dispose();
+});
+
 test("the launch press is read again once and not at every return to the front", async () => {
   const mock = createMockAdapter();
   const application = createApplication("background");

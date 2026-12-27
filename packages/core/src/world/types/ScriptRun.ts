@@ -20,7 +20,6 @@ export type ScriptRun = {
   displays: string[];
   schedules: string[];
   fired: Set<string>;
-  dropped: Set<string>;
   last: { command: Command; controller: AbortController } | null;
   reactions: {
     callbacks: number;

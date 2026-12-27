@@ -147,6 +147,24 @@ test("a parked interaction that expires is reported when a retry finds it expire
   client.dispose();
 });
 
+test("a Chime that is ended by whoever hears that a press is done shows no press afterwards", async () => {
+  const mock = createMockAdapter();
+  const client = new Chime({ adapter: mock.adapter, schema });
+
+  client.diagnostics.on(({ code }) => {
+    if (code === "interaction.completed") {
+      client.dispose();
+    }
+  });
+  client.interactions.consume(() => {}, { ready: true });
+  await client.start();
+  mock.interaction(press());
+  await flushMicrotasks();
+
+  expect(client.status.get().state).toBe("disposed");
+  expect(client.interactions.get()).toEqual([]);
+});
+
 test("after disposal the queue answers every request as disposed", async () => {
   const mock = createMockAdapter();
   const client = new Chime({ adapter: mock.adapter, schema });
@@ -232,9 +250,10 @@ test("subscribers hear every change to the queue, and an unknown record is not c
   client.dispose();
 });
 
-test("a subscriber that removes the consumer as an attempt begins stops the handler from running", async () => {
+test("an attempt that a subscriber ends as it begins, before the handler ran, waits again and goes to the next consumer", async () => {
   const mock = createMockAdapter();
   const client = new Chime({ adapter: mock.adapter, schema });
+  const diagnostics: string[] = [];
   let handled = 0;
 
   const consumer = client.interactions.consume(
@@ -249,6 +268,9 @@ test("a subscriber that removes the consumer as an attempt begins stops the hand
       consumer.dispose();
     }
   });
+  client.diagnostics.on(({ code }) => {
+    diagnostics.push(code);
+  });
   await client.start();
   mock.interaction(press());
   consumer.update({ ready: true });
@@ -256,7 +278,51 @@ test("a subscriber that removes the consumer as an attempt begins stops the hand
 
   expect(handled).toBe(0);
   expect(client.interactions.get()).toMatchObject([
-    { state: "uncertain", reason: "OUTCOME_UNKNOWN" },
+    { state: "pending", attempts: 0, reason: null },
+  ]);
+  expect(diagnostics).toEqual([]);
+
+  client.interactions.consume(
+    () => {
+      handled += 1;
+    },
+    { ready: true },
+  );
+  await flushMicrotasks();
+
+  expect(handled).toBe(1);
+  expect(client.interactions.get()).toEqual([]);
+  client.dispose();
+});
+
+test("an attempt that a subscriber ends as it begins keeps the attempts that ran before it", async () => {
+  const mock = createMockAdapter();
+  const client = new Chime({ adapter: mock.adapter, schema });
+  let interrupting = false;
+
+  const consumer = client.interactions.consume(
+    () => {
+      throw new Error("handler failed");
+    },
+    { ready: true },
+  );
+
+  client.interactions.subscribe(() => {
+    if (interrupting && client.interactions.get()[0]?.state === "handling") {
+      consumer.update({ ready: false });
+    }
+  });
+  await client.start();
+  mock.interaction(press());
+  await flushMicrotasks();
+
+  const id = client.interactions.get()[0]?.id ?? "";
+
+  interrupting = true;
+  await client.interactions.retry(id);
+
+  expect(client.interactions.get()).toMatchObject([
+    { id, state: "pending", attempts: 1, reason: null },
   ]);
   client.dispose();
 });

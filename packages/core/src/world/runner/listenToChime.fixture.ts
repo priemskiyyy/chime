@@ -3,7 +3,7 @@ import { reactInside } from "src/world/runner/reactInside.fixture";
 import type { ScriptRun } from "src/world/types/ScriptRun";
 
 export const listenToChime = (run: ScriptRun) => {
-  const { world, trace, interactions, dropped } = run;
+  const { world, trace, interactions } = run;
   const { chime } = world;
 
   const react = () => {
@@ -37,15 +37,10 @@ export const listenToChime = (run: ScriptRun) => {
   });
 
   chime.events.on("interaction", ({ interaction }) => {
-    const delivery = getMessageIndex(interaction.data.conversation.id);
-
-    interactions.set(interaction.interaction.id, delivery);
-
-    // The queue tells its observers before this event does, and one of them may have dropped it by then.
-    if (dropped.has(interaction.interaction.id)) {
-      trace.discarded.add(delivery);
-    }
-
+    interactions.set(
+      interaction.interaction.id,
+      getMessageIndex(interaction.data.conversation.id),
+    );
     react();
   });
 

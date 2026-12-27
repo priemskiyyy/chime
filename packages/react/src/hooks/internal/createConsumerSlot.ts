@@ -34,6 +34,11 @@ export const createConsumerSlot = () => {
       return;
     }
 
+    // A press that comes before the microtask belongs to the scope of this commit already.
+    if (current !== null && current.chime === options.chime) {
+      current.registration?.update({ ready: false, scope: options.scope });
+    }
+
     close();
 
     const entry: Entry = { ...options, registration: null };

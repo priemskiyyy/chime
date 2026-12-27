@@ -31,23 +31,19 @@ const consumer = chime.interactions.consume(
 consumer.update({ ready: true, scope: session.key });
 ```
 
-When the session ends, set `{ ready: false, scope: null }`; when another one starts, hand it a new key. Changing the scope aborts the old attempt, so a handler that was mid-navigation for the previous account cannot finish for the next, see [the consumer](interactions.md#the-consumer). Before navigating, authorize the target against current application state, and check `context.signal` after awaited work.
-
-A press that still waits in the queue is not of the old scope: it goes to whoever is ready next, also when that is somebody else. When nobody of the next session may see it, drop the queue as the session ends. Stop the consumer first, because `discard` refuses an interaction that is being handled:
+When the session ends, set `{ ready: false, scope: null }`; when another one starts, hand it a new key:
 
 ```ts
 import type { ConsumerRegistration } from "@priemskiyyy/chime";
 
-export const endSession = async (consumer: ConsumerRegistration) => {
+export const endSession = (consumer: ConsumerRegistration) => {
   consumer.update({ ready: false, scope: null });
-
-  for (const { id } of chime.interactions.get()) {
-    await chime.interactions.discard(id);
-  }
 };
 ```
 
-This reaches what the queue shows at that moment. A press can still arrive later that was meant for the last person, so put the person into the envelope as `audience` and compare it before you open the target.
+Leaving the key aborts the attempt that runs and drops every press that came under it, so neither a handler that was mid-navigation nor a press that still waited reaches the next account, see [the consumer](interactions.md#the-consumer). There is no queue to empty by hand. While the session only loads, or its token is refreshed, keep the key and turn `ready` off: `null` in between is a sign-out. Before navigating, authorize the target against current application state, and check `context.signal` after awaited work.
+
+A press that comes while nobody is signed in waits for whoever signs in next, as the press that opens the app does. It can be meant for the last person, whose notifications are still in the tray, so put the person into the envelope as `audience` and compare it before you open the target.
 
 ## Bind a device to an account
 
@@ -81,7 +77,7 @@ Call `enableNotifications` from the user action that turns notifications on, and
 
 ## Show a data-only push
 
-A message without a `notification` payload is data-only. It carries the typed envelope and no text, and nothing has shown it, so the application decides whether to present it and with what text. This is the Firebase and Notifee case: Firebase delivers, Notifee displays.
+A message without a `notification` payload is data-only. It carries the typed envelope and no text, and nothing has shown it, so the application decides whether to present it and with what text. This is the Firebase and Notifee case: Firebase delivers, Notifee displays. The pair needs it for the taps as well, see [why](adapters.md#send-data-only-messages-to-the-pair).
 
 The sender builds the message with the envelope under `data.chime` and no `notification` block:
 

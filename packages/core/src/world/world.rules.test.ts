@@ -139,7 +139,7 @@ test("the press that opens an app which a push had started is asked for again an
   expect(getHandled(trace)).toEqual([3]);
 });
 
-test("a press that waits for nobody goes to the next person, unless the application drops the queue", async () => {
+test("a press that waits for nobody goes to the next person, and one that waits for somebody who leaves does not", async () => {
   const kept = await replay([
     settle({ kind: "start" }),
     ann,
@@ -151,7 +151,7 @@ test("a press that waits for nobody goes to the next person, unless the applicat
   const dropped = await replay([
     settle({ kind: "start" }),
     ann,
-    settle({ kind: "consumer", ready: false, scope: null }),
+    settle({ kind: "consumer", ready: false, scope: "ann" }),
     settle({ kind: "press" }),
     settle({ kind: "sign-out" }),
     bob,

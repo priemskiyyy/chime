@@ -30,9 +30,11 @@ import type { RegisteredInteraction } from "src/types/RegisteredInteraction";
  * `ready` holds the queue back while the application cannot act on an
  * interaction yet, such as before navigation is mounted (default `true`).
  * `scope` is a key, such as the signed-in user's id, that fences the queue
- * (default `null`). A change to either registers again: turning `ready` off or
- * changing `scope` abandons a running attempt as uncertain, and turning
- * `ready` on interrupts nothing.
+ * (default `null`). A change to either registers again: turning `ready` off
+ * abandons a running attempt as uncertain, turning it on interrupts nothing,
+ * and leaving a `scope` drops every press that arrived under it, so keep the
+ * key and turn `ready` off while the session only loads. Unmounting names
+ * nobody, and the scope stays until another one is named.
  *
  * @example
  * ```tsx

@@ -25,7 +25,7 @@ export const createTrace = ({
   retried: new Map<number, number>(),
   discarded: new Set(),
   fences: [],
-  signOuts: [],
+  leavings: [],
   seconds: [],
   callbacks: 0,
   reactions: [],

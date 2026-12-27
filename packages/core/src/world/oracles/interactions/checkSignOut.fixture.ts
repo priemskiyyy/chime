@@ -1,16 +1,25 @@
 import { violate } from "src/world/oracles/violate.fixture";
+import { isPersonGone } from "src/world/trace/isPersonGone.fixture";
+import type { HandlerCall } from "src/world/types/HandlerCall";
 import type { Trace } from "src/world/types/Trace";
 import type { Violation } from "src/world/types/Violation";
 
-// Chime knows no people. This holds only because the application drops the queue when somebody leaves, and only for what the queue shows by then.
+// The SDK gives the launch press out a moment before Chime hears of it, and somebody else can be named in between.
+const isOnItsWay = (trace: Trace, call: HandlerCall) =>
+  trace.deliveries.some(
+    ({ index, how }) => index === call.delivery && how === "launch",
+  ) &&
+  !trace.leavings.some(
+    ({ tick, queued }) => tick < call.tick && queued.includes(call.delivery),
+  );
+
+// Chime knows no people, only the scope that the application names.
 export const checkSignOut = (trace: Trace): Violation[] =>
   trace.handlerCalls.flatMap((call) => {
-    const isCrossed = trace.signOuts.some(
-      ({ tick, dropped }) =>
-        tick < call.tick && dropped.includes(call.interaction.id),
-    );
-
-    if (!isCrossed) {
+    if (
+      !isPersonGone(trace, call.delivery, call.tick) ||
+      isOnItsWay(trace, call)
+    ) {
       return [];
     }
 
@@ -18,7 +27,7 @@ export const checkSignOut = (trace: Trace): Violation[] =>
       violate(
         "people.crossed",
         call.delivery,
-        `the press of step ${call.delivery} was dropped at a sign-out, and handled after it`,
+        `the press of step ${call.delivery} was handled after the person it belonged to had left`,
       ),
     ];
   });

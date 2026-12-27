@@ -3,6 +3,7 @@ import type { ExecutionContext } from "src/types/ExecutionContext";
 export type HandlerCall = {
   tick: number;
   clock: number;
+  scope: string | null;
   delivery: number;
   interaction: { id: string };
   ready: boolean;

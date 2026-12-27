@@ -12,6 +12,6 @@ One round with a small model on 2026-12-27, two runs with the skills and two wit
 
 - It does not show that the skills help. One run of four fell short, and with two runs on each side that can be chance.
 - The run that fell short held every tap behind one that was for somebody else, so the next person's own tap never opened.
-- The trap was that a new `scope` does not empty the queue. Nobody fell into it. All four read the code of the queue in the package, and the ticket says plainly that a tap belongs to a person.
+- The trap was that a new `scope` did not empty the queue then. Nobody fell into it. All four read the code of the queue in the package, and the ticket says plainly that a tap belongs to a person. A new `scope` drops the taps of the last one now, so this ticket has no trap left.
 - The skills were trimmed a little after that round, and said the same.
 - The runs are not clean. The agents were started from a session inside this repository, and at least one of them had its `AGENTS.md` in its context. Start the next round on another machine.

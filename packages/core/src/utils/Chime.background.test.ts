@@ -47,7 +47,7 @@ test("a background action that arrives while the app is in front still runs the 
   client.dispose();
 });
 
-test("without a background handler a background action is observed and nothing more", async () => {
+test("without a background handler a background action is observed, and an error says that nobody handled it", async () => {
   const mock = createMockAdapter();
   const client = new Chime({ adapter: mock.adapter, schema });
   const observed: string[] = [];
@@ -55,12 +55,39 @@ test("without a background handler a background action is observed and nothing m
   client.events.on("interaction", ({ interaction }) => {
     observed.push(interaction.type);
   });
+  client.events.on("error", ({ error }) => {
+    observed.push(`${error.code} ${error.operation} ${error.outcome}`);
+  });
   await client.start();
   mock.interaction(action("read"));
   await flushMicrotasks();
 
-  expect(observed).toEqual(["message"]);
+  const missing = "BACKGROUND_HANDLER_MISSING background not-started";
+
+  expect(observed).toEqual(["message", missing]);
+
+  await mock.background({
+    ...action("read"),
+    occurrence: { id: "two", confidence: "native" },
+  });
+
+  expect(observed).toEqual(["message", missing, "message", missing]);
   expect(client.interactions.get()).toEqual([]);
+  client.dispose();
+});
+
+test("a push that arrives behind without a background handler is no error", async () => {
+  const mock = createMockAdapter();
+  const client = new Chime({ adapter: mock.adapter, schema });
+  const errors: string[] = [];
+
+  client.events.on("error", ({ error }) => {
+    errors.push(error.code);
+  });
+  await client.start();
+  await mock.background(observation());
+
+  expect(errors).toEqual([]);
   client.dispose();
 });
 

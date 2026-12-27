@@ -21,9 +21,56 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
-    find: "!next.ready || scope !== consumer.scope;",
-    replace: "!next.ready;",
+    find: "    if (this.#attempt !== null) {\n      this.#invalidate();\n    } else if (dropped.length > 0) {",
+    replace: "    if (dropped.length > 0) {",
     describes: "a running handler of the last scope going on in the next",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "      left === null\n        ? []\n        : [...this.#records.values()].filter((record) => record.scope === left);",
+    replace: "      [];",
+    describes: "a press that waits for one person given to the next",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "      left === null\n        ? []\n        : [...this.#records.values()].filter((record) => record.scope === left);",
+    replace:
+      "      [...this.#records.values()].filter((record) => record.scope === left);",
+    describes:
+      "a press from before anybody was known, dropped when somebody comes",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    record.scope = this.#scope;\n",
+    replace: "",
+    describes: "a press that one person's handler began, kept for the next",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    this.#enter(options.scope ?? null);\n",
+    replace: "",
+    describes:
+      "a new consumer for the next person that finds the presses of the last",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: '    dropped.forEach(() => this.#options.report("interaction.dropped"));',
+    replace: '      this.#options.report("interaction.expired");',
+    describes:
+      "a press of the last person that left, told as one that was too old",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "      current.registration?.update({ ready: false, scope: options.scope });\n",
+    replace: "",
+    describes:
+      "a press right after a commit that belongs to the person before it",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "    if (current !== null && current.chime === options.chime) {",
+    replace: "    if (current !== null) {",
+    describes: "a new scope told to the consumer of another Chime",
   },
   {
     file: "packages/core/src/utils/combine.ts",
@@ -92,15 +139,35 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
-    find: "    if (this.#records.size > 0) {\n      this.#records.clear();\n      this.#publish();\n    }\n",
+    find: "    if (this.#store.get().length > 0) {\n      this.#publish();\n    }\n",
     replace: "",
     describes: "a queue that still shows presses after the end",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    this.#records.clear();\n\n    // Whoever ends the Chime can do so between the end of a press and the moment the queue tells it.\n    if (this.#store.get().length > 0) {\n",
+    replace:
+      "    const isEmpty = this.#records.size === 0;\n\n    this.#records.clear();\n\n    if (!isEmpty) {\n",
+    describes: "a queue that shows a press which was done as the Chime ended",
   },
   {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
     find: "    // A subscriber may have disposed the consumer or the Chime, which abandoned this attempt.\n    if (this.#attempt !== attempt) {\n      return;\n    }\n",
     replace: "",
     describes: "a handler started for an attempt that a subscriber has ended",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    if (attempt.waiting !== null) {",
+    replace: "    if (false) {",
+    describes:
+      "an attempt that ended before its handler began, parked as uncertain",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    attempt.waiting = null;\n",
+    replace: "",
+    describes: "a handler that was stopped as it ran, run again by itself",
   },
   {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
@@ -153,8 +220,8 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "          this.#unopened = isBehind;",
-    replace: "          this.#unopened = false;",
+    find: "this.#unopened = isBehind && openings === this.#openings;",
+    replace: "this.#unopened = false;",
     describes:
       "a launch press never asked for again when a push had started the app",
   },
@@ -166,15 +233,22 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "          this.#unopened = isBehind;\n          this.#readOpened();",
-    replace: "          this.#unopened = isBehind;",
+    find: "openings === this.#openings;\n          this.#readOpened();",
+    replace: "openings === this.#openings;",
     describes:
       "an app opened while its launch press was read, and not asked again",
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "    this.#unopened = false;\n\n    const initial",
-    replace: "    const initial",
+    find: "isBehind && openings === this.#openings;",
+    replace: "isBehind;",
+    describes:
+      "a launch press asked for a third time, after it was asked for in front",
+  },
+  {
+    file: "packages/core/src/utils/Chime.ts",
+    find: "    this.#unopened = false;\n    this.#openings += 1;\n",
+    replace: "    this.#openings += 1;\n",
     describes: "a launch press asked for at every return",
   },
   {
@@ -184,10 +258,48 @@ export const mutants = [
     describes: "a press of the background slot dropped without a handler",
   },
   {
+    file: "packages/core/src/utils/internal/runtime/BackgroundRunner.ts",
+    find: '    if (handler === null) {\n      this.#options.fail(\n        new ChimeError({\n          code: "BACKGROUND_HANDLER_MISSING",\n          operation: "background",\n        }),\n      );\n',
+    replace: "    if (handler === null) {\n",
+    describes: "a background action that nobody handled, in silence",
+  },
+  {
     file: "packages/core/src/utils/Chime.ts",
-    find: "    if (resumed) {\n      this.#permissions.refresh().catch(noop);\n    }",
+    find: "    if (resumed) {\n      this.#permissions.reread().catch(noop);\n    }",
     replace: "",
     describes: "a permission not read again when the app comes back",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: "(!anew || older?.isAsked !== true)",
+    replace: "true",
+    describes: "an app that comes back and joins a permission read from before",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: "(!anew || older?.isAsked !== true)",
+    replace: "!anew",
+    describes:
+      "a permission read twice after a start that the app came back to",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: "            older?.controller.abort();\n",
+    replace: "",
+    describes:
+      "whoever waits for a permission read that the return has replaced, left waiting",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: '      return this.#flights.get("read") ?? this.get();',
+    replace: "      return this.get();",
+    describes: "a command judged by the permission from before the return",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: "    const { status, authorization } = this.get();",
+    replace: "    const { status, authorization } = read.value;",
+    describes: "a command refused by a denial that a prompt has just undone",
   },
   {
     file: "packages/core/src/utils/internal/runtime/isAway.ts",

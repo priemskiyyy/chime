@@ -21,7 +21,8 @@ Where this file and `CONTRIBUTING.md` differ, `CONTRIBUTING.md` wins.
   nobody knows reads `unknown`.
 - A decision reads the operating system at that moment, and never Chime's own
   snapshot. A person changes the permission without telling anybody.
-- Chime knows no people. The scope of a consumer is a fence and no
+- Chime knows no people, only the scope that a consumer names. Leaving one drops
+  its presses, and one from before anybody was named stays. It is a fence and no
   authentication, and an application authorizes the target before it opens one.
 - Provider SDKs are injected and typed structurally, so a package imports none
   at runtime. A fake is modelled on a named version of its SDK: read that

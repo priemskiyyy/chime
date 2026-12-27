@@ -28,7 +28,7 @@ One `Chime` for each process owns the SDK. A tap waits in its queue until exactl
 
 - One Chime for each process, at module scope (see Setup).
 - Ask for the permission only from something the person does (see Ask, register and bind).
-- `ready` is false until the app can act, and the sign-out empties the queue (see Handle a tap, Sign out).
+- `ready` is false until the app can act, and `scope` names who is signed in (see Handle a tap, Sign out).
 - Read the `status` of every result (see Show a notification).
 
 ## Setup
@@ -118,28 +118,27 @@ export const handleSession = () => {
 - Look at `signal.aborted` after every `await`, and return only when the work is done.
 - `action` is `null` for a tap on the notification itself, and the name of a button otherwise.
 - There is one consumer. A second one throws `INTERACTION_CONSUMER_CONFLICT`.
-- A handler that throws parks the tap as `failed`. One that is stopped by its time, by `ready: false`, by a new scope or by the app going behind parks it as `uncertain`. Chime never repeats either. `interactions.retry(id)` does, and an uncertain one needs `{ uncertain: true }`, because it may have had its effect.
+- A handler that throws parks the tap as `failed`. One that is stopped by its time, by `ready: false` or by the app going behind parks it as `uncertain`. Chime never repeats either. `interactions.retry(id)` does, and an uncertain one needs `{ uncertain: true }`, because it may have had its effect.
 - `chime.events.on("interaction", ...)` is for analytics. It does not take the tap out of the queue.
 - In React use `useNotificationConsumer(handler, { ready, scope })` from `@priemskiyyy/chime-react`, once, near the navigation and outside of a `<Suspense>` boundary that the handler can suspend.
 
 ### Sign out
 
-Chime does not know people. `scope` stops the handler that runs, and a tap that still waits goes to whoever is ready next.
+Chime does not know people, only the `scope` you name. Leaving one stops its handler and drops every tap that came under it, also one that failed:
 
 ```ts
 import type { ConsumerRegistration } from "@priemskiyyy/chime";
 
-export const signOut = async (consumer: ConsumerRegistration) => {
-  // First the consumer: a tap that is being handled cannot be discarded.
+export const signOut = (consumer: ConsumerRegistration) => {
   consumer.update({ ready: false, scope: null });
-
-  for (const { id } of chime.interactions.get()) {
-    await chime.interactions.discard(id);
-  }
 };
 ```
 
-A push for the last person can still arrive later, and be tapped by the next one. Let the sender put the person into the envelope, and compare before you open:
+- Do not empty the queue by hand. A tap that came under `null` stays on purpose: the one that opens the app comes before you know who is there.
+- `null` is a sign-out. While the session of the same person only loads or is refreshed, keep the key and set `ready: false`.
+- In React the key goes into `useNotificationConsumer`. Unmounting it names nobody, so the next `scope` decides.
+
+A push for the last person can still arrive later, or lie in the tray, and be tapped by the next one. Let the sender put the person into the envelope, and compare before you open:
 
 ```ts
 chime.interactions.consume(

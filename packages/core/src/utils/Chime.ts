@@ -82,6 +82,7 @@ export class Chime<
   #badge;
   #initial = new WeakSet<object>();
   #unopened = false;
+  #openings = 0;
   #executionCleanup: (() => void) | null = null;
   #execution: ExecutionContext = Object.freeze({
     runtime: "unknown",
@@ -269,7 +270,8 @@ export class Chime<
       subscribe: this.#permissions.subscribe,
       /**
        * Reads the OS settings again, without a prompt. A read already in
-       * flight is joined. While a prompt is open it resolves the current
+       * flight is joined, and one that the app's return to the front has
+       * replaced resolves with the newer answer. While a prompt is open it resolves the current
        * snapshot at once and starts no read, so awaiting it never waits for
        * the person; the prompt commits its own answer. A failed read keeps the
        * old settings and records the `error`. A call that `dispose`
@@ -420,7 +422,10 @@ export class Chime<
        * interaction, such as before navigation is mounted. `scope` is a key
        * such as the signed-in user's id. Changing it, or turning `ready` off,
        * abandons a running attempt as `uncertain`, and `registration.update`
-       * changes both on the live registration.
+       * changes both on the live registration. An interaction belongs to the
+       * scope it arrived under, and leaving a scope that is not `null` drops
+       * its interactions, each told as `interaction.dropped` in
+       * `diagnostics`. One that arrived under `null` waits for whoever comes.
        *
        * Throws `INTERACTION_CONSUMER_CONFLICT` while a consumer is registered
        * and `DISPOSED` after `dispose`. Dispose the registration to free the
@@ -748,7 +753,9 @@ export class Chime<
    * 10 seconds, whichever comes first; stop when `context.signal` aborts. A
    * push or action already past its `expires` does not run it and raises an
    * `error` event with `EXPIRED`, and the SDK's report of the app's own local
-   * notification is observed as `received` without running it. Registering
+   * notification is observed as `received` without running it. While none is
+   * registered, a background action raises an `error` event with
+   * `BACKGROUND_HANDLER_MISSING` beside its `interaction` event. Registering
    * the same function again returns the first result, and a different one
    * throws `BACKGROUND_HANDLER_CONFLICT`.
    *
@@ -1008,7 +1015,7 @@ export class Chime<
     this.#readOpened();
 
     if (resumed) {
-      this.#permissions.refresh().catch(noop);
+      this.#permissions.reread().catch(noop);
     }
   }
 
@@ -1106,6 +1113,7 @@ export class Chime<
 
   async #readInitial(initial: NonNullable<NativePorts["initial"]>) {
     const isBehind = isAway(this.#execution);
+    const openings = this.#openings;
 
     const result = await waitFor(
       () =>
@@ -1116,7 +1124,8 @@ export class Chime<
             return;
           }
 
-          this.#unopened = isBehind;
+          // A read that began in front meanwhile has asked for that press already.
+          this.#unopened = isBehind && openings === this.#openings;
           this.#readOpened();
         }),
       {},
@@ -1141,6 +1150,7 @@ export class Chime<
     }
 
     this.#unopened = false;
+    this.#openings += 1;
 
     const initial = this.#owner.connection()?.ports.initial;
 

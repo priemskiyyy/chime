@@ -24,7 +24,8 @@ export type Trace = {
   discarded: Set<number>;
   /** When the consumer left, turned not ready or changed its scope. */
   fences: { tick: number }[];
-  signOuts: { tick: number; dropped: string[] }[];
+  /** When the application named somebody else or nobody, and the presses that the queue showed right before. */
+  leavings: { tick: number; scope: string; queued: number[] }[];
   seconds: { tick: number; code: string | null }[];
   callbacks: number;
   /** From when to when the application did something inside of a callback. */

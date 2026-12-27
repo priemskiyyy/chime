@@ -30,10 +30,11 @@ export const runFinale = async (run: ScriptRun, length: number) => {
     consumer.live = true;
     consumer.registration = chime.interactions.consume(run.handler, {
       ready: true,
+      scope: consumer.scope,
     });
   }
 
-  consumer.registration.update({ ready: true });
+  consumer.registration.update({ ready: true, scope: consumer.scope });
   world.releaseAll();
   await settleMicrotasks();
   observeRuntime(run, length + 1);

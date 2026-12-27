@@ -64,7 +64,8 @@ export type ChimeEvents<
   registrationChanged: PushSnapshot<TEndpoint>;
   /**
    * A native callback, an interaction or a background handler failed outside
-   * any call. The `ChimeError` is `error`, like `invalid`.
+   * any call, or a background action found no handler. The `ChimeError` is
+   * `error`, like `invalid`.
    */
   error: { error: ChimeError };
 };

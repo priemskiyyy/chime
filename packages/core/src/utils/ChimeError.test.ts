@@ -8,7 +8,7 @@ const codes = Object.keys(ERROR_MESSAGES).filter(
 );
 
 test("every code reads as a sentence followed by its operation", () => {
-  expect(codes).toHaveLength(21);
+  expect(codes).toHaveLength(22);
 
   for (const code of codes) {
     const error = new ChimeError({ code, operation: "display" });

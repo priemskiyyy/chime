@@ -10,6 +10,7 @@ export type Delivery = {
     | "background";
   tick: number;
   clock: number;
+  scope: string | null;
   acquired: boolean;
   registered: boolean;
   disposed: boolean;

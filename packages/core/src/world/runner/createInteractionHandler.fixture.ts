@@ -16,6 +16,7 @@ export const createInteractionHandler =
     const call: HandlerCall = {
       tick: world.next(),
       clock: world.truth.clock,
+      scope: consumer.scope,
       delivery: getMessageIndex(interaction.data.conversation.id),
       interaction: { id: interaction.interaction.id },
       ready: consumer.ready,

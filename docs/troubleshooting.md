@@ -28,8 +28,9 @@ An interaction waits in the queue, `chime.interactions.get()` shows it as `pendi
 2. **The consumer is not ready.** `ready: false` holds everything. Set it once navigation is mounted and session hydration finishes.
 3. **The Chime has not started.** Dispatch begins when `start()` completes. Read `chime.status.get()`: a `failed` start is retried by calling `start()` again.
 4. **The app reads as behind.** With an `execution` option, a press waits while the app is `inactive`, in the `background` or `headless`, see [execution](interactions.md#execution).
-5. **The interaction never entered the queue.** An action the schema does not declare, or a reply its validator refuses, is reported on the `invalid` event, and a full queue on the `error` event with `QUEUE_OVERFLOW`. A dismissal and a background action are not queued at all.
+5. **The interaction never entered the queue.** An action the schema does not declare, or a reply its validator refuses, is reported on the `invalid` event, and a full queue on the `error` event with `QUEUE_OVERFLOW`. A dismissal and a background action are not queued at all. With [Firebase and Notifee](adapters.md#send-data-only-messages-to-the-pair) a tap on a notification that the system showed itself does not arrive on Android, and not always on iOS: send data-only messages.
 6. **It expired.** Interactions live 24 hours, or until the notification's own `expires`.
+7. **Its scope was left.** A press that arrived under a `scope` is dropped when the consumer names another one or `null`, and `chime.diagnostics` says `interaction.dropped`. An application that passes `null` while the same session loads again drops its own presses: keep the key and turn `ready` off, see [the consumer](interactions.md#the-consumer).
 
 A `failed` or `uncertain` interaction is parked on purpose and needs `retry` or `discard`, see [the queue](interactions.md#the-queue).
 
@@ -125,7 +126,7 @@ A message with a `notification` payload is shown by the system, never by Chime, 
 
 ## The background handler never runs
 
-- Call `registerBackgroundHandler()` at the application entry point, before React renders, so a message that wakes a terminated app finds a handler. It returns a failure when the adapter has no background support.
+- Call `registerBackgroundHandler()` at the application entry point, before React renders, so a message that wakes a terminated app finds a handler. It returns a failure when the adapter has no background support. A background action that comes before it raises `BACKGROUND_HANDLER_MISSING` on the `error` event.
 - Whether the operating system runs the handler at all is not Chime's to promise. Android's force-stop and iOS's headless limits decide, and none of it was exercised on a device from this repository.
 - Notifee and Firebase each keep one global background slot per process, so a handler you install replaces Chime's and the other way round, see [Firebase with Notifee](adapters.md#firebase-with-notifee). After disposal the retained handler stays but drops every event. A launch from a closed app runs a handler in a fresh JavaScript runtime that has not started a Chime, so entry-point registration stays your job.
 - The handler is skipped for two reasons that are Chime's: a push or action already past its native expiry or its envelope's `expires` is refused with `EXPIRED` on the `error` event, compared with the device's clock, and the app's own notification reported back while the app is backgrounded raises `received` and never runs the handler.

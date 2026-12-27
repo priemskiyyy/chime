@@ -4,7 +4,9 @@
  * teardown or setup that failed; `initial.failed` is the launch notification
  * that could not be read; `presentation.*` is a notification the runtime
  * could not show or a `foreground` policy that threw; `interaction.*` is the
- * outcome of a consumer attempt, or an interaction that expired in the queue;
+ * outcome of a consumer attempt, or an interaction that left the queue on its
+ * own: `interaction.expired` was too old, and `interaction.dropped` belonged
+ * to the `scope` that the application has left;
  * `operation.*` is a native submission, and
  * `operation.reconciled.submitted` or `operation.reconciled.failed` is how an
  * unknown one finally settled: the SDK accepted it late, or refused it.
@@ -23,6 +25,7 @@ export type DiagnosticCode =
   | "presentation.failed"
   | "presentation.policy-failed"
   | "interaction.completed"
+  | "interaction.dropped"
   | "interaction.expired"
   | "interaction.failed"
   | "interaction.uncertain"

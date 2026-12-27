@@ -40,5 +40,7 @@ export const ERROR_MESSAGES = Object.freeze({
     "An interaction consumer is already registered.",
   BACKGROUND_HANDLER_CONFLICT:
     "A different background handler is already registered.",
+  BACKGROUND_HANDLER_MISSING:
+    "A background action found no handler. Call registerBackgroundHandler() at the entry point.",
   NOT_CURRENT: "The record is no longer current.",
 } satisfies Record<ChimeErrorCode, string>);
