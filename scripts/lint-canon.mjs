@@ -46,6 +46,8 @@ const eslint = new ESLint({
         "tasks/**",
         "docs/.vitepress/**",
         "examples/*/{ios,android}/**",
+        // An application of its own.
+        "evals/{app,hidden,solution}/**",
         // Wrong on purpose.
         "**/*.contracts.{ts,tsx}",
         "tests/types/**",
@@ -62,10 +64,10 @@ const eslint = new ESLint({
         "packages/core/src/{mock,protocol,testing}.ts",
       ],
     }),
-    ...node({ files: ["scripts/**/*.mjs", "*.config.js"] }),
+    ...node({ files: ["scripts/**/*.mjs", "evals/*.mjs", "*.config.js"] }),
     formatting,
     {
-      files: ["scripts/**/*.mjs"],
+      files: ["scripts/**/*.mjs", "evals/*.mjs"],
       rules: {
         // They print what they found.
         "no-console": "off",

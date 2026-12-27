@@ -109,13 +109,15 @@ export default tseslint.config(
       "examples/*/android/**",
       "docs/.vitepress/cache/**",
       "docs/.vitepress/.temp/**",
+      // An application of its own, which its own compiler and tests check.
+      "evals/{app,hidden,solution}/**",
     ],
   },
   { linterOptions: { noInlineConfig: true } },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "evals/*.mjs"],
     languageOptions: {
       globals: {
         console: "readonly",
