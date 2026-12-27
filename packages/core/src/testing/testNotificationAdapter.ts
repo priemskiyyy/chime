@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
 import type { AdapterFixture } from "src/testing/types/AdapterFixture";
+import type { NativeDefinition } from "src/types/NativeDefinition";
 import type { Operation } from "src/types/Operation";
 import { noop } from "src/utils/common/noop";
 
@@ -33,7 +34,7 @@ export const testNotificationAdapter = (
     const connection = fixture.adapter.acquire({
       namespace: "conformance",
       owner: fixture.adapter.descriptor.id,
-      definitions: new Map(),
+      definitions: new Map<string, NativeDefinition>(),
       now: () => 1000,
       active: () => active,
       cleanup: (cleanup) => {

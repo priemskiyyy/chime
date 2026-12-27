@@ -22,7 +22,7 @@ export const createTrace = ({
   background: [],
   received: [],
   stuck: [],
-  retried: new Map(),
+  retried: new Map<number, number>(),
   discarded: new Set(),
   disposal: null,
   finale: null,
