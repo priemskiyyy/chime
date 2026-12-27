@@ -55,7 +55,16 @@ export const checkRefreshFreshness = (trace: Trace): Violation[] => {
       continue;
     }
 
-    const joined = countCallsInFlight(trace, domain.ops, command.issued) > 0;
+    // An SDK that rejects has answered at once, while the command that asked it is still open and can be joined.
+    const joined =
+      countCallsInFlight(trace, domain.ops, command.issued) > 0 ||
+      trace.commands.some(
+        (other) =>
+          other.op === command.op &&
+          other.issued < command.issued &&
+          (other.resolved?.tick ?? Infinity) > command.issued,
+      );
+
     const interrupted = (trace.disposal?.tick ?? Infinity) <= resolved.tick;
 
     const superseded = trace.commands.some(
