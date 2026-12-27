@@ -12,6 +12,7 @@
     "lint:prettier": "prettier --check .",
     "lint:typescript": "tsc --noEmit && tools/typescript-7/node_modules/.bin/tsc --noEmit -p . && pnpm -r --no-sort --workspace-concurrency=2 --if-present lint:typescript",
     "lint:eslint": "eslint .",
+    "lint:canon": "node scripts/lint-canon.mjs",
     "test:lint": "node scripts/verify-lint-rules.mjs",
     "test:any": "node scripts/verify-no-any.mjs",
     "test:unit": "vitest run",
