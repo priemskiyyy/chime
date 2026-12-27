@@ -16,7 +16,7 @@ Every package is ESM only and has no side effects on import. The core has no run
 
 | Package                        | What it is                                                                                | Peer dependencies                                                                                           |
 | ------------------------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `@priemskiyyy/chime`           | The runtime, with the `./protocol`, `./mock` and `./testing` entry points                 | `vitest` `>=4 <5`, optional, for `./testing` only                                                           |
+| `@priemskiyyy/chime`           | The runtime, with the `./protocol`, `./mock` and `./testing` entry points                 | `vitest` `>=4 <6`, optional, for `./testing` only                                                           |
 | `@priemskiyyy/chime-react`     | Provider and hooks: status, permission, push registration, the queue and its consumer     | the core, `react` `>=19.2.0 <20`                                                                            |
 | `@priemskiyyy/chime-expo`      | An Expo application: push registration, permission, local display, scheduling and actions | the core, `expo-notifications` `>=57.0.0 <58`, and `expo-task-manager` `>=57.0.0 <58` for background work   |
 | `@priemskiyyy/chime-firebase`  | FCM registration and delivery. It carries messages and does not display them              | the core, `@react-native-firebase/app` `>=26.4.0 <27` and `@react-native-firebase/messaging` `>=26.4.0 <27` |

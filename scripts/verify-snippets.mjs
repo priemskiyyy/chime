@@ -198,9 +198,11 @@ const tsconfig = {
     skipLibCheck: true,
     noEmit: true,
     types: ["node"],
-    baseUrl: workspace,
     paths: Object.fromEntries(
-      Object.entries(entries).map(([name, file]) => [name, [file]]),
+      Object.entries(entries).map(([name, file]) => [
+        name,
+        [path.join(workspace, file)],
+      ]),
     ),
   },
 };
