@@ -124,7 +124,7 @@ const stop = chime.permissions.subscribe(() => {
 stop();
 ```
 
-Subscribing and reading start nothing, so React hooks over them are passive. An exception or a rejected promise from a listener is contained and shows up as the diagnostic `observer.failed`.
+Subscribing and reading start nothing, so React hooks over them are passive. An exception or a rejected promise from a listener is contained and shows up as the diagnostic `observer.failed`. A `badge` or `status` listener that calls `refresh()` or `start()` each time it reads a failure hears the next failure as well and never stops, so ask again from a timer or from something the person does.
 
 ## Permission
 
