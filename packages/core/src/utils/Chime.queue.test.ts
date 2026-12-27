@@ -432,3 +432,31 @@ test("a press held back from a consumer that just left keeps its place, and was 
   expect(taken).toEqual(["first", "second"]);
   client.dispose();
 });
+
+test("disposal drops the queue, and tells its observers once", async () => {
+  const { client } = await createWaiting();
+  const seen: number[] = [];
+
+  client.interactions.subscribe(() => {
+    seen.push(client.interactions.get().length);
+  });
+
+  expect(client.interactions.get()).toHaveLength(3);
+
+  client.dispose();
+
+  expect(client.interactions.get()).toEqual([]);
+  expect(seen).toEqual([0]);
+});
+
+test("disposal of an empty queue tells its observers nothing", async () => {
+  const mock = createMockAdapter();
+  const client = new Chime({ adapter: mock.adapter, schema });
+  const notify = vi.fn();
+
+  await client.start();
+  client.interactions.subscribe(notify);
+  client.dispose();
+
+  expect(notify).not.toHaveBeenCalled();
+});

@@ -234,8 +234,13 @@ export class InteractionCoordinator<
     this.#disposed = true;
     this.#consumer = null;
     this.#invalidate();
+
+    if (this.#records.size > 0) {
+      this.#records.clear();
+      this.#publish();
+    }
+
     this.#store.close();
-    this.#records.clear();
   };
 
   #invalidate() {
