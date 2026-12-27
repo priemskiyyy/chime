@@ -4,7 +4,14 @@ import type {
   NotificationSchema,
 } from "@priemskiyyy/chime";
 import { createMockAdapter } from "@priemskiyyy/chime/mock";
-import { Activity, StrictMode, Suspense, use, useState } from "react";
+import {
+  Activity,
+  StrictMode,
+  Suspense,
+  use,
+  useEffect,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -160,6 +167,69 @@ test("a screen that has loaded before its handler ends does not abandon the hand
   expect(handled).toEqual(["app"]);
   expect(stopped).toEqual([]);
   expect(chime.interactions.get()).toEqual([]);
+  root.unmount();
+  chime.dispose();
+});
+
+test("in Strict Mode a screen that has loaded does not abandon the handler either", async () => {
+  const { chime, handled, stopped, Consumer, show, press, root } =
+    await createScreen();
+
+  const { finish, Loaded } = createLoading();
+
+  const App = () => {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+      <Suspense>
+        <Consumer name="app" takes={600} onPress={() => setIsOpen(true)} />
+        {isOpen ? <Loaded /> : null}
+      </Suspense>
+    );
+  };
+
+  await show(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+  press();
+  await wait();
+  finish();
+  await wait(700);
+
+  expect(handled).toEqual(["app"]);
+  expect(stopped).toEqual([]);
+  expect(chime.interactions.get()).toEqual([]);
+  root.unmount();
+  chime.dispose();
+});
+
+test("a press that waited is not begun by a screen that an Activity hides in the flush that mounts it", async () => {
+  const { chime, handled, Consumer, show, press, root } = await createScreen();
+
+  const Tab = () => {
+    const [mode, setMode] = useState<"visible" | "hidden">("visible");
+
+    useEffect(() => {
+      flushSync(() => setMode("hidden"));
+    }, []);
+
+    return (
+      <Activity mode={mode}>
+        <Consumer name="tab" />
+      </Activity>
+    );
+  };
+
+  press();
+  await show(<Tab />);
+  await wait(100);
+
+  expect(handled).toEqual([]);
+  expect(chime.interactions.get()).toMatchObject([
+    { state: "pending", attempts: 0 },
+  ]);
   root.unmount();
   chime.dispose();
 });

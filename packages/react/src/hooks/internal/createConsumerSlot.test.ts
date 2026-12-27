@@ -1,7 +1,7 @@
 import { createConsumerSlot } from "src/hooks/internal/createConsumerSlot";
 import { expect, test, vi } from "vitest";
 
-const OPTIONS = { ready: true, scope: null };
+const OPTIONS = { chime: {}, ready: true, scope: null };
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -32,11 +32,13 @@ test("effects that run again in one commit, as after a fast refresh, keep the re
   expect(registration.dispose).toHaveBeenCalledTimes(1);
 });
 
-test("a slot that closes before its microtask never registers", async () => {
+test("a component that leaves before its microtask never registers", async () => {
   const { slot, consume, handleError } = create();
 
+  slot.mount();
   slot.open(OPTIONS, consume, handleError);
-  slot.close();
+  slot.unmount();
+  slot.hide();
   await flush();
 
   expect(consume).not.toHaveBeenCalled();

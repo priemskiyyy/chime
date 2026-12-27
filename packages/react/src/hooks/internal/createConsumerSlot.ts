@@ -1,12 +1,18 @@
 import type { ConsumerRegistration } from "@priemskiyyy/chime";
 
-type Options = { ready: boolean; scope: string | null };
+type Options = { chime: unknown; ready: boolean; scope: string | null };
 
 type Entry = Options & { registration: ConsumerRegistration | null };
 
+const isSame = (one: Options, other: Options) =>
+  one.chime === other.chime &&
+  one.ready === other.ready &&
+  one.scope === other.scope;
+
 /**
  * The one registration of a component. It is made in a microtask, so whoever leaves in the same
- * commit has given the consumer back by then, and Strict Mode's simulated unmount never registers.
+ * commit has given the consumer back by then. Strict Mode mounts again before that microtask, so
+ * it registers once, and later its simulated unmount ends no running attempt.
  */
 export const createConsumerSlot = () => {
   let current: Entry | null = null;
@@ -24,6 +30,10 @@ export const createConsumerSlot = () => {
     consume: (options: Options) => ConsumerRegistration,
     handleError: (error: unknown) => void,
   ) => {
+    if (current !== null && isSame(current, options)) {
+      return;
+    }
+
     close();
 
     const entry: Entry = { ...options, registration: null };
@@ -31,6 +41,12 @@ export const createConsumerSlot = () => {
     current = entry;
     queueMicrotask(() => {
       if (current !== entry) {
+        return;
+      }
+
+      if (!isMounted) {
+        close();
+
         return;
       }
 
@@ -51,22 +67,32 @@ export const createConsumerSlot = () => {
     });
   };
 
+  // React allows no update while it commits, and ending an attempt can cause one. A native event comes after this microtask.
+  const unmount = () => {
+    isMounted = false;
+    queueMicrotask(() => {
+      if (!isMounted) {
+        close();
+      }
+    });
+  };
+
   return {
     open,
-    close,
-    isStale: ({ ready, scope }: Options) =>
-      current !== null && (current.ready !== ready || current.scope !== scope),
+    isOpen: () => current !== null,
     mount: () => {
       isMounted = true;
     },
-    // React allows no update while it commits, and ending an attempt can cause one. A native event comes after this microtask.
-    unmount: () => {
-      isMounted = false;
-      queueMicrotask(() => {
-        if (!isMounted) {
-          close();
-        }
-      });
+    unmount,
+    // A component that has left is marked by now. One that is only hidden may be back in this very flush, as Strict Mode does it.
+    hide: () => {
+      if (!isMounted) {
+        close();
+
+        return;
+      }
+
+      unmount();
     },
   };
 };
