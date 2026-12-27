@@ -478,3 +478,76 @@ test("a call waiting for startup is bound by its own deadline and its own signal
   });
   expect(start).not.toHaveBeenCalled();
 });
+
+const QUICK = 40;
+
+test("a caller that aborts before the SDK is called never reaches it, at whichever moment", async () => {
+  for (let moment = 0; moment < QUICK; moment += 1) {
+    const controller = new AbortController();
+    const { run } = create();
+    let isLate = false;
+
+    const pending = run(
+      () => {
+        isLate = controller.signal.aborted;
+
+        return accepted;
+      },
+      { signal: controller.signal },
+      undefined,
+      () => Promise.resolve(null),
+    );
+
+    for (let step = 0; step < moment; step += 1) {
+      await Promise.resolve();
+    }
+
+    controller.abort();
+
+    const outcome = await pending;
+
+    expect(isLate, `aborted after ${moment} microtasks`).toBe(false);
+
+    if (outcome.status === "refused") {
+      expect(outcome.error).toMatchObject({
+        code: "CANCELLED",
+        outcome: "not-started",
+      });
+    }
+  }
+});
+
+test("a lane that ends before the SDK is called never reaches it, at whichever moment", async () => {
+  for (let moment = 0; moment < QUICK; moment += 1) {
+    const { run, lifetime } = create();
+    let isLate = false;
+
+    const pending = run(
+      () => {
+        isLate = lifetime.signal.aborted;
+
+        return accepted;
+      },
+      {},
+      undefined,
+      () => Promise.resolve(null),
+    );
+
+    for (let step = 0; step < moment; step += 1) {
+      await Promise.resolve();
+    }
+
+    lifetime.abort();
+
+    const outcome = await pending;
+
+    expect(isLate, `ended after ${moment} microtasks`).toBe(false);
+
+    if (outcome.status === "refused") {
+      expect(outcome.error).toMatchObject({
+        code: "DISPOSED",
+        outcome: "not-started",
+      });
+    }
+  }
+});
