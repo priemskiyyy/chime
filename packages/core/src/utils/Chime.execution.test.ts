@@ -2,10 +2,17 @@ import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { AppStateLike } from "src/types/AppStateLike";
 import type { ExecutionContext } from "src/types/ExecutionContext";
 import type { ObservableValue } from "src/types/ObservableValue";
+import type { PermissionState } from "src/types/PermissionState";
 import { appState } from "src/utils/appState";
 import { Chime } from "src/utils/Chime";
-import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
+import {
+  createRejectable,
+  flushMicrotasks,
+  observation,
+  press,
+} from "src/utils/Chime.fixture";
 import { createDeferred } from "src/utils/common/createDeferred";
+import { noop } from "src/utils/common/noop";
 import { afterEach, expect, test, vi } from "vitest";
 import { z } from "zod";
 
@@ -18,6 +25,18 @@ afterEach(() => vi.useRealTimers());
 const active: ExecutionContext = {
   runtime: "application",
   visibility: "active",
+};
+
+const authorized: PermissionState = {
+  authorization: "authorized",
+  canAsk: "no",
+  settings: { alert: "enabled", sound: "enabled", badge: "enabled" },
+};
+
+const denied: PermissionState = {
+  authorization: "denied",
+  canAsk: "no",
+  settings: { alert: "disabled", sound: "disabled", badge: "disabled" },
 };
 
 const createFakeAppState = (initial: string) => {
@@ -660,6 +679,136 @@ test("an app that is active again after the background and an inactive pause rea
   client.dispose();
 });
 
+test("an app that returns reads anew although an older read is open, and the late answer of that one changes nothing", async () => {
+  const { mock, execution, client, read } = await startObserving(active);
+  const older = createDeferred<PermissionState>();
+
+  read.mockImplementationOnce(() => older.promise);
+
+  const asked = client.permissions.refresh();
+
+  execution.set({ ...active, visibility: "background" });
+  mock.permission.set("denied");
+  execution.set(active);
+
+  expect(read).toHaveBeenCalledTimes(2);
+  expect((await asked).authorization).toBe("denied");
+
+  older.resolve(authorized);
+  await flushMicrotasks();
+
+  expect(client.permissions.get()).toMatchObject({
+    status: "ready",
+    authorization: "denied",
+    refreshing: false,
+  });
+  client.dispose();
+});
+
+test("an older read that answers before the one of the return is not shown, and counts only when that one fails", async () => {
+  const { execution, client, read } = await startObserving(active);
+  const older = createDeferred<PermissionState>();
+  const newer = createRejectable<PermissionState>();
+
+  read.mockImplementationOnce(() => older.promise);
+  read.mockImplementationOnce(() => newer.promise);
+  client.permissions.refresh().catch(noop);
+  execution.set({ ...active, visibility: "background" });
+  execution.set(active);
+  older.resolve(denied);
+  await flushMicrotasks();
+
+  expect(client.permissions.get()).toMatchObject({
+    authorization: "authorized",
+    refreshing: true,
+  });
+
+  newer.reject(new Error("no answer"));
+  await flushMicrotasks();
+
+  expect(client.permissions.get()).toMatchObject({
+    status: "error",
+    authorization: "denied",
+    refreshing: false,
+  });
+  client.dispose();
+});
+
+test("a command that waits for the older read is judged by the one of the return", async () => {
+  const { mock, execution, client, read } = await startObserving(active);
+
+  read.mockImplementationOnce(() => new Promise(() => {}));
+
+  const shown = client.display({
+    id: "reminder",
+    type: "message",
+    data: { conversation: { id: "a" } },
+    content: { title: "New message" },
+  });
+
+  await flushMicrotasks();
+  expect(read).toHaveBeenCalledOnce();
+  execution.set({ ...active, visibility: "background" });
+  mock.permission.set("denied");
+  execution.set(active);
+
+  expect(await shown).toMatchObject({
+    status: "failed",
+    error: { code: "PERMISSION_REQUIRED" },
+  });
+  client.dispose();
+});
+
+test("a command whose read the return and then a prompt replaced is not refused by the denial from before both", async () => {
+  const { mock, execution, client, read } = await startObserving(active);
+
+  mock.permission.set("denied");
+  await client.permissions.refresh();
+  read.mockImplementation((options) => {
+    if (options !== undefined) {
+      return Promise.resolve(authorized);
+    }
+
+    return new Promise(() => {});
+  });
+
+  const shown = client.display({
+    id: "reminder",
+    type: "message",
+    data: { conversation: { id: "a" } },
+    content: { title: "New message" },
+  });
+
+  await flushMicrotasks();
+  execution.set({ ...active, visibility: "inactive" });
+  execution.set(active);
+  await flushMicrotasks();
+  await client.permissions.request();
+
+  expect(await shown).toMatchObject({ status: "submitted" });
+  client.dispose();
+});
+
+test("an app that returns while the prompt is open reads nothing beside it", async () => {
+  const { execution, client, read } = await startObserving(active);
+  const answer = createDeferred<PermissionState>();
+
+  read.mockImplementationOnce(() => answer.promise);
+
+  const asked = client.permissions.request();
+
+  execution.set({ ...active, visibility: "inactive" });
+  execution.set(active);
+  await flushMicrotasks();
+
+  expect(read).toHaveBeenCalledOnce();
+
+  answer.resolve(denied);
+
+  expect((await asked).authorization).toBe("denied");
+  client.dispose();
+});
+
 test("an app that stays active, or whose visibility was unknown, reads nothing", async () => {
   const { execution, read, client } = await startObserving({
     runtime: "application",
@@ -748,6 +897,9 @@ test("an app that returns to the front while the Chime is still starting adds no
   const starting = client.start();
 
   await flushMicrotasks();
+  execution.set(active);
+  await flushMicrotasks();
+  execution.set({ ...active, visibility: "background" });
   execution.set(active);
   await flushMicrotasks();
   expect(read).not.toHaveBeenCalled();

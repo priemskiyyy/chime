@@ -20,12 +20,14 @@ const isUnchanged = (current: PermissionState, next: PermissionState) =>
   current.settings.sound === next.settings.sound &&
   current.settings.badge === next.settings.badge;
 
+type Reading = { controller: AbortController; isAsked: boolean };
+
 export class PermissionStore {
   #store;
   #options;
   #fence = new Fence<PermissionState>((state) => this.#commit(state));
   #flights = new Map<"read" | "request", Promise<PermissionSnapshot>>();
-  #reading: AbortController | null = null;
+  #reading: Reading | null = null;
   #requestKey = "";
   #commits = 0;
 
@@ -62,7 +64,11 @@ export class PermissionStore {
   subscribe = (listener: () => void) => this.#store.subscribe(listener);
 
   refresh = (): Promise<PermissionSnapshot> =>
-    this.#refresh(this.#options.guard, false);
+    this.#refresh(this.#options.guard, { quiet: false, anew: false });
+
+  // Somebody may have been in the system settings since an open read was asked, so that one is not joined.
+  reread = (): Promise<PermissionSnapshot> =>
+    this.#refresh(this.#options.guard, { quiet: false, anew: true });
 
   readDenied = async (
     guard: () => ChimeError | null,
@@ -73,7 +79,7 @@ export class PermissionStore {
     }
 
     const read = await waitFor(
-      () => this.#refresh(guard, true),
+      () => this.#refresh(guard, { quiet: true, anew: false }),
       { timeout: PERMISSION_GATE_TIMEOUT },
       "permissions.refresh",
       "not-started",
@@ -83,12 +89,15 @@ export class PermissionStore {
       return false;
     }
 
+    // Another read or a prompt can have answered since `#refresh` resolved, so what counts is the snapshot of now.
+    const { status, authorization } = this.get();
+
     // `#refresh` resolves the current snapshot even when its own read was dropped, and
     // that may be an older denial. A commit past `baseline` proves a read finished after
     // the command was issued.
     return (
-      read.value.status === "ready" &&
-      read.value.authorization === "denied" &&
+      status === "ready" &&
+      authorization === "denied" &&
       this.#commits > baseline &&
       !this.#flights.has("request")
     );
@@ -130,7 +139,7 @@ export class PermissionStore {
     }
 
     this.#requestKey = key;
-    this.#reading?.abort();
+    this.#reading?.controller.abort();
     this.#flights.delete("read");
 
     return flight(this.#flights, "request", () =>
@@ -157,7 +166,7 @@ export class PermissionStore {
 
   #refresh(
     guard: () => ChimeError | null,
-    quiet: boolean,
+    { quiet, anew }: { quiet: boolean; anew: boolean },
   ): Promise<PermissionSnapshot> {
     const failure = guard();
 
@@ -170,8 +179,9 @@ export class PermissionStore {
     }
 
     const pending = this.#flights.get("read");
+    const older = this.#reading;
 
-    if (pending !== undefined) {
+    if (pending !== undefined && (!anew || older?.isAsked !== true)) {
       if (!quiet) {
         this.#show();
       }
@@ -179,7 +189,8 @@ export class PermissionStore {
       return pending;
     }
 
-    const reading = new AbortController();
+    const controller = new AbortController();
+    const reading: Reading = { controller, isAsked: false };
 
     this.#reading = reading;
 
@@ -187,8 +198,19 @@ export class PermissionStore {
       this.#run(
         "permissions.refresh",
         guard,
-        (port) => port.read,
-        { signal: reading.signal },
+        ({ read }) => {
+          if (read === undefined) {
+            return undefined;
+          }
+
+          return () => {
+            reading.isAsked = true;
+            older?.controller.abort();
+
+            return read();
+          };
+        },
+        { signal: controller.signal },
         quiet,
       ),
     );
@@ -237,6 +259,11 @@ export class PermissionStore {
 
     if (result.status === "failed" && this.#fence.fail(generation)) {
       this.#store.set(this.#failure(result.error));
+    }
+
+    // Whoever waited for a read that a newer one has replaced gets the answer of that one.
+    if (wait.signal?.aborted === true) {
+      return this.#flights.get("read") ?? this.get();
     }
 
     return this.get();

@@ -4,6 +4,7 @@ import type { PermissionState } from "src/types/PermissionState";
 import { Chime } from "src/utils/Chime";
 import { flushMicrotasks, observation } from "src/utils/Chime.fixture";
 import { createDeferred } from "src/utils/common/createDeferred";
+import { noop } from "src/utils/common/noop";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
 import { afterEach, expect, test, vi } from "vitest";
 import { z } from "zod";
@@ -726,6 +727,57 @@ test("a gate waiting on a read that a request superseded proceeds with the reque
   expect(read).toHaveBeenCalledTimes(3);
   await pending;
   client.dispose();
+});
+
+test("a prompt that the adapter cannot show, asked at any moment beside a command, turns no older denial into a refusal", async () => {
+  const askAfter = async (turns: number) => {
+    const read = vi.fn(() => Promise.resolve(state("denied")));
+
+    const client = new Chime({
+      adapter: createNotificationAdapter({
+        native: {},
+        descriptor: {
+          id: "no-prompt",
+          operations: ["permission.read", "display"],
+          resources: [],
+          actions: { foreground: false, background: false, text: false },
+        },
+        acquire: () => ({
+          ports: {
+            permissions: { read },
+            display: ({ ref }) =>
+              Promise.resolve({ status: "accepted", value: ref }),
+          },
+          ready: Promise.resolve(),
+        }),
+      }),
+      schema,
+    });
+
+    await client.start();
+    await client.permissions.refresh();
+    read.mockResolvedValue(state("authorized"));
+
+    const shown = client.display(note("one"));
+
+    for (let turn = 0; turn < turns; turn += 1) {
+      await Promise.resolve();
+    }
+
+    client.permissions.request().catch(noop);
+
+    const { status } = await shown;
+
+    client.dispose();
+
+    return status;
+  };
+
+  const moments = Array.from({ length: 30 }, (_, turns) => turns);
+
+  expect(await Promise.all(moments.map(askAfter))).toEqual(
+    moments.map(() => "submitted"),
+  );
 });
 
 test("a superseded read that settles late does not undo the request's answer", async () => {

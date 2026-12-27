@@ -245,9 +245,41 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "    if (resumed) {\n      this.#permissions.refresh().catch(noop);\n    }",
+    find: "    if (resumed) {\n      this.#permissions.reread().catch(noop);\n    }",
     replace: "",
     describes: "a permission not read again when the app comes back",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: "(!anew || older?.isAsked !== true)",
+    replace: "true",
+    describes: "an app that comes back and joins a permission read from before",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: "(!anew || older?.isAsked !== true)",
+    replace: "!anew",
+    describes:
+      "a permission read twice after a start that the app came back to",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: "            older?.controller.abort();\n",
+    replace: "",
+    describes:
+      "whoever waits for a permission read that the return has replaced, left waiting",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: '      return this.#flights.get("read") ?? this.get();',
+    replace: "      return this.get();",
+    describes: "a command judged by the permission from before the return",
+  },
+  {
+    file: "packages/core/src/utils/internal/permissions/PermissionStore.ts",
+    find: "    const { status, authorization } = this.get();",
+    replace: "    const { status, authorization } = read.value;",
+    describes: "a command refused by a denial that a prompt has just undone",
   },
   {
     file: "packages/core/src/utils/internal/runtime/isAway.ts",

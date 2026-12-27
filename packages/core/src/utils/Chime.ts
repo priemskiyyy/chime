@@ -269,7 +269,8 @@ export class Chime<
       subscribe: this.#permissions.subscribe,
       /**
        * Reads the OS settings again, without a prompt. A read already in
-       * flight is joined. While a prompt is open it resolves the current
+       * flight is joined, and one that the app's return to the front has
+       * replaced resolves with the newer answer. While a prompt is open it resolves the current
        * snapshot at once and starts no read, so awaiting it never waits for
        * the person; the prompt commits its own answer. A failed read keeps the
        * old settings and records the `error`. A call that `dispose`
@@ -1011,7 +1012,7 @@ export class Chime<
     this.#readOpened();
 
     if (resumed) {
-      this.#permissions.refresh().catch(noop);
+      this.#permissions.reread().catch(noop);
     }
   }
 

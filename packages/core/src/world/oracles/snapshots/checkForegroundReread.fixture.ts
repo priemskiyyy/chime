@@ -1,6 +1,6 @@
 import { violate } from "src/world/oracles/violate.fixture";
 import { getExecutionChange } from "src/world/trace/getExecutionChange.fixture";
-import { isPermissionReadOpen } from "src/world/trace/permission/isPermissionReadOpen.fixture";
+import { isPromptOpen } from "src/world/trace/permission/isPromptOpen.fixture";
 import type { Trace } from "src/world/types/Trace";
 import type { Violation } from "src/world/types/Violation";
 
@@ -60,7 +60,8 @@ export const checkForegroundReread = (trace: Trace): Violation[] => {
         call.invoked < limit,
     );
 
-    if (read || isPermissionReadOpen(trace, change.tick)) {
+    // An open prompt reads it as well. An older read does not, because it can have been answered before the return.
+    if (read || isPromptOpen(trace, { from: change.tick, to: change.tick })) {
       continue;
     }
 
