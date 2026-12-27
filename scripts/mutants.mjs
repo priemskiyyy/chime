@@ -227,9 +227,46 @@ export const mutants = [
   },
   {
     file: "packages/react/src/hooks/useNotificationConsumer.ts",
-    find: "useEffectEvent, useLayoutEffect, useState",
-    replace: "useEffect as useLayoutEffect, useEffectEvent, useState",
+    find: "  useLayoutEffect(() => {\n    if (slot",
+    replace: "  useEffect(() => {\n    if (slot",
     describes: "a consumer that follows a render only some time after it",
+  },
+  {
+    file: "packages/react/src/hooks/useNotificationConsumer.ts",
+    find: "      register();\n    }\n  }, [slot, ready, scope]);",
+    replace:
+      "      register();\n    }\n\n    return slot.close;\n  }, [slot, ready, scope]);",
+    describes: "a handler abandoned because Suspense hides its consumer",
+  },
+  {
+    file: "packages/react/src/hooks/useNotificationConsumer.ts",
+    find: "    return slot.unmount;\n",
+    replace: "",
+    describes: "a press given to a consumer that has just left the screen",
+  },
+  {
+    file: "packages/react/src/hooks/useNotificationConsumer.ts",
+    find: "    return slot.close;\n",
+    replace: "",
+    describes: "a consumer kept by a screen that an Activity hides",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "      queueMicrotask(() => {\n        if (!isMounted) {\n          close();\n        }\n      });",
+    replace: "      close();",
+    describes: "an attempt ended while React commits",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "          registration.dispose();\n\n          return;",
+    replace: "          return;",
+    describes: "a consumer that left while it registered, and keeps the place",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "current !== null && (current.ready !== ready || current.scope !== scope)",
+    replace: "current !== null",
+    describes: "a consumer registered again although nothing changed",
   },
   {
     file: "packages/adapters/expo/src/utils/ExpoRegistration.ts",
@@ -315,5 +352,11 @@ export const mutants = [
     find: '      if (this.#options.signal.aborted) {\n        throw new ChimeError({ code: "DISPOSED", operation: "badge.read" });\n      }\n',
     replace: "",
     describes: "a badge read that reaches the SDK after the end",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "if (!isMounted) {",
+    replace: "if (true) {",
+    describes: "a consumer lost after a fast refresh",
   },
 ];

@@ -1,5 +1,12 @@
-import type { ConsumerRegistration, HandlingContext } from "@priemskiyyy/chime";
-import { useEffectEvent, useLayoutEffect, useState } from "react";
+import type { HandlingContext } from "@priemskiyyy/chime";
+import {
+  useEffect,
+  useEffectEvent,
+  useInsertionEffect,
+  useLayoutEffect,
+  useState,
+} from "react";
+import { createConsumerSlot } from "src/hooks/internal/createConsumerSlot";
 import { useChime } from "src/hooks/useChime";
 import type { RegisteredInteraction } from "src/types/RegisteredInteraction";
 
@@ -55,30 +62,38 @@ export const useNotificationConsumer = (
     throw failure.error;
   }
 
-  // A passive effect runs some time after the commit, and a press in between would reach the new handler under the old readiness and scope.
-  useLayoutEffect(() => {
-    let cancelled = false;
+  const [slot] = useState(createConsumerSlot);
 
-    let registration: ConsumerRegistration | null = null;
-
-    queueMicrotask(() => {
-      if (cancelled) {
-        return;
-      }
-
-      try {
-        registration = chime.interactions.consume(
+  const register = useEffectEvent(() => {
+    slot.open(
+      { ready, scope },
+      (current) =>
+        chime.interactions.consume(
           (interaction, context) => handle(interaction, context),
-          { ready, scope },
-        );
-      } catch (error) {
-        setFailure({ error });
-      }
-    });
+          current,
+        ),
+      (error) => setFailure({ error }),
+    );
+  });
 
-    return () => {
-      cancelled = true;
-      registration?.dispose();
-    };
-  }, [chime, ready, scope]);
+  // The consumer lives as long as the passive effects do: a hidden Activity gives it back, and a Suspense boundary that shows its fallback does not.
+  useEffect(() => {
+    register();
+
+    return slot.close;
+  }, [slot, chime]);
+
+  // Passive effects run some time after the commit, and a press in between would reach the new handler under the old readiness and scope. There is no cleanup, because Suspense runs that when it hides the component.
+  useLayoutEffect(() => {
+    if (slot.isStale({ ready, scope })) {
+      register();
+    }
+  }, [slot, ready, scope]);
+
+  // React runs this cleanup only when the component really leaves, and before the next event.
+  useInsertionEffect(() => {
+    slot.mount();
+
+    return slot.unmount;
+  }, [slot]);
 };
