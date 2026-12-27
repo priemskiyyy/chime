@@ -322,6 +322,7 @@ Calls that start or register answer `{ status: "failed", error }` as `Failure`, 
 | `QUEUE_OVERFLOW`, `EXPIRED`                                    | The interaction queue is full; an interaction, a background push or a background action arrived or waited past its expiry.                                                                                                                                                                                                                            |
 | `NATIVE_REJECTION`, `TIMEOUT`, `CANCELLED`                     | The SDK failed the call; the deadline passed; the caller's signal aborted.                                                                                                                                                                                                                                                                            |
 | `OUTCOME_UNKNOWN`                                              | An earlier attempt may have taken effect: a command met an unknown one, or an uncertain interaction was retried without the flag.                                                                                                                                                                                                                     |
+| `BACKGROUND_HANDLER_MISSING`                                   | A background action arrived and no background handler is registered, so nobody handled it.                                                                                                                                                                                                                                                            |
 | `INTERACTION_CONSUMER_CONFLICT`, `BACKGROUND_HANDLER_CONFLICT` | A consumer or a different background handler is already registered.                                                                                                                                                                                                                                                                                   |
 | `NOT_CURRENT`                                                  | The interaction is no longer in a state that allows the call.                                                                                                                                                                                                                                                                                         |
 
@@ -403,14 +404,14 @@ export const withContent = new Chime({
 
 `events.on(name, handler)` returns an unsubscribe function. Handlers observe; they never consume an interaction or acknowledge application work.
 
-| Event                 | Payload                                                                                                          |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `received`            | `{ notification, native, execution, origin }`, with `notification` typed by the schema                           |
-| `interaction`         | `{ interaction, native }`: every press, action and dismissal, foreground or background                           |
-| `registrationChanged` | The new push snapshot, for the first read and then only when the endpoints, `freshness` or `subscription` differ |
-| `invalid`             | `{ error }`: an envelope, an action or a reply the schema refuses                                                |
-| `unrecognized`        | `{ reason }`: no envelope, an unknown type or a future version, none of which reaches a typed handler            |
-| `error`               | `{ error }`: a `ChimeError` the runtime met outside a call, such as a full queue or a failed background handler  |
+| Event                 | Payload                                                                                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `received`            | `{ notification, native, execution, origin }`, with `notification` typed by the schema                                                                     |
+| `interaction`         | `{ interaction, native }`: every press, action and dismissal, foreground or background                                                                     |
+| `registrationChanged` | The new push snapshot, for the first read and then only when the endpoints, `freshness` or `subscription` differ                                           |
+| `invalid`             | `{ error }`: an envelope, an action or a reply the schema refuses                                                                                          |
+| `unrecognized`        | `{ reason }`: no envelope, an unknown type or a future version, none of which reaches a typed handler                                                      |
+| `error`               | `{ error }`: a `ChimeError` the runtime met outside a call, such as a full queue, a failed background handler or a background action that found no handler |
 
 `native` is the SDK's own event object with its own type. `execution` is what the Chime's `execution` option read when the callback ran, or `headless` for a background delivery; Chime stamps it, and an adapter reports none. Handler exceptions and rejected promises are contained. `received` fires before the OS lists the notification, so read `displayed.list()` after a tick, not inside the handler.
 

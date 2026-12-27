@@ -752,7 +752,9 @@ export class Chime<
    * 10 seconds, whichever comes first; stop when `context.signal` aborts. A
    * push or action already past its `expires` does not run it and raises an
    * `error` event with `EXPIRED`, and the SDK's report of the app's own local
-   * notification is observed as `received` without running it. Registering
+   * notification is observed as `received` without running it. While none is
+   * registered, a background action raises an `error` event with
+   * `BACKGROUND_HANDLER_MISSING` beside its `interaction` event. Registering
    * the same function again returns the first result, and a different one
    * throws `BACKGROUND_HANDLER_CONFLICT`.
    *

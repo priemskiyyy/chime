@@ -96,6 +96,13 @@ export class BackgroundRunner<TSchema extends NotificationSchema> {
     const handler = this.#handler;
 
     if (handler === null) {
+      this.#options.fail(
+        new ChimeError({
+          code: "BACKGROUND_HANDLER_MISSING",
+          operation: "background",
+        }),
+      );
+
       return;
     }
 

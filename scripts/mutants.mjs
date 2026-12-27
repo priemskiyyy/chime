@@ -244,6 +244,12 @@ export const mutants = [
     describes: "a press of the background slot dropped without a handler",
   },
   {
+    file: "packages/core/src/utils/internal/runtime/BackgroundRunner.ts",
+    find: '    if (handler === null) {\n      this.#options.fail(\n        new ChimeError({\n          code: "BACKGROUND_HANDLER_MISSING",\n          operation: "background",\n        }),\n      );\n',
+    replace: "    if (handler === null) {\n",
+    describes: "a background action that nobody handled, in silence",
+  },
+  {
     file: "packages/core/src/utils/Chime.ts",
     find: "    if (resumed) {\n      this.#permissions.reread().catch(noop);\n    }",
     replace: "",
