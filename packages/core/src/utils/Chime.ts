@@ -9,7 +9,6 @@ import type { ExecutionContext } from "src/types/ExecutionContext";
 import type { Failure } from "src/types/Failure";
 import type { ForegroundInteractionOf } from "src/types/ForegroundInteractionOf";
 import type { LocalNotificationRequest } from "src/types/LocalNotificationRequest";
-import type { NativeEventOf } from "src/types/NativeEventOf";
 import type { NativeInteraction } from "src/types/NativeInteraction";
 import type { NativePorts } from "src/types/NativePorts";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
@@ -37,6 +36,7 @@ import { RegistrationStore } from "src/utils/internal/registration/RegistrationS
 import { Acquisition } from "src/utils/internal/runtime/Acquisition";
 import { ConnectionOwner } from "src/utils/internal/runtime/ConnectionOwner";
 import { Ingress } from "src/utils/internal/runtime/Ingress";
+import { isAway } from "src/utils/internal/runtime/isAway";
 import { getDefinitions } from "src/utils/internal/schema/getDefinitions";
 
 /**
@@ -81,8 +81,12 @@ export class Chime<
   } | null = null;
   #badge;
   #initial = new WeakSet<object>();
+  #unopened = false;
   #executionCleanup: (() => void) | null = null;
-  #visibility: ExecutionContext["visibility"] = "unknown";
+  #execution: ExecutionContext = Object.freeze({
+    runtime: "unknown",
+    visibility: "unknown",
+  });
 
   constructor(options: ChimeOptions<TSchema, TAdapter>) {
     const { namespace, now, timeout, history } = readOptions(options);
@@ -982,7 +986,7 @@ export class Chime<
     if (this.#executionCleanup === null && execution !== undefined) {
       const current = execution.get();
 
-      this.#visibility = current.visibility;
+      this.#execution = Object.freeze({ ...current });
       this.#ingress.setExecution(current);
       this.#executionCleanup = execution.subscribe(() =>
         this.#follow(execution.get()),
@@ -993,12 +997,15 @@ export class Chime<
   };
 
   #follow(next: ExecutionContext) {
+    const { visibility } = this.#execution;
+
     const resumed =
       next.visibility === "active" &&
-      (this.#visibility === "inactive" || this.#visibility === "background");
+      (visibility === "inactive" || visibility === "background");
 
-    this.#visibility = next.visibility;
+    this.#execution = Object.freeze({ ...next });
     this.#ingress.setExecution(next);
+    this.#readOpened();
 
     if (resumed) {
       this.#permissions.refresh().catch(noop);
@@ -1094,9 +1101,24 @@ export class Chime<
     }
 
     this.#initial.add(connection);
+    await this.#readInitial(initial);
+  }
+
+  async #readInitial(initial: NonNullable<NativePorts["initial"]>) {
+    const isBehind = isAway(this.#execution);
 
     const result = await waitFor(
-      () => initial().then(this.#admitInitial),
+      () =>
+        initial().then((press) => {
+          if (press !== null) {
+            this.#admitInitial(press);
+
+            return;
+          }
+
+          this.#unopened = isBehind;
+          this.#readOpened();
+        }),
       {},
       "initial",
       "not-started",
@@ -1108,16 +1130,33 @@ export class Chime<
     }
   }
 
+  // A push can start the JavaScript while the app is behind, before anybody has opened it. Not every SDK tells a listener about the press that then does, so it is read once more.
+  #readOpened() {
+    if (
+      !this.#unopened ||
+      isAway(this.#execution) ||
+      this.#execution.visibility !== "active"
+    ) {
+      return;
+    }
+
+    this.#unopened = false;
+
+    const initial = this.#owner.connection()?.ports.initial;
+
+    if (initial !== undefined) {
+      this.#readInitial(initial).catch(noop);
+    }
+  }
+
   // An SDK can hand the press out only once, so it is taken however late it comes, also when the start that asked for it has failed.
-  #admitInitial = (
-    press: NativeInteraction<NativeEventOf<TAdapter>> | null,
-  ): void => {
-    if (press === null || this.#disposal.signal.aborted) {
+  #admitInitial(press: NativeInteraction) {
+    if (this.#disposal.signal.aborted) {
       return;
     }
 
     this.#ingress.interaction(this.#options.adapter.descriptor.id, press);
-  };
+  }
 
   #sink = (): AdapterSink => {
     const generation = this.#acquisition.generation;
