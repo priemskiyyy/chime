@@ -485,10 +485,12 @@ test("a caller that aborts before the SDK is called never reaches it, at whichev
   for (let moment = 0; moment < QUICK; moment += 1) {
     const controller = new AbortController();
     const { run } = create();
+    let calls = 0;
     let isLate = false;
 
     const pending = run(
       () => {
+        calls += 1;
         isLate = controller.signal.aborted;
 
         return accepted;
@@ -507,6 +509,8 @@ test("a caller that aborts before the SDK is called never reaches it, at whichev
     const outcome = await pending;
 
     expect(isLate, `aborted after ${moment} microtasks`).toBe(false);
+    // Nobody may hear that nothing was started when the SDK has the call.
+    expect(outcome.status === "refused").toBe(calls === 0);
 
     if (outcome.status === "refused") {
       expect(outcome.error).toMatchObject({
@@ -517,13 +521,34 @@ test("a caller that aborts before the SDK is called never reaches it, at whichev
   }
 });
 
+test("a caller that aborts while the SDK takes the call hears that the outcome is unknown", async () => {
+  const controller = new AbortController();
+  const { run } = create();
+
+  const outcome = await run(
+    () => {
+      controller.abort();
+
+      return accepted;
+    },
+    { signal: controller.signal },
+  );
+
+  expect(outcome).toMatchObject({
+    status: "unknown",
+    error: { code: "CANCELLED", outcome: "unknown" },
+  });
+});
+
 test("a lane that ends before the SDK is called never reaches it, at whichever moment", async () => {
   for (let moment = 0; moment < QUICK; moment += 1) {
     const { run, lifetime } = create();
+    let calls = 0;
     let isLate = false;
 
     const pending = run(
       () => {
+        calls += 1;
         isLate = lifetime.signal.aborted;
 
         return accepted;
@@ -542,6 +567,8 @@ test("a lane that ends before the SDK is called never reaches it, at whichever m
     const outcome = await pending;
 
     expect(isLate, `ended after ${moment} microtasks`).toBe(false);
+    // Nobody may hear that nothing was started when the SDK has the call.
+    expect(outcome.status === "refused").toBe(calls === 0);
 
     if (outcome.status === "refused") {
       expect(outcome.error).toMatchObject({
@@ -550,4 +577,64 @@ test("a lane that ends before the SDK is called never reaches it, at whichever m
       });
     }
   }
+});
+
+test("a clock that is set back does not make a call wait longer than its timeout", async () => {
+  vi.useFakeTimers();
+
+  let time = 3_600_000;
+  const { run } = create(() => time);
+
+  const settled = vi.fn();
+
+  run(() => new Promise(() => {}), { timeout: 1_000 }).then(settled, settled);
+  time = 0;
+  await vi.advanceTimersByTimeAsync(1_000);
+
+  expect(settled.mock.calls).toMatchObject([
+    [{ status: "unknown", error: { code: "TIMEOUT", outcome: "unknown" } }],
+  ]);
+});
+
+test("a clock that is set back does not make the gate wait longer than the timeout", async () => {
+  vi.useFakeTimers();
+
+  let time = 3_600_000;
+  const { run } = create(() => time);
+  const call = vi.fn(() => accepted);
+  const settled = vi.fn();
+
+  run(call, { timeout: 1_000 }, undefined, () => new Promise(() => {})).then(
+    settled,
+    settled,
+  );
+  time = 0;
+  await vi.advanceTimersByTimeAsync(1_000);
+
+  expect(settled.mock.calls).toMatchObject([
+    [{ status: "refused", error: { code: "TIMEOUT", outcome: "not-started" } }],
+  ]);
+  expect(call).not.toHaveBeenCalled();
+});
+
+test("a clock that jumps a day ahead ends a call that still waits, and leaves one that the SDK has", async () => {
+  let time = 0;
+  const { run } = create(() => time);
+  const gate = createDeferred<null>();
+  const answer = createDeferred<typeof accepted>();
+  const call = vi.fn(() => accepted);
+  const waiting = run(call, {}, undefined, () => gate.promise);
+  const sent = create(() => time).run(() => answer.promise);
+
+  await flushMicrotasks();
+  time = 86_400_000;
+  gate.resolve(null);
+  answer.resolve(accepted);
+
+  expect(await waiting).toMatchObject({
+    status: "refused",
+    error: { code: "TIMEOUT", outcome: "not-started" },
+  });
+  expect(call).not.toHaveBeenCalled();
+  expect(await sent).toMatchObject({ status: "accepted" });
 });

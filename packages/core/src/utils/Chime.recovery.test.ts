@@ -346,3 +346,37 @@ test("a sink handed to an acquisition that threw cannot reach the runtime", asyn
   expect(received).toEqual([]);
   client.dispose();
 });
+
+test("a clock that is set back while a presentation waits for readiness does not stretch its deadline", async () => {
+  vi.useFakeTimers();
+
+  let time = 3_600_000;
+
+  const mock = createMockAdapter();
+  const ready = createDeferred<undefined>();
+
+  mock.controls.ready = () => ready.promise;
+  mock.controls.display = () =>
+    createDeferred<NativeResult<NotificationRef>>().promise;
+
+  const client = new Chime({
+    adapter: mock.adapter,
+    schema,
+    now: () => time,
+    foreground: () => ({ action: "present" }),
+    diagnostics: { history: 5 },
+  });
+
+  const started = client.start();
+
+  mock.receive(observation({ presentation: "application-controlled" }));
+  time = 0;
+  ready.resolve(undefined);
+  await started;
+  await vi.advanceTimersByTimeAsync(10_000);
+
+  expect(client.diagnostics.get().history.map(({ code }) => code)).toEqual([
+    "operation.unknown",
+  ]);
+  client.dispose();
+});
