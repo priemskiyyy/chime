@@ -11,6 +11,8 @@ export const KNOWN_LIMITS: Record<string, string> = {
     "Chime.ts permissions.refresh: a call that fails while a newer call owns the snapshot resolves it as it stands",
   "badge.carried-error":
     "Chime.ts badge.refresh: a refresh resolves the count get() then holds, and of several reads in flight only the newest commits",
+  "interaction.parked-untried":
+    "Chime.queue.test.ts: a subscriber that ends an attempt as it begins parks it as uncertain, although no handler ran",
   "push.stale-join":
     "Chime.ts push.refresh: calls of the same kind in flight join",
   "push.interrupted":

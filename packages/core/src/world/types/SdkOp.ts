@@ -1,5 +1,6 @@
 export type SdkOp =
   | "ready"
+  | "initial"
   | "permission.read"
   | "permission.request"
   | "push.register"

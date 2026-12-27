@@ -8,7 +8,10 @@ export const createInteractionHandler =
     world,
     trace,
     consumer,
-  }: Pick<ScriptRun, "world" | "trace" | "consumer">): InteractionHandler =>
+    react,
+  }: Pick<ScriptRun, "world" | "trace" | "consumer"> & {
+    react: () => void;
+  }): InteractionHandler =>
   async (interaction, context) => {
     const call: HandlerCall = {
       tick: world.next(),
@@ -19,10 +22,25 @@ export const createInteractionHandler =
       registered: consumer.live,
       execution: world.execution(),
       disposed: world.disposed,
+      hasThrown: false,
+      aborted: null,
       ended: null,
     };
 
     trace.handlerCalls.push(call);
-    await world.hold("handler");
+    context.signal.addEventListener("abort", () => {
+      call.aborted = { tick: world.next() };
+      react();
+    });
+    react();
+
+    try {
+      await world.hold("handler");
+    } catch (error) {
+      call.hasThrown = true;
+
+      throw error;
+    }
+
     call.ended = { tick: world.next(), aborted: context.signal.aborted };
   };

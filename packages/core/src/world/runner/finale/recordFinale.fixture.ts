@@ -5,6 +5,9 @@ export const recordFinale = (run: ScriptRun) => {
   const { world, trace } = run;
   const { chime } = world;
 
+  const unread = world.unread();
+
+  trace.unread = unread === null ? null : { delivery: unread };
   trace.finale = {
     clock: world.truth.clock,
     pending: chime.interactions

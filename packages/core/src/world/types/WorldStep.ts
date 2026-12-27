@@ -32,11 +32,17 @@ export type WorldStep =
   | { kind: "cancel"; target: number }
   | { kind: "badge.set"; value: number }
   | { kind: "badge.refresh" }
+  | { kind: "abort" }
   | { kind: "consume"; ready: boolean; scope: string | null }
   | { kind: "consumer"; ready: boolean; scope: string | null }
   | { kind: "consumer.dispose" }
   | { kind: "retry" }
   | { kind: "discard" }
+  | { kind: "launch" }
+  | { kind: "sign-out" }
+  | { kind: "second" }
+  | { kind: "inside"; act: WorldStep }
+  | { kind: "late-press" }
   | { kind: "press" }
   | { kind: "act" }
   | { kind: "duplicate" }

@@ -31,4 +31,5 @@ export const PRESENTATION_STEPS: fc.WeightedArbitrary<WorldStep>[] = [
     })),
   },
   { weight: 4, arbitrary: constantStep({ kind: "badge.refresh" }) },
+  { weight: 2, arbitrary: constantStep({ kind: "abort" }) },
 ];

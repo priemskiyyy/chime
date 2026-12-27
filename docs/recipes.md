@@ -33,6 +33,22 @@ consumer.update({ ready: true, scope: session.key });
 
 When the session ends, set `{ ready: false, scope: null }`; when another one starts, hand it a new key. Changing the scope aborts the old attempt, so a handler that was mid-navigation for the previous account cannot finish for the next, see [the consumer](interactions.md#the-consumer). Before navigating, authorize the target against current application state, and check `context.signal` after awaited work.
 
+A press that still waits in the queue is not of the old scope: it goes to whoever is ready next, also when that is somebody else. When nobody of the next session may see it, drop the queue as the session ends. Stop the consumer first, because `discard` refuses an interaction that is being handled:
+
+```ts
+import type { ConsumerRegistration } from "@priemskiyyy/chime";
+
+export const endSession = async (consumer: ConsumerRegistration) => {
+  consumer.update({ ready: false, scope: null });
+
+  for (const { id } of chime.interactions.get()) {
+    await chime.interactions.discard(id);
+  }
+};
+```
+
+This reaches what the queue shows at that moment. A press can still arrive later that was meant for the last person, so put the person into the envelope as `audience` and compare it before you open the target.
+
 ## Bind a device to an account
 
 A push token addresses a device. It says nothing about who is signed in, and it can outlive a sign-out. Bind it to an account on your backend, from the registration snapshot:

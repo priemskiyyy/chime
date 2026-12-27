@@ -1,5 +1,6 @@
 export type CallKind =
   | "ready"
+  | "initial"
   | "permission-read"
   | "permission-request"
   | "push"

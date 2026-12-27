@@ -18,7 +18,8 @@ export const checkStartJoin = (trace: Trace): Violation[] => {
         (other.delivered ?? Infinity) < call.invoked,
     );
 
-    if (call.op !== "ready" && !ready) {
+    // The press that opened the app is captured during the start, and it is no command.
+    if (call.op !== "ready" && call.op !== "initial" && !ready) {
       violations.push(
         violate(
           "start.sdk-before-ready",
@@ -63,6 +64,7 @@ export const checkStartJoin = (trace: Trace): Violation[] => {
       !isFailure(command) ||
       code === "TIMEOUT" ||
       code === "DISPOSED" ||
+      (code === "CANCELLED" && command.aborted !== null) ||
       code === start.resolved.outcome.code
     ) {
       continue;

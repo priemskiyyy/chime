@@ -1,6 +1,28 @@
 import { violate } from "src/world/oracles/violate.fixture";
+import type { Delivery } from "src/world/types/Delivery";
 import type { Trace } from "src/world/types/Trace";
 import type { Violation } from "src/world/types/Violation";
+
+// The foreground policy is asked before the event is told, and an application that ends Chime there hears nothing more.
+const isEndedInside = (trace: Trace, { tick }: Delivery) => {
+  const end = trace.disposal?.tick ?? Infinity;
+
+  const next = Math.min(
+    ...trace.observations.flatMap((observation) => {
+      if (observation.tick <= tick) {
+        return [];
+      }
+
+      return [observation.tick];
+    }),
+  );
+
+  return (
+    end > tick &&
+    end < next &&
+    trace.reactions.some(({ from, to }) => from < end && end < to)
+  );
+};
 
 export const checkReceiveCounts = (trace: Trace): Violation[] =>
   trace.deliveries.flatMap((delivery) => {
@@ -14,7 +36,7 @@ export const checkReceiveCounts = (trace: Trace): Violation[] =>
 
       const expected = delivery.acquired && !delivery.disposed ? 1 : 0;
 
-      if (events === expected) {
+      if (events === expected || isEndedInside(trace, delivery)) {
         return [];
       }
 

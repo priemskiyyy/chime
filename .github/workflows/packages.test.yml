@@ -71,6 +71,33 @@ jobs:
       - name: Mutation tests
         run: pnpm test:mutation
 
+  # A small part of what the night does.
+  attack:
+    name: attack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+
+      # Tear runs under Bun, which the Node jobs do not have.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Attack Chime
+        run: pnpm attack orders world races
+        env:
+          WORLD_DEPTH: "2"
+          WORLD_INSIDE: "1"
+          WORLD_RUNS: "5000"
+          RACE_RUNS: "300"
+
   react-floor:
     name: packages-test (react floor)
     runs-on: ubuntu-latest

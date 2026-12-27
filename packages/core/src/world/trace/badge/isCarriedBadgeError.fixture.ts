@@ -22,7 +22,9 @@ export const isCarriedBadgeError = (trace: Trace, command: Command) => {
       other !== command &&
       other.op.startsWith("badge.") &&
       other.resolved !== null &&
-      other.resolved.tick < resolved.tick &&
+      // A write that was cancelled marks the snapshot before its caller hears of it.
+      Math.min(other.resolved.tick, other.aborted?.tick ?? Infinity) <
+        resolved.tick &&
       (other.resolved.outcome.code === resolved.outcome.code ||
         (resolved.outcome.code === "OUTCOME_UNKNOWN" &&
           other.resolved.outcome.status === "unknown")),

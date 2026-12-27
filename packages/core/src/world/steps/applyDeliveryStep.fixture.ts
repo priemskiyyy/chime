@@ -6,12 +6,22 @@ import { getNativeObservation } from "src/world/runner/messages/getNativeObserva
 import { recordDelivery } from "src/world/runner/recordDelivery.fixture";
 import { canDeliverInteraction } from "src/world/steps/canDeliverInteraction.fixture";
 import { fireDueSchedule } from "src/world/steps/fireDueSchedule.fixture";
+import { pressLate } from "src/world/steps/pressLate.fixture";
 import type { ScriptRun } from "src/world/types/ScriptRun";
 import type { WorldStep } from "src/world/types/WorldStep";
 
 type DeliveryStep = Extract<
   WorldStep,
-  { kind: "press" | "act" | "duplicate" | "receive" | "fire" }
+  {
+    kind:
+      | "launch"
+      | "late-press"
+      | "press"
+      | "act"
+      | "duplicate"
+      | "receive"
+      | "fire";
+  }
 >;
 
 export const applyDeliveryStep = (
@@ -21,6 +31,25 @@ export const applyDeliveryStep = (
 ) => {
   const { world } = run;
   const { mock } = world;
+
+  if (step.kind === "launch") {
+    if (world.disposed || !world.canLaunch()) {
+      return;
+    }
+
+    world.openWithPress({
+      index,
+      handleDelivery: () => recordDelivery(run, index, "launch"),
+    });
+
+    return;
+  }
+
+  if (step.kind === "late-press") {
+    pressLate(run, index);
+
+    return;
+  }
 
   if (step.kind === "press") {
     if (!canDeliverInteraction(run)) {

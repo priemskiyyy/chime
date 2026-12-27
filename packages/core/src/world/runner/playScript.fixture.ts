@@ -5,6 +5,7 @@ import { observeRuntime } from "src/world/runner/observeRuntime.fixture";
 import { settleMicrotasks } from "src/world/runner/settleMicrotasks.fixture";
 import { waitForMacrotask } from "src/world/runner/waitForMacrotask.fixture";
 import { applyStep } from "src/world/steps/applyStep.fixture";
+import type { Reaction } from "src/world/types/Reaction";
 import type { ScriptEntry } from "src/world/types/ScriptEntry";
 import type { TimerMode } from "src/world/types/TimerMode";
 import type { TimerWatch } from "src/world/types/TimerWatch";
@@ -15,8 +16,16 @@ export const playScript = async (
   mode: TimerMode,
   timers: TimerWatch,
   unhandled: string[],
+  reaction: Reaction | null,
 ): Promise<Trace> => {
-  const run = createScriptRun({ mode, unhandled });
+  const run = createScriptRun({
+    mode,
+    unhandled,
+    // Its own number, behind all steps and the closing commands.
+    reaction:
+      reaction === null ? null : { ...reaction, index: script.length + 20 },
+  });
+
   const { world, trace } = run;
 
   listenToChime(run);
@@ -36,6 +45,7 @@ export const playScript = async (
 
   await settleMicrotasks();
   observeRuntime(run, script.length);
+  trace.callbacks = run.reactions.callbacks;
   await finishScript(run, script.length);
   await settleMicrotasks();
   await waitForMacrotask();

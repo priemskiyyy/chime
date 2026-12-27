@@ -12,5 +12,6 @@ export type Command = {
   phase: Phase;
   trigger: number | null;
   ref: string | null;
+  aborted: { tick: number } | null;
   resolved: { tick: number; clock: number; outcome: Outcome } | null;
 };

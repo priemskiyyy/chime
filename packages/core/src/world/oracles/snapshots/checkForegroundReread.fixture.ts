@@ -38,13 +38,24 @@ export const checkForegroundReread = (trace: Trace): Violation[] => {
       ...trace.commands.map(({ issued }) => issued),
       ...trace.deliveries.map(({ tick }) => tick),
       ...trace.observations.map(({ tick }) => tick),
-    ].filter((tick) => tick > change.tick);
+    ].filter(
+      (tick) =>
+        tick > change.tick &&
+        // Who is told of the return can act before the read, because telling comes first.
+        !trace.reactions.some(({ from, to }) => from < tick && tick < to),
+    );
 
     const limit = Math.min(...next);
 
+    // Who is told of the return can also end the Chime.
+    if (disposal < limit) {
+      continue;
+    }
+
     const read = trace.calls.some(
       (call) =>
-        call.op === "permission.read" &&
+        // A prompt that is asked for in the same moment reads it as well.
+        (call.op === "permission.read" || call.op === "permission.request") &&
         call.invoked > change.tick &&
         call.invoked < limit,
     );
