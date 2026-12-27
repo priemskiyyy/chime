@@ -10,7 +10,7 @@ import { parseEnvelope } from "src/utils/protocol/parseEnvelope";
 
 /**
  * Decodes and synchronously validates an envelope without native
- * dependencies. A message over 4,096 bytes of UTF-8 is `unrecognized`.
+ * dependencies. A message over 4,096 bytes of UTF-8 is `invalid`.
  *
  * @example
  * ```ts
