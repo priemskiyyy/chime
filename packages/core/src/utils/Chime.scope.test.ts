@@ -269,3 +269,23 @@ test("whoever watches the queue sees all of them leave at once, before any handl
   expect(seen).toEqual([[]]);
   chime.dispose();
 });
+
+test("a stopped handler that ends the Chime while its person leaves finds an empty queue afterwards", async () => {
+  const { chime, tap } = await createStarted();
+
+  const consumer = chime.interactions.consume(
+    (_interaction, { signal }) => {
+      signal.addEventListener("abort", () => chime.dispose());
+
+      return new Promise(() => {});
+    },
+    { ready: true, scope: "ann" },
+  );
+
+  tap("handled");
+  tap("waiting");
+  await flushMicrotasks();
+  consumer.update({ ready: true, scope: "bob" });
+
+  expect(chime.interactions.get()).toEqual([]);
+});

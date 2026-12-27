@@ -238,9 +238,10 @@ export class InteractionCoordinator<
     this.#disposed = true;
     this.#consumer = null;
     this.#invalidate();
+    this.#records.clear();
 
-    if (this.#records.size > 0) {
-      this.#records.clear();
+    // Whoever ends the Chime can do so between the end of a press and the moment the queue tells it.
+    if (this.#store.get().length > 0) {
       this.#publish();
     }
 

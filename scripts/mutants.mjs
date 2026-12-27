@@ -139,9 +139,16 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
-    find: "    if (this.#records.size > 0) {\n      this.#records.clear();\n      this.#publish();\n    }\n",
+    find: "    if (this.#store.get().length > 0) {\n      this.#publish();\n    }\n",
     replace: "",
     describes: "a queue that still shows presses after the end",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    this.#records.clear();\n\n    // Whoever ends the Chime can do so between the end of a press and the moment the queue tells it.\n    if (this.#store.get().length > 0) {\n",
+    replace:
+      "    const isEmpty = this.#records.size === 0;\n\n    this.#records.clear();\n\n    if (!isEmpty) {\n",
+    describes: "a queue that shows a press which was done as the Chime ended",
   },
   {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",

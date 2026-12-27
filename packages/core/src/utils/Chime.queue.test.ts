@@ -147,6 +147,24 @@ test("a parked interaction that expires is reported when a retry finds it expire
   client.dispose();
 });
 
+test("a Chime that is ended by whoever hears that a press is done shows no press afterwards", async () => {
+  const mock = createMockAdapter();
+  const client = new Chime({ adapter: mock.adapter, schema });
+
+  client.diagnostics.on(({ code }) => {
+    if (code === "interaction.completed") {
+      client.dispose();
+    }
+  });
+  client.interactions.consume(() => {}, { ready: true });
+  await client.start();
+  mock.interaction(press());
+  await flushMicrotasks();
+
+  expect(client.status.get().state).toBe("disposed");
+  expect(client.interactions.get()).toEqual([]);
+});
+
 test("after disposal the queue answers every request as disposed", async () => {
   const mock = createMockAdapter();
   const client = new Chime({ adapter: mock.adapter, schema });
