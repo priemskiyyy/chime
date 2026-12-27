@@ -47,19 +47,7 @@ export const createNotifications = ({
   };
 
   const handleSession = () => {
-    const last = person;
-
     person = session.get()?.id ?? null;
-
-    if (last !== null && last !== person) {
-      // First the consumer: a tap that is being handled cannot be discarded.
-      consumer.update({ ready: false, scope: null });
-
-      for (const { id } of chime.interactions.get()) {
-        chime.interactions.discard(id).catch(console.error);
-      }
-    }
-
     update();
   };
 

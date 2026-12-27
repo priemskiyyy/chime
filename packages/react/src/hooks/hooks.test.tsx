@@ -712,10 +712,31 @@ test("a change of ready or scope registers again, and abandons a running attempt
   expect(signals[0]?.aborted).toBe(true);
   expect(signals).toHaveLength(2);
   expect(chime.interactions.get()).toMatchObject([
-    { state: "uncertain" },
-    { state: "handling" },
+    { state: "handling", attempts: 1 },
   ]);
   expect(consume).toHaveBeenCalledTimes(3);
+});
+
+test("a press that waits for a person who signs out never reaches the next one", async () => {
+  const { chime, mock, wrapper } = create();
+  const handled = vi.fn();
+
+  const { rerender } = renderHook(
+    ({ ready, scope }) => useNotificationConsumer(handled, { ready, scope }),
+    { initialProps: { ready: false, scope: "alice" }, wrapper },
+  );
+
+  await act(() => chime.start());
+  await act(async () => {
+    mock.interaction(press);
+  });
+  expect(chime.interactions.get()).toMatchObject([{ state: "pending" }]);
+
+  rerender({ ready: true, scope: "bob" });
+  await act(async () => {});
+
+  expect(handled).not.toHaveBeenCalled();
+  expect(chime.interactions.get()).toEqual([]);
 });
 
 test("in Strict Mode the second mount registers cleanly and each interaction is handled once", async () => {

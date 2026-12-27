@@ -16,10 +16,10 @@ type RecordEntry<TInteraction> = {
   summary: InteractionSummary;
   value: TInteraction;
   admission: InteractionAdmission;
+  scope: string | null;
 };
 type Consumer<TInteraction> = {
   ready: boolean;
-  scope: string | null;
   handler: (
     interaction: TInteraction,
     context: HandlingContext,
@@ -44,6 +44,8 @@ export class InteractionCoordinator<
   #records = new Map<string, RecordEntry<TInteraction>>();
   #consumer: Consumer<TInteraction> | null = null;
   #attempt: Attempt<TInteraction> | null = null;
+  // The last one the application named. A consumer that leaves names nobody else, so it stays.
+  #scope: string | null = null;
   #enabled = false;
   #disposed = false;
   #store;
@@ -92,6 +94,7 @@ export class InteractionCoordinator<
     this.#records.set(interaction.interaction.id, {
       value: interaction,
       admission,
+      scope: this.#scope,
       summary: {
         id: interaction.interaction.id,
         type: interaction.type,
@@ -139,10 +142,10 @@ export class InteractionCoordinator<
     const consumer: Consumer<TInteraction> = {
       handler,
       ready: options.ready,
-      scope: options.scope ?? null,
     };
 
     this.#consumer = consumer;
+    this.#enter(options.scope ?? null);
     this.#pump();
 
     return {
@@ -153,16 +156,15 @@ export class InteractionCoordinator<
 
         const scope = next.scope ?? null;
 
-        if (next.ready === consumer.ready && scope === consumer.scope) {
+        if (next.ready === consumer.ready && scope === this.#scope) {
           return;
         }
 
-        const invalidated = !next.ready || scope !== consumer.scope;
-
         consumer.ready = next.ready;
-        consumer.scope = scope;
 
-        if (invalidated) {
+        if (scope !== this.#scope) {
+          this.#enter(scope);
+        } else if (!next.ready) {
           this.#invalidate();
         }
 
@@ -244,6 +246,33 @@ export class InteractionCoordinator<
 
     this.#store.close();
   };
+
+  #enter(scope: string | null) {
+    const left = this.#scope;
+
+    if (scope === left) {
+      return;
+    }
+
+    this.#scope = scope;
+
+    const dropped =
+      left === null
+        ? []
+        : [...this.#records.values()].filter((record) => record.scope === left);
+
+    for (const { summary } of dropped) {
+      this.#records.delete(summary.id);
+    }
+
+    if (this.#attempt !== null) {
+      this.#invalidate();
+    } else if (dropped.length > 0) {
+      this.#publish();
+    }
+
+    dropped.forEach(() => this.#options.report("interaction.dropped"));
+  }
 
   #invalidate() {
     const attempt = this.#attempt;
@@ -345,6 +374,8 @@ export class InteractionCoordinator<
     }
 
     attempt.waiting = null;
+    // From here on it is a press of this person, also when it came before anybody was known.
+    record.scope = this.#scope;
 
     const context: HandlingContext = {
       signal: attempt.controller.signal,

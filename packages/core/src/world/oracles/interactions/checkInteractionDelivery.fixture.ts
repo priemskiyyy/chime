@@ -1,5 +1,6 @@
 import { INTERACTION_AGE } from "src/utils/constants/limits";
 import { violate } from "src/world/oracles/violate.fixture";
+import { isPersonGone } from "src/world/trace/isPersonGone.fixture";
 import type { Delivery } from "src/world/types/Delivery";
 import type { Trace } from "src/world/types/Trace";
 import type { Violation } from "src/world/types/Violation";
@@ -49,12 +50,16 @@ export const checkInteractionDelivery = (trace: Trace): Violation[] => {
       trace.finale !== null &&
       trace.finale.clock >= delivery.clock + INTERACTION_AGE;
 
+    const isLetGo =
+      trace.discarded.has(delivery.index) ||
+      isPersonGone(trace, delivery.index, Infinity);
+
     if (
       trace.finale !== null &&
       live &&
       handled === 0 &&
       !expired &&
-      !trace.discarded.has(delivery.index) &&
+      !isLetGo &&
       isParkedUntried(trace, delivery)
     ) {
       found.push(
@@ -69,7 +74,7 @@ export const checkInteractionDelivery = (trace: Trace): Violation[] => {
       live &&
       handled === 0 &&
       !expired &&
-      !trace.discarded.has(delivery.index)
+      !isLetGo
     ) {
       found.push(
         violate(

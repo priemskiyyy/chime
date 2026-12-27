@@ -21,9 +21,56 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
-    find: "!next.ready || scope !== consumer.scope;",
-    replace: "!next.ready;",
+    find: "    if (this.#attempt !== null) {\n      this.#invalidate();\n    } else if (dropped.length > 0) {",
+    replace: "    if (dropped.length > 0) {",
     describes: "a running handler of the last scope going on in the next",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "      left === null\n        ? []\n        : [...this.#records.values()].filter((record) => record.scope === left);",
+    replace: "      [];",
+    describes: "a press that waits for one person given to the next",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "      left === null\n        ? []\n        : [...this.#records.values()].filter((record) => record.scope === left);",
+    replace:
+      "      [...this.#records.values()].filter((record) => record.scope === left);",
+    describes:
+      "a press from before anybody was known, dropped when somebody comes",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    record.scope = this.#scope;\n",
+    replace: "",
+    describes: "a press that one person's handler began, kept for the next",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    this.#enter(options.scope ?? null);\n",
+    replace: "",
+    describes:
+      "a new consumer for the next person that finds the presses of the last",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: '    dropped.forEach(() => this.#options.report("interaction.dropped"));',
+    replace: '      this.#options.report("interaction.expired");',
+    describes:
+      "a press of the last person that left, told as one that was too old",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "      current.registration?.update({ ready: false, scope: options.scope });\n",
+    replace: "",
+    describes:
+      "a press right after a commit that belongs to the person before it",
+  },
+  {
+    file: "packages/react/src/hooks/internal/createConsumerSlot.ts",
+    find: "    if (current !== null && current.chime === options.chime) {",
+    replace: "    if (current !== null) {",
+    describes: "a new scope told to the consumer of another Chime",
   },
   {
     file: "packages/core/src/utils/combine.ts",

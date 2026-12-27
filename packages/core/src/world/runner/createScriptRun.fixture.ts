@@ -38,7 +38,6 @@ export const createScriptRun = ({
     displays: [],
     schedules: [],
     fired: new Set(),
-    dropped: new Set(),
     last: null,
     reactions: { callbacks: 0, numbered: reaction, planned: null },
     background: { registered: false, present: false },

@@ -1,32 +1,30 @@
-import { noop } from "src/utils/common/noop";
+import { enterScope } from "src/world/steps/enterScope.fixture";
 import { releaseConsumer } from "src/world/steps/releaseConsumer.fixture";
 import type { ScriptRun } from "src/world/types/ScriptRun";
 
-// What an application does when nobody of the next session may see a press of this one: the consumer first, which parks the attempt that runs, and then everything that waits.
+// What an application does when somebody leaves: it names nobody, and then its screen with the consumer goes away.
 export const signOut = (run: ScriptRun) => {
-  const { world, trace, interactions, dropped } = run;
-  const waiting: string[] = [];
+  const { world, trace, consumer } = run;
+  const { registration } = consumer;
 
   world.record("consumer", "app", "sign out");
-  releaseConsumer(run);
 
-  for (const { id, state } of world.chime.interactions.get()) {
-    // It runs for a consumer that is being registered in this very moment, and nobody can stop it yet.
-    if (state === "handling") {
-      continue;
-    }
-
-    const delivery = interactions.get(id);
-
-    waiting.push(id);
-    dropped.add(id);
-
-    if (delivery !== undefined) {
-      trace.discarded.add(delivery);
-    }
-
-    world.chime.interactions.discard(id).catch(noop);
+  // There is none, or `consume` has not given it out yet.
+  if (registration === null) {
+    return;
   }
 
-  trace.signOuts.push({ tick: world.next(), dropped: waiting });
+  trace.fences.push({ tick: world.next() });
+
+  if (consumer.live && !world.disposed) {
+    consumer.ready = false;
+    enterScope(run, null);
+  }
+
+  registration.update({ ready: false, scope: null });
+
+  // A handler that is stopped can register the next consumer.
+  if (consumer.registration === registration) {
+    releaseConsumer(run);
+  }
 };

@@ -69,10 +69,10 @@ While the reading is `inactive`, `background` or `headless`, the next interactio
 
 The options are the application's readiness and session, and `registration.update` replaces both at once:
 
-| Field   | Meaning                                                                                                                                                           |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ready` | Required. `false` holds every interaction in the queue. Set it `true` when navigation is mounted and session hydration has finished.                              |
-| `scope` | A string or `null`, and `null` when omitted. Use a new opaque key for each authenticated session, even when the account id repeats. Changing it fences the queue. |
+| Field   | Meaning                                                                                                                                                                                                                            |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ready` | Required. `false` holds every interaction in the queue. Set it `true` when navigation is mounted and session hydration has finished.                                                                                               |
+| `scope` | A string or `null`, and `null` when omitted. Use a new opaque key for each authenticated session, even when the account id repeats. Leaving a key for another one, or for `null`, ends its session: what waited for it is dropped. |
 
 ```ts
 const registration = chime.interactions.consume(() => {}, {
@@ -85,7 +85,16 @@ registration.update({ ready: true, scope: session.key });
 registration.update({ ready: false, scope: null });
 ```
 
-Changing `ready` to `false`, changing the scope key or disposing the registration aborts the attempt that is running and parks its interaction as `uncertain`. The scope is a cancellation fence, not authentication: before navigating, authorize the target against current application state, and check `context.signal.aborted` after every `await`. Account changes are worked through in [the recipes](recipes.md#account-changes-and-navigation).
+Changing `ready` to `false`, changing the scope key or disposing the registration aborts the attempt that is running and parks its interaction as `uncertain`, or drops it with its scope.
+
+An interaction remembers the scope under which it arrived, and leaving a scope that is not `null` drops every interaction of it, so a press that waits for one person never reaches the next:
+
+- It counts in every state: what is `pending`, `failed` or `uncertain`, and what is being handled, whose handler is aborted as above. Each one is reported as the diagnostic `interaction.dropped`, after `interaction.uncertain` for the one that ran.
+- An interaction that arrived under `null` stays, because the press that opens an app comes before the person is known. It goes to whoever is ready first, and once the handler of a scope has begun it, it belongs to that scope.
+- A scope that comes back gets nothing back: what was dropped at the sign-out is gone, also when the same key signs in again. While a session only loads or is refreshed, keep its key and turn `ready` off, which drops nothing.
+- Disposing the registration names nobody. The scope stays until a consumer names another one, so the same key finds what waited meanwhile, and another key or `null` drops it.
+
+The scope is a fence, not authentication: before navigating, authorize the target against current application state, and check `context.signal.aborted` after every `await`. Account changes are worked through in [the recipes](recipes.md#account-changes-and-navigation).
 
 The handler receives the interaction and a `HandlingContext`:
 
@@ -128,7 +137,7 @@ const registration = chime.interactions.consume(
 | `pending`   | Admitted, waiting for a ready consumer.                                                  | `handling` when it is its turn.               |
 | `handling`  | A handler is running, or begins in this moment.                                          | Removed, `failed` or `uncertain`.             |
 | `failed`    | The handler threw. Nothing is known to have happened beyond what it did before throwing. | `retry` or `discard`.                         |
-| `uncertain` | An earlier attempt may have taken effect: timeout, scope change, `ready: false`.         | `retry` with `uncertain: true`, or `discard`. |
+| `uncertain` | An earlier attempt may have taken effect: timeout, `ready: false`, the app went behind.  | `retry` with `uncertain: true`, or `discard`. |
 
 ```ts
 const parked = chime.interactions
@@ -145,6 +154,7 @@ for (const { id } of parked) {
 - `discard(id)` removes any interaction that is not running and resolves `{ status: "discarded" }`, or a `NOT_CURRENT` failure for an unknown or running one. Chime never replays an uncertain attempt by itself.
 - The queue holds 32 interactions. When it is full, the new interaction is refused with `QUEUE_OVERFLOW` on the `error` event, and expired entries are dropped first.
 - An interaction lives 24 hours from capture, or until the notification's own `expires`, whichever comes first. An expired entry is never dispatched, and one that arrives already expired is refused with `EXPIRED`. `interactions.get()` can still list an entry past its expiry, until Chime next admits an interaction, a ready consumer's turn reaches it, or you `retry` it. Each of those removals is reported as the diagnostic `interaction.expired`.
+- When the consumer leaves a scope that is not `null`, the interactions of that scope are dropped, see [the consumer](#the-consumer).
 
 The queue is observable: `chime.interactions.subscribe(...)`, or `useNotificationInteractions()` in [React](react.md). Observing it consumes nothing.
 

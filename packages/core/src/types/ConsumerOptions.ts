@@ -17,8 +17,10 @@ export type ConsumerOptions = {
   ready: boolean;
   /**
    * A key that fences the session, such as the signed-in user's id. Omit it,
-   * or pass `null`, for none. Changing it abandons a running attempt as
-   * `uncertain`.
+   * or pass `null`, for none. Changing it abandons a running attempt, and
+   * leaving a key drops every interaction that arrived under it, so nothing
+   * of one person reaches the next. What arrived under `null` stays. While a
+   * session only loads, keep the key and turn `ready` off.
    */
   scope?: string | null;
 };

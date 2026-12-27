@@ -213,7 +213,7 @@ export const Root = () => (
 );
 ```
 
-The provider and the value hooks only observe: mounting starts nothing, asks for nothing and registers nothing. Start the Chime where the application boots. Without React, `chime.interactions.consume(handler, { ready, scope })` takes the same handler. Pass `ready: false` until navigation is mounted and the session is hydrated, and a new `scope` string for each signed-in session, see [interactions](interactions.md#the-consumer). Interactions live in memory: a killed process loses what was waiting.
+The provider and the value hooks only observe: mounting starts nothing, asks for nothing and registers nothing. Start the Chime where the application boots. Without React, `chime.interactions.consume(handler, { ready, scope })` takes the same handler. Pass `ready: false` until navigation is mounted and the session is hydrated, and a new `scope` string for each signed-in session: leaving it drops what waited for that person, see [interactions](interactions.md#the-consumer). Interactions live in memory: a killed process loses what was waiting.
 
 `chime.events.on` observes what arrives, typed by your schema, and never consumes anything:
 

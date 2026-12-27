@@ -30,6 +30,7 @@ An interaction waits in the queue, `chime.interactions.get()` shows it as `pendi
 4. **The app reads as behind.** With an `execution` option, a press waits while the app is `inactive`, in the `background` or `headless`, see [execution](interactions.md#execution).
 5. **The interaction never entered the queue.** An action the schema does not declare, or a reply its validator refuses, is reported on the `invalid` event, and a full queue on the `error` event with `QUEUE_OVERFLOW`. A dismissal and a background action are not queued at all.
 6. **It expired.** Interactions live 24 hours, or until the notification's own `expires`.
+7. **Its scope was left.** A press that arrived under a `scope` is dropped when the consumer names another one or `null`, and `chime.diagnostics` says `interaction.dropped`. An application that passes `null` while the same session loads again drops its own presses: keep the key and turn `ready` off, see [the consumer](interactions.md#the-consumer).
 
 A `failed` or `uncertain` interaction is parked on purpose and needs `retry` or `discard`, see [the queue](interactions.md#the-queue).
 

@@ -1,6 +1,7 @@
 import { ChimeError } from "src/utils/ChimeError";
 import { assertUnreachable } from "src/utils/common/assertUnreachable";
 import { noop } from "src/utils/common/noop";
+import { enterScope } from "src/world/steps/enterScope.fixture";
 import { releaseConsumer } from "src/world/steps/releaseConsumer.fixture";
 import { signOut } from "src/world/steps/signOut.fixture";
 import type { ScriptRun } from "src/world/types/ScriptRun";
@@ -33,7 +34,7 @@ export const applyConsumerStep = (run: ScriptRun, step: ConsumerStep) => {
     if (!live) {
       consumer.live = true;
       consumer.ready = step.ready;
-      consumer.scope = step.scope;
+      enterScope(run, step.scope);
     }
 
     try {
@@ -74,7 +75,7 @@ export const applyConsumerStep = (run: ScriptRun, step: ConsumerStep) => {
       }
 
       consumer.ready = step.ready;
-      consumer.scope = step.scope;
+      enterScope(run, step.scope);
     }
 
     consumer.registration.update({ ready: step.ready, scope: step.scope });

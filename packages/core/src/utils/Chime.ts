@@ -420,7 +420,10 @@ export class Chime<
        * interaction, such as before navigation is mounted. `scope` is a key
        * such as the signed-in user's id. Changing it, or turning `ready` off,
        * abandons a running attempt as `uncertain`, and `registration.update`
-       * changes both on the live registration.
+       * changes both on the live registration. An interaction belongs to the
+       * scope it arrived under, and leaving a scope that is not `null` drops
+       * its interactions, each told as `interaction.dropped` in
+       * `diagnostics`. One that arrived under `null` waits for whoever comes.
        *
        * Throws `INTERACTION_CONSUMER_CONFLICT` while a consumer is registered
        * and `DISPOSED` after `dispose`. Dispose the registration to free the

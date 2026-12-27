@@ -73,7 +73,7 @@ test("scope replacement fences a late handler and requires explicit uncertain re
 
       return pending.promise;
     },
-    { ready: true, scope: "a" },
+    { ready: true, scope: null },
   );
 
   await client.start();
