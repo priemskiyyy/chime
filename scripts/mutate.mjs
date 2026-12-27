@@ -75,7 +75,13 @@ const getProject = (file) => {
   return group === "adapters" ? adapter : group;
 };
 
-const run = (project, number, patience, bail = 1) =>
+// Four runs share the machine, and the 5 seconds of Vitest are for one. One red test has noticed the mistake, so the rest need not run.
+const TOGETHER = { bail: 1, testTimeout: 30_000 };
+
+// Every test runs, and one that hangs may not use up the time of those behind it.
+const ALONE = { bail: 0, testTimeout: 5_000 };
+
+const run = (project, number, patience, { bail, testTimeout } = TOGETHER) =>
   new Promise((resolve) => {
     const report = path.join(reports, `${project}-${number}.json`);
 
@@ -96,12 +102,10 @@ const run = (project, number, patience, bail = 1) =>
         "**/*.property.test.ts",
         "--exclude",
         "**/*.fuzz.test.ts",
-        // One red test has noticed it. Zero runs them all.
         "--bail",
         `${bail}`,
-        // Four runs share the machine, and the 5 seconds of Vitest are for one.
         "--testTimeout",
-        "30000",
+        `${testTimeout}`,
         "--maxWorkers",
         "1",
       ],
@@ -204,10 +208,13 @@ const patiences = new Map(
 console.log(`Baseline green. Planting ${count} mistakes.\n`);
 
 // "SLOW" says nothing yet: the mistake may have made a test wait for ever, or the machine was busy.
-const plant = async ([number, { file }], bail) => {
-  const project = getProject(file);
-  const patience = patiences.get(project);
-  const { hangs, failed } = await run(project, `${number}`, patience, bail);
+const plant = async ([number, { file }], patience, mode) => {
+  const { hangs, failed } = await run(
+    getProject(file),
+    `${number}`,
+    patience,
+    mode,
+  );
 
   if (hangs) {
     return "SLOW";
@@ -225,8 +232,8 @@ const survivors = [];
 const slow = [];
 
 await runAll(waiting, async (mutant) => {
-  const [, { describes }] = mutant;
-  const answer = await plant(mutant);
+  const [, { file, describes }] = mutant;
+  const answer = await plant(mutant, patiences.get(getProject(file)), TOGETHER);
 
   if (answer === "SLOW") {
     slow.push(mutant);
@@ -247,7 +254,7 @@ await runAll(waiting, async (mutant) => {
 // A test that hangs on a mistake says nothing about what is wrong, so all of them run once more, alone on the machine, and an assertion has to fail.
 for (const mutant of slow) {
   const [, { describes }] = mutant;
-  const answer = await plant(mutant, 0);
+  const answer = await plant(mutant, BASELINE_PATIENCE, ALONE);
 
   if (answer === "CAUGHT") {
     console.log(`caught   ${describes} (alone, a test beside it never ends)`);
