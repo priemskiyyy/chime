@@ -13,6 +13,7 @@ const CHECKS = [
   "lint:prettier",
   "test:any",
   "lint:docs",
+  "lint:skills",
   "verify:release",
 ];
 

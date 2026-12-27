@@ -32,6 +32,12 @@ const ATTACKS = [
     script: "test:mutation",
     env: {},
   },
+  {
+    name: "evals",
+    says: "the ticket for an agent can be solved, and its app does not solve it already",
+    script: "test:evals",
+    env: {},
+  },
 ];
 
 const list = () =>

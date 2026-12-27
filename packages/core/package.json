@@ -19,7 +19,9 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "skills/chime-notifications",
+    "skills/write-adapter"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -67,7 +69,8 @@
     "react-native",
     "expo",
     "typescript",
-    "chime"
+    "chime",
+    "tanstack-intent"
   ],
   "homepage": "https://priemskiyyy.github.io/chime/"
 }

@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import {
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -132,6 +133,18 @@ const files = [
     .filter((entry) => entry.endsWith(".md") && !entry.startsWith(".vitepress"))
     .map((entry) => path.join("docs", entry)),
   ...packages.map(({ directory }) => path.join(directory, "README.md")),
+  // An agent copies what a skill shows.
+  ...packages.flatMap(({ directory }) => {
+    const skills = path.join(directory, "skills");
+
+    if (!existsSync(path.join(workspace, skills))) {
+      return [];
+    }
+
+    return readdirSync(path.join(workspace, skills), { recursive: true })
+      .filter((entry) => entry.endsWith(".md"))
+      .map((entry) => path.join(skills, entry));
+  }),
 ];
 
 const snippets = [];

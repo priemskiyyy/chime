@@ -60,6 +60,15 @@ export const checkFailureOutcome = (
     (code === "DISPOSED" && disposal <= resolved.tick) ||
     (code === "RUNTIME_NOT_STARTED" &&
       (command.phase === "unstarted" || command.phase === "failed")) ||
+    // The start and the background registration can run out of time together, and that closes the SDK under a handler that presents.
+    (code === "RUNTIME_NOT_STARTED" &&
+      command.op === "present" &&
+      trace.commands.some(
+        (start) =>
+          start.op === "start" &&
+          start.resolved?.outcome.status === "failed" &&
+          start.resolved.clock <= resolved.clock,
+      )) ||
     (code === "TIMEOUT" && elapsed >= DEFAULT_OPERATION_TIMEOUT) ||
     (code === "CANCELLED" && command.aborted !== null) ||
     (code === "CANCELLED" &&
