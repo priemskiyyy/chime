@@ -220,8 +220,8 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "          this.#unopened = isBehind;",
-    replace: "          this.#unopened = false;",
+    find: "this.#unopened = isBehind && openings === this.#openings;",
+    replace: "this.#unopened = false;",
     describes:
       "a launch press never asked for again when a push had started the app",
   },
@@ -233,15 +233,22 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "          this.#unopened = isBehind;\n          this.#readOpened();",
-    replace: "          this.#unopened = isBehind;",
+    find: "openings === this.#openings;\n          this.#readOpened();",
+    replace: "openings === this.#openings;",
     describes:
       "an app opened while its launch press was read, and not asked again",
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "    this.#unopened = false;\n\n    const initial",
-    replace: "    const initial",
+    find: "isBehind && openings === this.#openings;",
+    replace: "isBehind;",
+    describes:
+      "a launch press asked for a third time, after it was asked for in front",
+  },
+  {
+    file: "packages/core/src/utils/Chime.ts",
+    find: "    this.#unopened = false;\n    this.#openings += 1;\n",
+    replace: "    this.#openings += 1;\n",
     describes: "a launch press asked for at every return",
   },
   {

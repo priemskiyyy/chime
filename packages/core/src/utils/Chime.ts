@@ -82,6 +82,7 @@ export class Chime<
   #badge;
   #initial = new WeakSet<object>();
   #unopened = false;
+  #openings = 0;
   #executionCleanup: (() => void) | null = null;
   #execution: ExecutionContext = Object.freeze({
     runtime: "unknown",
@@ -1112,6 +1113,7 @@ export class Chime<
 
   async #readInitial(initial: NonNullable<NativePorts["initial"]>) {
     const isBehind = isAway(this.#execution);
+    const openings = this.#openings;
 
     const result = await waitFor(
       () =>
@@ -1122,7 +1124,8 @@ export class Chime<
             return;
           }
 
-          this.#unopened = isBehind;
+          // A read that began in front meanwhile has asked for that press already.
+          this.#unopened = isBehind && openings === this.#openings;
           this.#readOpened();
         }),
       {},
@@ -1147,6 +1150,7 @@ export class Chime<
     }
 
     this.#unopened = false;
+    this.#openings += 1;
 
     const initial = this.#owner.connection()?.ports.initial;
 
