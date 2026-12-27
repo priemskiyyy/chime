@@ -6,20 +6,20 @@ import { workspace } from "./packages.mjs";
 const ATTACKS = [
   {
     name: "orders",
-    says: "every order of three steps after each beginning, and every act inside of every callback after one",
+    says: "every short order of steps after each beginning, and every act inside of every callback",
     script: "test:orders",
     env: {},
   },
   {
     name: "world",
-    says: "100,000 random stories of a phone that changes, with both kinds of timers",
+    says: "random stories of a phone that changes, with both kinds of timers",
     script: "test:world",
     // Other stories each time. A run that fails prints its seed.
     env: { WORLD_SEED: String(Date.now() % 2_147_483_647) },
   },
   {
     name: "races",
-    says: "2,000 long stories of a tap, a sign-out and a token that meet",
+    says: "long stories of a tap, a sign-out and a token that meet",
     script: "test:tear",
     env: {
       RACE_RUNS: "2000",

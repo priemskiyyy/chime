@@ -97,6 +97,9 @@ jobs:
           WORLD_INSIDE: "1"
           WORLD_RUNS: "5000"
           RACE_RUNS: "300"
+          # The same stories each time. New ones are for the night, or a change turns red for what it did not do.
+          WORLD_SEED: "20260210"
+          RACE_SEED: "1"
 
   react-floor:
     name: packages-test (react floor)
