@@ -331,3 +331,104 @@ test("a context update that changes nothing leaves the running attempt alone", a
   expect(client.interactions.get()).toEqual([]);
   client.dispose();
 });
+
+const tap = (id: string, expires?: { at: number }) =>
+  press({
+    payload: JSON.stringify({
+      v: 1,
+      type: "message",
+      event: { id },
+      ...(expires === undefined ? {} : { expires }),
+      data: { conversation: { id } },
+    }),
+    occurrence: { id, confidence: "native" },
+  });
+
+const createWaiting = async () => {
+  const mock = createMockAdapter();
+  const handled: string[] = [];
+  let time = 0;
+
+  const client = new Chime({ adapter: mock.adapter, schema, now: () => time });
+
+  const registration = client.interactions.consume(
+    (interaction) => {
+      handled.push(interaction.event.id);
+
+      return createDeferred<void>().promise;
+    },
+    { ready: false },
+  );
+
+  await client.start();
+  mock.interaction(tap("expired", { at: 10 }));
+  mock.interaction(tap("first"));
+  mock.interaction(tap("second"));
+  time = 20;
+
+  return { client, registration, handled };
+};
+
+test("a subscriber that takes readiness back when an expired press leaves holds the ones behind it", async () => {
+  const { client, registration, handled } = await createWaiting();
+
+  client.interactions.subscribe(() => {
+    registration.update({ ready: false });
+  });
+  registration.update({ ready: true });
+
+  expect(handled).toEqual([]);
+  expect(client.interactions.get().map(({ state }) => state)).toEqual([
+    "pending",
+    "pending",
+  ]);
+  client.dispose();
+});
+
+test("a subscriber that changes the scope when an expired press leaves starts one handler, not two", async () => {
+  const { client, registration, handled } = await createWaiting();
+
+  const stop = client.interactions.subscribe(() => {
+    stop();
+    registration.update({ ready: true, scope: "next" });
+  });
+
+  registration.update({ ready: true });
+
+  expect(handled).toEqual(["first"]);
+  expect(client.interactions.get().map(({ state }) => state)).toEqual([
+    "handling",
+    "pending",
+  ]);
+  client.dispose();
+});
+
+test("a press held back from a consumer that just left keeps its place, and was never tried", async () => {
+  const { client, registration, handled } = await createWaiting();
+
+  const stop = client.interactions.subscribe(() => {
+    stop();
+    registration.dispose();
+  });
+
+  registration.update({ ready: true });
+
+  expect(handled).toEqual([]);
+  expect(client.interactions.get()).toMatchObject([
+    { state: "pending", attempts: 0 },
+    { state: "pending", attempts: 0 },
+  ]);
+
+  const taken: string[] = [];
+
+  client.interactions.consume(
+    (interaction) => {
+      taken.push(interaction.event.id);
+    },
+    { ready: true },
+  );
+  await flushMicrotasks();
+
+  expect(taken).toEqual(["first", "second"]);
+  client.dispose();
+});
