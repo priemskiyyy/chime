@@ -12,6 +12,7 @@ coverage/
 examples/*/ios/
 examples/*/android/
 docs/.vitepress/cache/
+docs/.vitepress/.temp/
 
 # pnpm store created by the packed-consumer check
 .pnpm-store/

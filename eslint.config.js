@@ -108,6 +108,7 @@ export default tseslint.config(
       "examples/*/ios/**",
       "examples/*/android/**",
       "docs/.vitepress/cache/**",
+      "docs/.vitepress/.temp/**",
     ],
   },
   { linterOptions: { noInlineConfig: true } },
