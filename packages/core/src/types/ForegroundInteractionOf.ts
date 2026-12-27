@@ -1,6 +1,6 @@
 import type { InteractionOf } from "src/types/InteractionOf";
-import type { NotificationSchema } from "src/types/NotificationSchema";
 import type { Flat } from "src/types/internal/Flat";
+import type { NotificationSchema } from "src/types/NotificationSchema";
 
 /**
  * The interactions a registered consumer receives: presses and declared

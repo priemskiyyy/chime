@@ -1,8 +1,7 @@
-import { expect, test } from "vitest";
-
 import type { PlatformOS } from "src/types/PlatformOS";
 import { ChimeError } from "src/utils/ChimeError";
 import { readPlatform } from "src/utils/readPlatform";
+import { expect, test } from "vitest";
 
 const catchError = (run: () => string) => {
   try {

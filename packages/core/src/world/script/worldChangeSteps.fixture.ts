@@ -1,5 +1,4 @@
 import fc from "fast-check";
-
 import { CALL_KINDS } from "src/world/fake/callKinds.fixture";
 import { BADGE_COUNT } from "src/world/script/badgeCount.fixture";
 import type { Authorization } from "src/world/types/Authorization";

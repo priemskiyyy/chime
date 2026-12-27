@@ -1,6 +1,5 @@
-import { expect, test } from "vitest";
-
 import { EventBus } from "src/utils/common/EventBus";
+import { expect, test } from "vitest";
 
 test("event observer failures are contained and new registrations wait for the next event", async () => {
   const values: number[] = [];

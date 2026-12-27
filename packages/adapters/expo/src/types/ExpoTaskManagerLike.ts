@@ -1,5 +1,5 @@
-import type * as TaskManager from "expo-task-manager";
 import type { NotificationTaskPayload } from "expo-notifications";
+import type * as TaskManager from "expo-task-manager";
 import type { TaskManagerTaskExecutor } from "expo-task-manager";
 
 /**

@@ -5,12 +5,12 @@ import type { NativeEventOf } from "src/types/NativeEventOf";
 import type { NativePorts } from "src/types/NativePorts";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
 import type { PushEndpoint } from "src/types/PushEndpoint";
+import { noop } from "src/utils/common/noop";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
 import { getCombinedDescriptor } from "src/utils/internal/adapters/getCombinedDescriptor";
 import { getOperationOwner } from "src/utils/internal/adapters/getOperationOwner";
 import { startBackground } from "src/utils/internal/adapters/startBackground";
 import { validateCombination } from "src/utils/internal/adapters/validateCombination";
-import { noop } from "src/utils/common/noop";
 
 /**
  * Pairs a push transport with a local presenter as one adapter. The transport
@@ -125,7 +125,7 @@ export function combine(
         ports,
         ready,
         background: () => {
-          const pending: Array<Promise<void>> = [];
+          const pending: Promise<void>[] = [];
 
           for (const adapter of [transport, presenter]) {
             const connection = connections.get(adapter);

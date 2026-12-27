@@ -1,8 +1,8 @@
+import type { Failure } from "src/types/Failure";
+import type { OperationOptions } from "src/types/OperationOptions";
 import { ChimeError } from "src/utils/ChimeError";
 import { getNativeError } from "src/utils/common/getNativeError";
 import { DEFAULT_OPERATION_TIMEOUT } from "src/utils/constants/defaults";
-import type { Failure } from "src/types/Failure";
-import type { OperationOptions } from "src/types/OperationOptions";
 
 export const waitFor = <TValue>(
   run: () => TValue | Promise<TValue>,

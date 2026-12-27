@@ -1,6 +1,5 @@
-import { expect, test } from "vitest";
-
 import { ValueStore } from "src/utils/common/ValueStore";
+import { expect, test } from "vitest";
 
 test("subscriptions have independent slots and removed listeners do not run", () => {
   const values: number[] = [];

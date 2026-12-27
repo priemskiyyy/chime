@@ -1,5 +1,4 @@
 import fc from "fast-check";
-
 import { constantStep } from "src/world/script/constantStep.fixture";
 import type { WorldStep } from "src/world/types/WorldStep";
 

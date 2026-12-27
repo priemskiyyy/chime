@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
-import type { OSNotification } from "react-native-onesignal";
 import { Chime } from "@priemskiyyy/chime";
+import type { OSNotification } from "react-native-onesignal";
 import { fakeOneSignal } from "src/fakeOneSignal.fixture";
 import { oneSignal } from "src/oneSignal";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("suppresses or displays the original object exactly once", async () => {
   const fake = fakeOneSignal();
@@ -164,7 +164,7 @@ test("the policy sees OneSignal's original as provider controlled and the event 
     },
   });
 
-  const received: Array<{ native: OSNotification; origin: string }> = [];
+  const received: { native: OSNotification; origin: string }[] = [];
 
   client.events.on("received", ({ native, origin }) =>
     received.push({ native, origin }),
@@ -185,7 +185,7 @@ test("title, subtitle and body travel as content, and absent fields stay absent"
     schema: { message: z.string() },
   });
 
-  const contents: Array<Record<string, string>> = [];
+  const contents: Record<string, string>[] = [];
 
   client.events.on("received", ({ notification }) =>
     contents.push({ ...notification.content }),
@@ -213,7 +213,7 @@ test("native nulls for the title and body are dropped like absent fields", async
     schema: { message: z.string() },
   });
 
-  const contents: Array<Record<string, string>> = [];
+  const contents: Record<string, string>[] = [];
 
   client.events.on("received", ({ notification }) =>
     contents.push({ ...notification.content }),
@@ -260,8 +260,7 @@ test("a display that throws is reported instead of escaping into OneSignal's dis
     foreground: () => ({ action: "present" }),
   });
 
-  const errors: Array<{ code: string; operation: string; outcome: string }> =
-    [];
+  const errors: { code: string; operation: string; outcome: string }[] = [];
 
   client.events.on("error", ({ error: { code, operation, outcome } }) =>
     errors.push({ code, operation, outcome }),

@@ -1,15 +1,15 @@
-import type {
-  NotificationClickEvent,
-  NotificationWillDisplayEvent,
-  OSNotification,
-  PushSubscriptionChangedState,
-} from "react-native-onesignal";
 import {
   ChimeError,
   createNotificationAdapter,
   readPlatform,
 } from "@priemskiyyy/chime";
 import type { PermissionState } from "@priemskiyyy/chime";
+import type {
+  NotificationClickEvent,
+  NotificationWillDisplayEvent,
+  OSNotification,
+  PushSubscriptionChangedState,
+} from "react-native-onesignal";
 import type { OneSignalAdapterOptions } from "src/types/OneSignalAdapterOptions";
 import type { OneSignalEndpoint } from "src/types/OneSignalEndpoint";
 import type { OneSignalLike } from "src/types/OneSignalLike";

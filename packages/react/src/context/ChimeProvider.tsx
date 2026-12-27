@@ -1,5 +1,4 @@
 import { ChimeError } from "@priemskiyyy/chime";
-
 import { ChimeContext } from "src/context/ChimeContext";
 import type { ChimeProviderProps } from "src/types/ChimeProviderProps";
 

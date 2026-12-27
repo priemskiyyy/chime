@@ -1,5 +1,5 @@
 export class Lifetime {
-  #cleanups: Array<() => void> = [];
+  #cleanups: (() => void)[] = [];
   #active = true;
   #report;
 

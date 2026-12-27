@@ -1,12 +1,13 @@
+import type {
+  DisplayedNotification,
+  TriggerNotification,
+} from "@notifee/react-native";
 import { Chime, combine } from "@priemskiyyy/chime";
-import type { DisplayedNotification } from "@notifee/react-native";
-import type { TriggerNotification } from "@notifee/react-native";
-import { expect, test } from "vitest";
-import { z } from "zod";
-
 import { fakeNotifee, messages } from "src/fakeNotifee.fixture";
 import { fakeTransport } from "src/fakeTransport.fixture";
 import { notifee } from "src/notifee";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const schema = { message: z.string() };
 

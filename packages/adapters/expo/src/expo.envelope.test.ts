@@ -1,7 +1,5 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
-import type { Notification } from "expo-notifications";
 import { Chime } from "@priemskiyyy/chime";
+import type { Notification } from "expo-notifications";
 import { expo } from "src/expo";
 import {
   fakeExpo,
@@ -9,6 +7,8 @@ import {
   fakeExpoRemoteMessage,
 } from "src/fakeExpo.fixture";
 import { PRESENT, SUPPRESS } from "src/utils/constants/native";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const envelope = (data: string) =>
   JSON.stringify({ v: 1, type: "message", event: { id: data }, data });

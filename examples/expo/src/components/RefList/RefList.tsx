@@ -1,7 +1,6 @@
 import type { NotificationRef } from "@priemskiyyy/chime";
 import type React from "react";
 import { Text, View } from "react-native";
-
 import { formatCount } from "src/formatting/formatCount";
 
 type RefListProps = { name: string; refs: NotificationRef[] };

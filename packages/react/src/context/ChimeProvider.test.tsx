@@ -1,7 +1,6 @@
 import { render } from "@testing-library/react";
-import { expect, test, vi } from "vitest";
-
 import { ChimeProvider } from "src/context/ChimeProvider";
+import { expect, test, vi } from "vitest";
 
 const MESSAGE =
   'Register your Chime first: declare module "@priemskiyyy/chime-react" { interface Register { chime: typeof chime } }';

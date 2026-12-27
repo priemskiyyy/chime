@@ -19,11 +19,11 @@ export const connect = (
   } = {},
 ) => {
   let active = true;
-  const cleanups: Array<() => void> = [];
+  const cleanups: (() => void)[] = [];
   const received: NativeObservation<Event>[] = [];
   const interactions: NativeInteraction<Event>[] = [];
 
-  const background: Array<NativeObservation<Event> | NativeInteraction<Event>> =
+  const background: (NativeObservation<Event> | NativeInteraction<Event>)[] =
     [];
 
   const errors: ChimeError[] = [];

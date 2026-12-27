@@ -1,4 +1,3 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { InteractionOf } from "src/types/InteractionOf";
 import type { InteractionVariant } from "src/types/internal/InteractionVariant";
 import type { ValidatedInteraction } from "src/types/internal/ValidatedInteraction";
@@ -6,6 +5,7 @@ import type { NativeInteraction } from "src/types/NativeInteraction";
 import type { NotificationOf } from "src/types/NotificationOf";
 import type { NotificationSchema } from "src/types/NotificationSchema";
 import type { ValidationResult } from "src/types/ValidationResult";
+import { ChimeError } from "src/utils/ChimeError";
 import { getAction } from "src/utils/internal/schema/getAction";
 import { validateWithSchema } from "src/utils/internal/schema/validateWithSchema";
 

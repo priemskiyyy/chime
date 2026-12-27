@@ -1,8 +1,7 @@
+import { getAction } from "src/utils/internal/schema/getAction";
+import { notification } from "src/utils/notification";
 import { expect, test } from "vitest";
 import { z } from "zod";
-
-import { notification } from "src/utils/notification";
-import { getAction } from "src/utils/internal/schema/getAction";
 
 const schema = {
   message: notification({

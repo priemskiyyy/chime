@@ -1,29 +1,26 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { MockAdapter } from "src/types/MockAdapter";
 import type { ObservableValue } from "src/types/ObservableValue";
 import { Chime } from "src/utils/Chime";
 import { flushMicrotasks, press } from "src/utils/Chime.fixture";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const schema = {
   message: z.object({ conversation: z.object({ id: z.string() }) }),
 };
 
 test("a subscriber that throws is isolated from the others on every observable, and only counted", async () => {
-  const scenarios: Array<
-    [
-      string,
-      (
-        client: Chime<typeof schema, MockAdapter["adapter"]>,
-      ) => ObservableValue<unknown>,
-      (
-        client: Chime<typeof schema, MockAdapter["adapter"]>,
-        mock: MockAdapter,
-      ) => Promise<void>,
-    ]
-  > = [
+  const scenarios: [
+    string,
+    (
+      client: Chime<typeof schema, MockAdapter["adapter"]>,
+    ) => ObservableValue<unknown>,
+    (
+      client: Chime<typeof schema, MockAdapter["adapter"]>,
+      mock: MockAdapter,
+    ) => Promise<void>,
+  ][] = [
     [
       "status",
       (client) => client.status,

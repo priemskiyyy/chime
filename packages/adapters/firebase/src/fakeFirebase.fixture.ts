@@ -1,7 +1,6 @@
 import type { RemoteMessage } from "@react-native-firebase/messaging";
-import { vi } from "vitest";
-
 import type { FirebaseLike } from "src/types/FirebaseLike";
+import { vi } from "vitest";
 
 /**
  * The modular functions of @react-native-firebase/messaging 26.4.0 the

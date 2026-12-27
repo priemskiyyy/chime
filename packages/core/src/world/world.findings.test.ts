@@ -1,5 +1,3 @@
-import { expect, test } from "vitest";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { LocalNotificationRequest } from "src/types/LocalNotificationRequest";
 import { Chime } from "src/utils/Chime";
@@ -12,6 +10,7 @@ import { schema } from "src/world/schema.fixture";
 import { overlap } from "src/world/script/overlap.fixture";
 import { settle } from "src/world/script/settle.fixture";
 import { getCommandOutcome } from "src/world/trace/commands/getCommandOutcome.fixture";
+import { expect, test } from "vitest";
 
 const note = (id: string): LocalNotificationRequest<typeof schema> => ({
   id,

@@ -1,5 +1,5 @@
-import type { OSNotification } from "react-native-onesignal";
 import type { NativeObservation } from "@priemskiyyy/chime";
+import type { OSNotification } from "react-native-onesignal";
 
 // Android's bridge writes a Java null as JS null where the declarations say a
 // field is absent, so text is read by type rather than by presence.

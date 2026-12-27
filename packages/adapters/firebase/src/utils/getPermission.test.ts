@@ -1,7 +1,6 @@
-import { expect, test } from "vitest";
 import type { PermissionState } from "@priemskiyyy/chime";
-
 import { getPermission } from "src/utils/getPermission";
+import { expect, test } from "vitest";
 
 type Case = [
   -1 | 0 | 1 | 2 | 3,

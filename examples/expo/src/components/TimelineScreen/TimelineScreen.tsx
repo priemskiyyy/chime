@@ -2,7 +2,6 @@ import { clsx } from "clsx";
 import { Rows } from "phosphor-react-native";
 import type React from "react";
 import { Text, View } from "react-native";
-
 import { Card } from "src/components/Card/Card";
 import { DiagnosticsCard } from "src/components/DiagnosticsCard/DiagnosticsCard";
 import { Screen } from "src/components/Screen/Screen";

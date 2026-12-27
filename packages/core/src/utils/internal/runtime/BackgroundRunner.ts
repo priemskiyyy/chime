@@ -17,7 +17,7 @@ type Handler<TSchema extends NotificationSchema> = (
   context: BackgroundContext,
 ) => void | Promise<void>;
 
-const getEarliest = (...times: Array<{ at: number } | null>) => {
+const getEarliest = (...times: ({ at: number } | null)[]) => {
   const known = times.flatMap((time) => {
     if (time === null) {
       return [];

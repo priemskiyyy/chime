@@ -1,6 +1,3 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { LocalNotificationRequest } from "src/types/LocalNotificationRequest";
 import type { PermissionState } from "src/types/PermissionState";
@@ -8,6 +5,8 @@ import { Chime } from "src/utils/Chime";
 import { flushMicrotasks, observation } from "src/utils/Chime.fixture";
 import { createDeferred } from "src/utils/common/createDeferred";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = {
   message: z.object({ conversation: z.object({ id: z.string() }) }),
@@ -422,7 +421,7 @@ test("an explicit refresh with nothing changed still publishes and stamps when i
   await client.start();
   await flushMicrotasks();
 
-  const seen: Array<[boolean, number | undefined]> = [];
+  const seen: [boolean, number | undefined][] = [];
 
   client.permissions.subscribe(() => {
     const { refreshing, checked } = client.permissions.get();
@@ -451,7 +450,7 @@ test("an explicit refresh that joins the read a command started still shows and 
 
   mock.controls.permission = () => held.promise;
 
-  const seen: Array<[boolean, number | undefined]> = [];
+  const seen: [boolean, number | undefined][] = [];
 
   client.permissions.subscribe(() => {
     const { refreshing, checked } = client.permissions.get();
@@ -483,7 +482,7 @@ test("provisional, ephemeral, not-determined and unknown authorization are submi
     "ephemeral",
     "not-determined",
     "unknown",
-  ] satisfies Array<PermissionState["authorization"]>) {
+  ] satisfies PermissionState["authorization"][]) {
     const { mock, client } = await setup(authorization);
 
     expect(await client.display(note("one"))).toMatchObject({

@@ -2,7 +2,6 @@ import { useChime, usePushRegistration } from "@priemskiyyy/chime-react";
 import { CloudArrowUp } from "phosphor-react-native";
 import type React from "react";
 import { Text, View } from "react-native";
-
 import { Button } from "src/components/Button/Button";
 import { Card } from "src/components/Card/Card";
 import { describePush } from "src/formatting/describePush";

@@ -1,10 +1,9 @@
-import { expect, test } from "vitest";
-
 import type { AdapterContext } from "src/types/AdapterContext";
 import type { AdapterDescriptor } from "src/types/AdapterDescriptor";
-import { ChimeError } from "src/utils/ChimeError";
 import { observation, press } from "src/utils/Chime.fixture";
+import { ChimeError } from "src/utils/ChimeError";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
+import { expect, test } from "vitest";
 
 const descriptor: AdapterDescriptor = {
   id: "guarded",

@@ -1,9 +1,3 @@
-import { vi } from "vitest";
-import type {
-  FirebaseRemoteMessage,
-  Notification,
-  NotificationPermissionsStatus,
-} from "expo-notifications";
 import type {
   AdapterContext,
   AdapterSink,
@@ -11,9 +5,15 @@ import type {
   NativeDefinitions,
   NativeNotificationRequest,
 } from "@priemskiyyy/chime";
+import type {
+  FirebaseRemoteMessage,
+  Notification,
+  NotificationPermissionsStatus,
+} from "expo-notifications";
 import type { ExpoEndpoint } from "src/types/ExpoEndpoint";
 import type { ExpoEvent } from "src/types/ExpoEvent";
 import type { ExpoLike } from "src/types/ExpoLike";
+import { vi } from "vitest";
 
 export const fakeExpoRemoteMessage = (
   messageId: string | null,
@@ -158,7 +158,7 @@ export const fakeExpoContext = (
     definitions?: NativeDefinitions;
   } = {},
 ) => {
-  const cleanups: Array<() => void> = [];
+  const cleanups: (() => void)[] = [];
   const state = { active: true };
 
   const sink = {

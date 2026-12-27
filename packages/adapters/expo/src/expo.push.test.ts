@@ -1,8 +1,8 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
 import { Chime } from "@priemskiyyy/chime";
 import { expo } from "src/expo";
 import { fakeExpo } from "src/fakeExpo.fixture";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("keeps Expo service tokens and native APNs and FCM tokens distinct", async () => {
   const fake = fakeExpo();

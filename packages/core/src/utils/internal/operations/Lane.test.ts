@@ -1,10 +1,9 @@
-import { afterEach, expect, test, vi } from "vitest";
-
 import type { NativeResult } from "src/types/NativeResult";
-import { ChimeError } from "src/utils/ChimeError";
 import { createRejectable, flushMicrotasks } from "src/utils/Chime.fixture";
+import { ChimeError } from "src/utils/ChimeError";
 import { createDeferred } from "src/utils/common/createDeferred";
 import { Lane } from "src/utils/internal/operations/Lane";
+import { afterEach, expect, test, vi } from "vitest";
 
 afterEach(() => vi.useRealTimers());
 

@@ -1,4 +1,3 @@
-import { expect, test } from "vitest";
 import type { NativeAction } from "@priemskiyyy/chime";
 import { expo } from "src/expo";
 import {
@@ -6,6 +5,7 @@ import {
   fakeExpoContext,
   fakeExpoRequest,
 } from "src/fakeExpo.fixture";
+import { expect, test } from "vitest";
 
 const REF = 'chime:1:["app","expo","reminder"]';
 

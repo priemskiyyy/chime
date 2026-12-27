@@ -1,5 +1,5 @@
-import type { ChimeError } from "src/utils/ChimeError";
 import type { NotificationRef } from "src/types/NotificationRef";
+import type { ChimeError } from "src/utils/ChimeError";
 
 /**
  * The result of a native submission. `submitted` confirms that the SDK

@@ -1,7 +1,6 @@
 import { ChimeError } from "@priemskiyyy/chime";
-import { expect, test } from "vitest";
-
 import { describeEvent } from "src/formatting/describeEvent";
+import { expect, test } from "vitest";
 
 test("a received notification names its type, its text and its source", () => {
   expect(

@@ -1,6 +1,3 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { AppStateLike } from "src/types/AppStateLike";
 import type { ExecutionContext } from "src/types/ExecutionContext";
@@ -9,6 +6,8 @@ import { appState } from "src/utils/appState";
 import { Chime } from "src/utils/Chime";
 import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
 import { createDeferred } from "src/utils/common/createDeferred";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = {
   message: z.object({ conversation: z.object({ id: z.string() }) }),
@@ -299,7 +298,7 @@ test("only a known headless runtime, inactive or background app holds the queue,
   );
   await client.start();
 
-  const contexts: Array<[ExecutionContext, boolean]> = [
+  const contexts: [ExecutionContext, boolean][] = [
     [{ runtime: "headless", visibility: "active" }, false],
     [{ runtime: "headless", visibility: "unknown" }, false],
     [{ runtime: "application", visibility: "inactive" }, false],

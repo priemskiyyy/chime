@@ -1,7 +1,6 @@
 import { clsx } from "clsx";
 import type React from "react";
 import { Text, View } from "react-native";
-
 import type { Tone } from "src/types/Tone";
 import { TONE_CLASSES } from "src/utils/constants/toneClasses";
 

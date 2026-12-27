@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "vitest";
-
 import * as api from "src/index";
+import { expect, test } from "vitest";
 
 test("the package exposes the provider and the eight hooks, and nothing else", () => {
   expect(Object.keys(api).sort()).toEqual([

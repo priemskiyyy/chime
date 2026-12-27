@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
-import type { NotificationClickResult } from "react-native-onesignal";
 import { Chime, notification } from "@priemskiyyy/chime";
+import type { NotificationClickResult } from "react-native-onesignal";
 import { fakeOneSignal } from "src/fakeOneSignal.fixture";
 import { oneSignal } from "src/oneSignal";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const create = () => {
   const fake = fakeOneSignal();
@@ -18,7 +18,7 @@ const create = () => {
     },
   });
 
-  const actions: Array<string | null> = [];
+  const actions: (string | null)[] = [];
   const invalid: string[] = [];
   const unrecognized: string[] = [];
 
@@ -84,7 +84,7 @@ test("a notification that is not Chime's is reported unrecognized, not pressed",
 test("the click event carries OneSignal's notification as its native object", async () => {
   const { fake, client } = create();
 
-  const natives: Array<typeof fake.notification> = [];
+  const natives: (typeof fake.notification)[] = [];
 
   client.events.on("interaction", ({ native }) => natives.push(native));
   await client.start();

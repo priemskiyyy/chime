@@ -1,12 +1,12 @@
-import { ChimeError } from "src/utils/ChimeError";
-import { PROTOCOL_LIMITS } from "src/utils/constants/limits";
-import { parseEnvelope } from "src/utils/protocol/parseEnvelope";
 import type { DecodeResult } from "src/types/DecodeResult";
 import type { JsonValue } from "src/types/JsonValue";
 import type { NotificationOf } from "src/types/NotificationOf";
 import type { NotificationSchema } from "src/types/NotificationSchema";
+import { ChimeError } from "src/utils/ChimeError";
+import { PROTOCOL_LIMITS } from "src/utils/constants/limits";
 import { getEntry } from "src/utils/internal/schema/getEntry";
 import { validateWithSchema } from "src/utils/internal/schema/validateWithSchema";
+import { parseEnvelope } from "src/utils/protocol/parseEnvelope";
 
 /**
  * Decodes and synchronously validates an envelope without native

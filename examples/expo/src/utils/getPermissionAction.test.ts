@@ -1,7 +1,6 @@
 import type { PermissionSnapshot } from "@priemskiyyy/chime";
-import { expect, test } from "vitest";
-
 import { getPermissionAction } from "src/utils/getPermissionAction";
+import { expect, test } from "vitest";
 
 const read = (
   authorization: PermissionSnapshot["authorization"],

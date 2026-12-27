@@ -1,6 +1,6 @@
+import type { NativeAction } from "src/types/NativeAction";
 import type { NotificationContent } from "src/types/NotificationContent";
 import type { NotificationRef } from "src/types/NotificationRef";
-import type { NativeAction } from "src/types/NativeAction";
 
 /**
  * The validated, copied request the runtime hands one adapter to present, and

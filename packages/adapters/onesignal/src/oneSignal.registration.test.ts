@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
-import type { PushSubscriptionState } from "react-native-onesignal";
 import { Chime } from "@priemskiyyy/chime";
+import type { PushSubscriptionState } from "react-native-onesignal";
 import { fakeOneSignal } from "src/fakeOneSignal.fixture";
 import { oneSignal } from "src/oneSignal";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const create = () => {
   const fake = fakeOneSignal();

@@ -1,14 +1,13 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { NativeInteraction } from "src/types/NativeInteraction";
 import type { NativeObservation } from "src/types/NativeObservation";
 import { Chime } from "src/utils/Chime";
-import { ChimeError } from "src/utils/ChimeError";
 import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
+import { ChimeError } from "src/utils/ChimeError";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
 import { notification } from "src/utils/notification";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 afterEach(() => vi.useRealTimers());
 
@@ -232,7 +231,7 @@ test("a failure that startup and a background registration share closes the nati
 test("a background handler presents a data-only message with the content it brings, once", async () => {
   const mock = createMockAdapter();
   const client = new Chime({ adapter: mock.adapter, schema });
-  const results: Array<Promise<unknown>> = [];
+  const results: Promise<unknown>[] = [];
 
   await client.registerBackgroundHandler(async (_event, context) => {
     const first = context.present({ title: "New message" });
@@ -455,13 +454,13 @@ test("a background push whose native expiry has passed never reaches the handler
 test("context.expires is the earliest of the native expiry, the envelope's and the action's", async () => {
   const mock = createMockAdapter();
   const client = new Chime({ adapter: mock.adapter, schema, now: () => 1_000 });
-  const seen: Array<number | null> = [];
+  const seen: (number | null)[] = [];
 
   await client.registerBackgroundHandler((_event, context) => {
     seen.push(context.expires?.at ?? null);
   });
 
-  const cases: Array<[native: number | null, envelope: number | null]> = [
+  const cases: [native: number | null, envelope: number | null][] = [
     [null, null],
     [5_000, null],
     [null, 3_000],

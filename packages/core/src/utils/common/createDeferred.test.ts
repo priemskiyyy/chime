@@ -1,6 +1,5 @@
-import { expect, test } from "vitest";
-
 import { createDeferred } from "src/utils/common/createDeferred";
+import { expect, test } from "vitest";
 
 test("a deferred settles from outside, with the first value it is given", async () => {
   const deferred = createDeferred<number>();

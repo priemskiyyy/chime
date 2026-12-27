@@ -1,13 +1,12 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
-
 import { createMock } from "src/mock/createMock";
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { ForegroundDecision } from "src/types/ForegroundDecision";
 import { Chime } from "src/utils/Chime";
-import { ChimeError } from "src/utils/ChimeError";
 import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
+import { ChimeError } from "src/utils/ChimeError";
 import { notification } from "src/utils/notification";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const schema = {
   message: z.object({ conversation: z.object({ id: z.string() }) }),
@@ -124,7 +123,7 @@ test("a registered consumer fires without any execution supplied, because the mo
 test("a typed push is encoded with the real protocol and decoded as a production push would be", async () => {
   const mock = createMockAdapter({ schema: typed });
   const client = new Chime({ adapter: mock.adapter, schema: typed });
-  const received: Array<[string, unknown, object]> = [];
+  const received: [string, unknown, object][] = [];
 
   client.events.on("received", ({ notification: pushed, origin }) => {
     received.push([origin, pushed.data, pushed.content]);
@@ -238,7 +237,7 @@ test("a push the schema refuses throws the protocol's own error instead of being
 test("a press and an action reach the consumer typed, and the same press twice is two occurrences", async () => {
   const mock = createMockAdapter({ schema: typed });
   const client = new Chime({ adapter: mock.adapter, schema: typed });
-  const handled: Array<[string, string | null, unknown]> = [];
+  const handled: [string, string | null, unknown][] = [];
 
   client.interactions.consume((interaction) => {
     handled.push([interaction.type, interaction.action, interaction.input]);
@@ -300,7 +299,7 @@ test("a typed helper called through untyped JavaScript without a schema says wha
 test("firing a scheduled notification moves it to displayed and raises the local observation the OS would", async () => {
   const mock = createMockAdapter({ schema: typed });
   const client = new Chime({ adapter: mock.adapter, schema: typed });
-  const received: Array<[string, string | undefined]> = [];
+  const received: [string, string | undefined][] = [];
 
   client.events.on("received", ({ notification: fired, origin }) => {
     received.push([origin, fired.ref?.id]);

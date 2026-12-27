@@ -12,8 +12,6 @@ import {
 import { StrictMode } from "react";
 import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
-
 import { Application } from "src/Application";
 import { relaySchema } from "src/chime/constants/relaySchema";
 import type { RelaySchema } from "src/chime/types/RelaySchema";
@@ -22,6 +20,7 @@ import { createTimeline } from "src/lab/createTimeline";
 import { startLab } from "src/lab/startLab.web";
 import type { Lab } from "src/lab/types/Lab";
 import { createValueStore } from "src/utils/createValueStore";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const labs: Lab[] = [];
 

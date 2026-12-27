@@ -1,5 +1,4 @@
 import type React from "react";
-
 import { BadgeCard } from "src/components/BadgeCard/BadgeCard";
 import { DeliveryCard } from "src/components/DeliveryCard/DeliveryCard";
 import { PermissionCard } from "src/components/PermissionCard/PermissionCard";

@@ -4,7 +4,6 @@ import type {
   NotificationAdapter,
   NotificationSchema,
 } from "@priemskiyyy/chime";
-
 import type { Register } from "src/types/Register";
 import type { RegisterMissing } from "src/types/RegisterMissing";
 

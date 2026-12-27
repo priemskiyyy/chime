@@ -1,6 +1,5 @@
-import { expect, test } from "vitest";
-
 import { Lifetime } from "src/utils/common/Lifetime";
+import { expect, test } from "vitest";
 
 test("cleanup is reverse, idempotent and completes after a failure", () => {
   const calls: number[] = [];

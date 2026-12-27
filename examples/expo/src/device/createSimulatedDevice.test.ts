@@ -1,8 +1,7 @@
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
-
 import { DRAFTS } from "src/chime/constants/drafts";
 import { startLab } from "src/lab/startLab.web";
 import type { Lab } from "src/lab/types/Lab";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const labs: Lab[] = [];
 

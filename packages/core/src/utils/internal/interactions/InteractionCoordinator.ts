@@ -1,15 +1,15 @@
-import { ChimeError } from "src/utils/ChimeError";
-import type { DiagnosticCode } from "src/types/DiagnosticCode";
 import type { ConsumerOptions } from "src/types/ConsumerOptions";
 import type { ConsumerRegistration } from "src/types/ConsumerRegistration";
+import type { DiagnosticCode } from "src/types/DiagnosticCode";
 import type { Failure } from "src/types/Failure";
 import type { HandlingContext } from "src/types/HandlingContext";
 import type { InteractionSummary } from "src/types/InteractionSummary";
 import type { InteractionAdmission } from "src/types/internal/InteractionAdmission";
 import type { ValidatedInteraction } from "src/types/internal/ValidatedInteraction";
-import { ValueStore } from "src/utils/common/ValueStore";
+import { ChimeError } from "src/utils/ChimeError";
 import { isExpired } from "src/utils/common/isExpired";
 import { noop } from "src/utils/common/noop";
+import { ValueStore } from "src/utils/common/ValueStore";
 import { waitFor } from "src/utils/common/waitFor";
 
 type RecordEntry<TInteraction> = {

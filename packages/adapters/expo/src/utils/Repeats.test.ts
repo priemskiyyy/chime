@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
 import type { NativeInteraction } from "@priemskiyyy/chime";
 import { fakeExpoNotification } from "src/fakeExpo.fixture";
 import type { ExpoEvent } from "src/types/ExpoEvent";
 import { REPEAT_WINDOW } from "src/utils/constants/repeats";
 import { Repeats } from "src/utils/Repeats";
+import { expect, test } from "vitest";
 
 const reply = (text: string): NativeInteraction<ExpoEvent> => ({
   kind: "action",

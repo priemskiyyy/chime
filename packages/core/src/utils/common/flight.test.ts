@@ -1,7 +1,6 @@
-import { expect, test } from "vitest";
-
 import { createDeferred } from "src/utils/common/createDeferred";
 import { flight } from "src/utils/common/flight";
+import { expect, test } from "vitest";
 
 test("the call is on the map before it runs, and gone once it settles", async () => {
   const flights = new Map<string, Promise<number>>();

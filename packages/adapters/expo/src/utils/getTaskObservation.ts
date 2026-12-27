@@ -1,5 +1,5 @@
-import type { NotificationTaskPayload } from "expo-notifications";
 import type { NativeObservation, JsonValue } from "@priemskiyyy/chime";
+import type { NotificationTaskPayload } from "expo-notifications";
 import type { ExpoEvent } from "src/types/ExpoEvent";
 import { getMessageOccurrence } from "src/utils/getMessageOccurrence";
 

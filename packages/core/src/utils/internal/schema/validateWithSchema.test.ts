@@ -1,9 +1,8 @@
-import { expect, test } from "vitest";
-
 import type { JsonValue } from "src/types/JsonValue";
 import type { SchemaResult } from "src/types/SchemaResult";
 import type { StandardSchema } from "src/types/StandardSchema";
 import { validateWithSchema } from "src/utils/internal/schema/validateWithSchema";
+import { expect, test } from "vitest";
 
 const createSchema = (
   validate: StandardSchema<JsonValue, string>["~standard"]["validate"],

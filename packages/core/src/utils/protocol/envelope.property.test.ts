@@ -1,11 +1,11 @@
-import { expect, test } from "vitest";
 import fc from "fast-check";
-import { z } from "zod";
-import { encodeEnvelope } from "src/utils/protocol/encodeEnvelope";
+import { getUtf8Size } from "src/utils/common/getUtf8Size";
+import { createNotificationRef } from "src/utils/internal/operations/createNotificationRef";
 import { decodeEnvelope } from "src/utils/protocol/decodeEnvelope";
 import { decodeNotificationRef } from "src/utils/protocol/decodeNotificationRef";
-import { createNotificationRef } from "src/utils/internal/operations/createNotificationRef";
-import { getUtf8Size } from "src/utils/common/getUtf8Size";
+import { encodeEnvelope } from "src/utils/protocol/encodeEnvelope";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("JSON inputs round-trip through the wire without rewriting application keys", () => {
   const schema = { value: z.json() };

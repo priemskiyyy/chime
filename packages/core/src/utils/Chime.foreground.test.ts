@@ -1,14 +1,13 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { ForegroundDecision } from "src/types/ForegroundDecision";
 import type { NativeObservation } from "src/types/NativeObservation";
 import { Chime } from "src/utils/Chime";
-import type { ChimeError } from "src/utils/ChimeError";
 import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
+import type { ChimeError } from "src/utils/ChimeError";
 import { createDeferred } from "src/utils/common/createDeferred";
 import { notification } from "src/utils/notification";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const Schema = {
   message: notification({
@@ -413,7 +412,7 @@ test("a provider that keeps control of the presentation is never asked about it"
   for (const presentation of [
     "provider-managed-uncontrolled",
     "unknown",
-  ] satisfies Array<NativeObservation["presentation"]>) {
+  ] satisfies NativeObservation["presentation"][]) {
     expect(mock.foreground(observation({ presentation }))).toBe(
       "delegate-original",
     );
@@ -649,7 +648,7 @@ test("an invalid payload is announced, and only a presentation Chime controls is
       "application-controlled",
       "provider-managed-uncontrolled",
       "unknown",
-    ] satisfies Array<NativeObservation["presentation"]>
+    ] satisfies NativeObservation["presentation"][]
   ).map((presentation) =>
     mock.foreground(
       observation({ payload: "{", presentation, occurrence: null }),

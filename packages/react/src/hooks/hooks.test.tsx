@@ -18,9 +18,6 @@ import {
 } from "@testing-library/react";
 import { StrictMode, useState } from "react";
 import type { PropsWithChildren } from "react";
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { ChimeProvider } from "src/context/ChimeProvider";
 import { useChime } from "src/hooks/useChime";
 import { useChimeStatus } from "src/hooks/useChimeStatus";
@@ -30,6 +27,8 @@ import { useNotificationEvent } from "src/hooks/useNotificationEvent";
 import { useNotificationInteractions } from "src/hooks/useNotificationInteractions";
 import { useNotificationPermission } from "src/hooks/useNotificationPermission";
 import { usePushRegistration } from "src/hooks/usePushRegistration";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 afterEach(cleanup);
 
@@ -94,7 +93,7 @@ const press: NativeInteraction = {
 test("every hook fails outside a provider, with a message that says what to do", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 
-  const hooks: Array<() => unknown> = [
+  const hooks: (() => unknown)[] = [
     useChime,
     useChimeStatus,
     useNotificationPermission,

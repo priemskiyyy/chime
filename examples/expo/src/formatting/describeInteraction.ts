@@ -1,8 +1,7 @@
 import type { InteractionSummary } from "@priemskiyyy/chime";
-import { match } from "ts-pattern";
-
 import { NOTIFICATION_NAMES } from "src/formatting/constants/notificationNames";
 import type { Status } from "src/types/Status";
+import { match } from "ts-pattern";
 
 const describeCause = (reason: InteractionSummary["reason"]) =>
   match(reason)

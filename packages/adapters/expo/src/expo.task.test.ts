@@ -1,4 +1,3 @@
-import { expect, test, vi } from "vitest";
 import type { NotificationTaskPayload } from "expo-notifications";
 import { expo } from "src/expo";
 import {
@@ -7,6 +6,7 @@ import {
   fakeExpoNotification,
 } from "src/fakeExpo.fixture";
 import type { ExpoTaskManagerLike } from "src/types/ExpoTaskManagerLike";
+import { expect, test, vi } from "vitest";
 
 const ENVELOPE = '{"v":1,"type":"message","event":{"id":"e1"},"data":"hello"}';
 

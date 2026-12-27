@@ -25,7 +25,7 @@ export type AdapterDescriptor = {
    * `name`. A second Chime that claims the same pair fails with
    * `OWNERSHIP_CONFLICT` until the first is disposed.
    */
-  resources: Array<{ key: object; name: string }>;
+  resources: { key: object; name: string }[];
   /**
    * Which action kinds the adapter can carry. A schema action outside it makes
    * `new Chime` throw `INVALID_CONFIGURATION`.

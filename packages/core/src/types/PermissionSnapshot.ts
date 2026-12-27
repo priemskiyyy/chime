@@ -1,5 +1,5 @@
-import type { ChimeError } from "src/utils/ChimeError";
 import type { PermissionState } from "src/types/PermissionState";
+import type { ChimeError } from "src/utils/ChimeError";
 
 /**
  * The last known OS notification settings, discriminated on `status`. A

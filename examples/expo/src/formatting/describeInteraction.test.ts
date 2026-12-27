@@ -1,7 +1,6 @@
 import type { InteractionSummary } from "@priemskiyyy/chime";
-import { expect, test } from "vitest";
-
 import { describeInteraction } from "src/formatting/describeInteraction";
+import { expect, test } from "vitest";
 
 const summarize = (
   state: InteractionSummary["state"],

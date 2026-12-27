@@ -1,8 +1,7 @@
 import type { PushEndpoint, PushSnapshot } from "@priemskiyyy/chime";
-import { match, P } from "ts-pattern";
-
 import { formatCount } from "src/formatting/formatCount";
 import type { Status } from "src/types/Status";
+import { match, P } from "ts-pattern";
 
 /** The push registration in words, from `usePushRegistration()`. */
 export const describePush = (push: PushSnapshot<PushEndpoint>): Status =>

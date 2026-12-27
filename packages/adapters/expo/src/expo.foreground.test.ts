@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
 import { Chime } from "@priemskiyyy/chime";
 import { expo } from "src/expo";
 import { fakeExpo, fakeExpoNotification } from "src/fakeExpo.fixture";
 import { PRESENT, SUPPRESS } from "src/utils/constants/native";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("continues the original foreground event and never reschedules it", async () => {
   const fake = fakeExpo();

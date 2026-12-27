@@ -1,5 +1,4 @@
 import type { BadgeSnapshot } from "@priemskiyyy/chime";
-
 import { useObservableValue } from "src/hooks/internal/useObservableValue";
 import { useChime } from "src/hooks/useChime";
 

@@ -1,8 +1,8 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { NativePorts } from "src/types/NativePorts";
 import type { PushEndpoint } from "src/types/PushEndpoint";
 import type { PushSnapshot } from "src/types/PushSnapshot";
 import type { RegistrationState } from "src/types/RegistrationState";
+import { ChimeError } from "src/utils/ChimeError";
 import { Fence } from "src/utils/common/Fence";
 import { flight } from "src/utils/common/flight";
 import { ValueStore } from "src/utils/common/ValueStore";

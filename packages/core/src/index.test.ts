@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "vitest";
-
 import * as api from "src/index";
 import * as mock from "src/mock";
 import * as protocol from "src/protocol";
 import * as testing from "src/testing";
+import { expect, test } from "vitest";
 
 const getTypeExports = (entry: string) =>
   Array.from(

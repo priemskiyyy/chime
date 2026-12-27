@@ -1,9 +1,9 @@
+import type { Flat } from "src/types/internal/Flat";
 import type { NotificationContent } from "src/types/NotificationContent";
 import type { NotificationRef } from "src/types/NotificationRef";
 import type { NotificationSchema } from "src/types/NotificationSchema";
 import type { OutputOf } from "src/types/OutputOf";
 import type { WireEnvelope } from "src/types/WireEnvelope";
-import type { Flat } from "src/types/internal/Flat";
 
 /**
  * The validated notification for each name in a schema, as one union that

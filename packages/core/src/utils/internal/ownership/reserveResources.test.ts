@@ -1,6 +1,5 @@
-import { afterEach, expect, test } from "vitest";
-
 import { reserveResources } from "src/utils/internal/ownership/reserveResources";
+import { afterEach, expect, test } from "vitest";
 
 afterEach(() => {
   globalThis.__priemskiyyy_chime_ownership = undefined;

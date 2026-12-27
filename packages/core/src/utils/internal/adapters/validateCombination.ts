@@ -1,6 +1,6 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { CombineOptions } from "src/types/CombineOptions";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
+import { ChimeError } from "src/utils/ChimeError";
 
 export const validateCombination = ({
   transport,

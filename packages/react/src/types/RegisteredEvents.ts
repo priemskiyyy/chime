@@ -1,5 +1,4 @@
 import type { ChimeEvents } from "@priemskiyyy/chime";
-
 import type {
   RegisteredEndpoint,
   RegisteredNativeEvent,

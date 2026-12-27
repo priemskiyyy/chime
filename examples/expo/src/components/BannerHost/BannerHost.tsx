@@ -1,7 +1,6 @@
 import type React from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import { Banner } from "src/components/Banner/Banner";
 import type { SimulatedDevice } from "src/device/types/SimulatedDevice";
 import { useObservable } from "src/hooks/useObservable";

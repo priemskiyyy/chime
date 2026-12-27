@@ -2,7 +2,6 @@ import { useChime } from "@priemskiyyy/chime-react";
 import { Bell, BellSimple, Timer, Trash, X } from "phosphor-react-native";
 import type React from "react";
 import { View } from "react-native";
-
 import { DRAFTS } from "src/chime/constants/drafts";
 import { Button } from "src/components/Button/Button";
 import { Card } from "src/components/Card/Card";

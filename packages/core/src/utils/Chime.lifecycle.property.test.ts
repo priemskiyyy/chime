@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
 import fc from "fast-check";
-import { z } from "zod";
-import { Chime } from "src/utils/Chime";
 import { createMockAdapter } from "src/mock/createMockAdapter";
+import { Chime } from "src/utils/Chime";
 import { observation } from "src/utils/Chime.fixture";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("arbitrary lifecycle sequences never revive a disposed owner or prompt passively", async () => {
   await fc.assert(

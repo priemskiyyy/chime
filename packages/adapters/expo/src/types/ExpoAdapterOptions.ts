@@ -1,5 +1,5 @@
-import type { NotificationBehavior } from "expo-notifications";
 import type { PlatformOS } from "@priemskiyyy/chime";
+import type { NotificationBehavior } from "expo-notifications";
 import type { ExpoLike } from "src/types/ExpoLike";
 import type { ExpoTaskManagerLike } from "src/types/ExpoTaskManagerLike";
 

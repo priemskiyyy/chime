@@ -1,6 +1,6 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { JsonValue } from "src/types/JsonValue";
 import type { ProtocolLimits } from "src/types/ProtocolLimits";
+import { ChimeError } from "src/utils/ChimeError";
 
 export const copyJson = (
   input: JsonValue,

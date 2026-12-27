@@ -1,4 +1,3 @@
-import type { RemoteMessage } from "@react-native-firebase/messaging";
 import {
   ChimeError,
   createNotificationAdapter,
@@ -9,9 +8,10 @@ import type {
   Operation,
   PermissionOptions,
 } from "@priemskiyyy/chime";
+import type { RemoteMessage } from "@react-native-firebase/messaging";
+import type { FirebaseAdapterOptions } from "src/types/FirebaseAdapterOptions";
 import type { FirebaseEndpoint } from "src/types/FirebaseEndpoint";
 import type { FirebaseLike } from "src/types/FirebaseLike";
-import type { FirebaseAdapterOptions } from "src/types/FirebaseAdapterOptions";
 import { getObservation } from "src/utils/getObservation";
 import { getPermission } from "src/utils/getPermission";
 import { getRegistration } from "src/utils/getRegistration";

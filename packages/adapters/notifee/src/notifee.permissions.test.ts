@@ -1,21 +1,18 @@
 import { Chime } from "@priemskiyyy/chime";
-import { expect, test } from "vitest";
-
 import {
   fakeNotifee,
   messages,
   withAuthorization,
 } from "src/fakeNotifee.fixture";
 import { notifee } from "src/notifee";
+import { expect, test } from "vitest";
 
 test("every Notifee authorization status keeps its own meaning, and an iOS answer is final", async () => {
-  const statuses: Array<
-    [
-      -1 | 0 | 1 | 2,
-      "not-determined" | "denied" | "authorized" | "provisional",
-      "yes" | "no" | "unknown",
-    ]
-  > = [
+  const statuses: [
+    -1 | 0 | 1 | 2,
+    "not-determined" | "denied" | "authorized" | "provisional",
+    "yes" | "no" | "unknown",
+  ][] = [
     [-1, "not-determined", "yes"],
     [0, "denied", "no"],
     [1, "authorized", "no"],
@@ -46,7 +43,7 @@ test("every Notifee authorization status keeps its own meaning, and an iOS answe
 });
 
 test("Android says whether a prompt is possible only before the first answer, because Notifee reports just denied or authorized there", async () => {
-  const statuses: Array<[-1 | 0 | 1, "yes" | "unknown"]> = [
+  const statuses: [-1 | 0 | 1, "yes" | "unknown"][] = [
     [-1, "yes"],
     [0, "unknown"],
     [1, "unknown"],

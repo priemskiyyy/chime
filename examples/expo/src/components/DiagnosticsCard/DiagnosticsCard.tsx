@@ -2,7 +2,6 @@ import { useChime } from "@priemskiyyy/chime-react";
 import { Stethoscope } from "phosphor-react-native";
 import type React from "react";
 import { Text, View } from "react-native";
-
 import { Card } from "src/components/Card/Card";
 import { formatClockTime } from "src/formatting/formatClockTime";
 import { useObservable } from "src/hooks/useObservable";

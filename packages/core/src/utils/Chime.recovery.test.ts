@@ -1,21 +1,21 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-import { Chime } from "src/utils/Chime";
-import { ChimeError } from "src/utils/ChimeError";
 import { createMockAdapter } from "src/mock/createMockAdapter";
+import type { AdapterSink } from "src/types/AdapterSink";
+import type { MockEndpoint } from "src/types/MockEndpoint";
+import type { NativeResult } from "src/types/NativeResult";
+import type { NotificationAdapter } from "src/types/NotificationAdapter";
+import type { NotificationRef } from "src/types/NotificationRef";
+import type { SubmissionResult } from "src/types/SubmissionResult";
+import { Chime } from "src/utils/Chime";
 import {
   createRejectable,
   flushMicrotasks,
   observation,
   press,
 } from "src/utils/Chime.fixture";
-import type { AdapterSink } from "src/types/AdapterSink";
-import type { MockEndpoint } from "src/types/MockEndpoint";
-import type { SubmissionResult } from "src/types/SubmissionResult";
-import type { NativeResult } from "src/types/NativeResult";
-import type { NotificationAdapter } from "src/types/NotificationAdapter";
-import type { NotificationRef } from "src/types/NotificationRef";
+import { ChimeError } from "src/utils/ChimeError";
 import { createDeferred } from "src/utils/common/createDeferred";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = {
   message: z.object({ conversation: z.object({ id: z.string() }) }),

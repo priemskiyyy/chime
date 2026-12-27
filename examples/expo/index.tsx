@@ -3,7 +3,6 @@ import "src/global.css";
 import { registerRootComponent } from "expo";
 import type React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-
 import { Application } from "src/Application";
 import { startLab } from "src/lab/startLab";
 

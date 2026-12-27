@@ -1,6 +1,6 @@
-import type { ChimeError } from "src/utils/ChimeError";
 import type { PushEndpoint } from "src/types/PushEndpoint";
 import type { RegistrationState } from "src/types/RegistrationState";
+import type { ChimeError } from "src/utils/ChimeError";
 
 /**
  * The device's push addresses, with how fresh they are, discriminated on

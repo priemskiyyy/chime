@@ -1,12 +1,12 @@
-import { decodeEnvelope } from "src/utils/protocol/decodeEnvelope";
 import type { ChimeEvents } from "src/types/ChimeEvents";
 import type { ChimeOptions } from "src/types/ChimeOptions";
-import type { DiagnosticCode } from "src/types/DiagnosticCode";
 import type { DecodeResult } from "src/types/DecodeResult";
+import type { DiagnosticCode } from "src/types/DiagnosticCode";
 import type { ExecutionContext } from "src/types/ExecutionContext";
 import type { ForegroundInteractionOf } from "src/types/ForegroundInteractionOf";
 import type { ForegroundResolution } from "src/types/ForegroundResolution";
 import type { InteractionOf } from "src/types/InteractionOf";
+import type { InteractionAdmission } from "src/types/internal/InteractionAdmission";
 import type { NativeEventOf } from "src/types/NativeEventOf";
 import type { NativeInteraction } from "src/types/NativeInteraction";
 import type { NativeNotificationRequest } from "src/types/NativeNotificationRequest";
@@ -19,7 +19,6 @@ import type { OperationOptions } from "src/types/OperationOptions";
 import type { PushEndpoint } from "src/types/PushEndpoint";
 import type { SubmissionResult } from "src/types/SubmissionResult";
 import type { WireEnvelope } from "src/types/WireEnvelope";
-import type { InteractionAdmission } from "src/types/internal/InteractionAdmission";
 import { createRuntimeId } from "src/utils/common/createRuntimeId";
 import { EventBus } from "src/utils/common/EventBus";
 import { hasText } from "src/utils/common/hasText";
@@ -42,6 +41,7 @@ import { getBackgroundAction } from "src/utils/internal/schema/getBackgroundActi
 import { getForegroundInteraction } from "src/utils/internal/schema/getForegroundInteraction";
 import { getInteraction } from "src/utils/internal/schema/getInteraction";
 import { getObservedNotification } from "src/utils/internal/schema/getObservedNotification";
+import { decodeEnvelope } from "src/utils/protocol/decodeEnvelope";
 
 const HEADLESS: ExecutionContext = Object.freeze({
   runtime: "headless",

@@ -1,6 +1,4 @@
 import fc from "fast-check";
-import { test } from "vitest";
-
 import { checkTrace } from "src/world/oracles/checkTrace.fixture";
 import { KNOWN_BUGS } from "src/world/oracles/knownBugs.fixture";
 import { KNOWN_LIMITS } from "src/world/oracles/knownLimits.fixture";
@@ -10,6 +8,7 @@ import { minimizeScript } from "src/world/script/minimizeScript.fixture";
 import { scriptArbitrary } from "src/world/script/scriptArbitrary.fixture";
 import type { ScriptEntry } from "src/world/types/ScriptEntry";
 import type { TimerMode } from "src/world/types/TimerMode";
+import { test } from "vitest";
 
 const SURVEY = process.env["WORLD_SURVEY"] === "1";
 const COUNTS = process.env["WORLD_COUNTS"] === "1";

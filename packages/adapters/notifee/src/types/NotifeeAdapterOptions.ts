@@ -1,5 +1,4 @@
 import type { PlatformOS } from "@priemskiyyy/chime";
-
 import type { NotifeeLike } from "src/types/NotifeeLike";
 
 /**

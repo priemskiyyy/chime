@@ -7,9 +7,6 @@ import { createMockAdapter } from "@priemskiyyy/chime/mock";
 import { act } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { ChimeProvider } from "src/context/ChimeProvider";
 import { useChimeStatus } from "src/hooks/useChimeStatus";
 import { useNotificationBadge } from "src/hooks/useNotificationBadge";
@@ -17,6 +14,8 @@ import { useNotificationEvent } from "src/hooks/useNotificationEvent";
 import { useNotificationInteractions } from "src/hooks/useNotificationInteractions";
 import { useNotificationPermission } from "src/hooks/useNotificationPermission";
 import { usePushRegistration } from "src/hooks/usePushRegistration";
+import { expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const create = () => {
   const mock = createMockAdapter();

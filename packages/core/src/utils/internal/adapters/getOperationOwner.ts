@@ -1,8 +1,8 @@
-import { COMBINE_OWNERS } from "src/utils/constants/combineOwners";
 import type { CombineOptions } from "src/types/CombineOptions";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
 import type { Operation } from "src/types/Operation";
 import { assertUnreachable } from "src/utils/common/assertUnreachable";
+import { COMBINE_OWNERS } from "src/utils/constants/combineOwners";
 
 // The presenter owns permission operations when it can read them, otherwise the transport does.
 export const getOperationOwner = (

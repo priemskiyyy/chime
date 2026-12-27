@@ -1,14 +1,13 @@
 import { Chime, combine, notification } from "@priemskiyyy/chime";
 import type { AdapterSink } from "@priemskiyyy/chime";
-import { expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { fakeNotifee, wire } from "src/fakeNotifee.fixture";
 import { fakeTransport } from "src/fakeTransport.fixture";
 import { notifee } from "src/notifee";
+import { expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const messages = { id: "messages", name: "Messages" };
-const platforms: Array<"ios" | "android"> = ["ios", "android"];
+const platforms: ("ios" | "android")[] = ["ios", "android"];
 
 const background = {
   message: notification({

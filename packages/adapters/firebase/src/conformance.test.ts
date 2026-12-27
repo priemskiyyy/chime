@@ -1,5 +1,4 @@
 import { testNotificationAdapter } from "@priemskiyyy/chime/testing";
-
 import { fakeFirebase } from "src/fakeFirebase.fixture";
 import { firebase } from "src/firebase";
 

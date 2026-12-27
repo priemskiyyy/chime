@@ -1,6 +1,3 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { DiagnosticCode } from "src/types/DiagnosticCode";
 import type { LocalNotificationRequest } from "src/types/LocalNotificationRequest";
@@ -11,6 +8,8 @@ import { Chime } from "src/utils/Chime";
 import { createRejectable, flushMicrotasks } from "src/utils/Chime.fixture";
 import { createDeferred } from "src/utils/common/createDeferred";
 import { notification } from "src/utils/notification";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const Schema = {
   message: notification({

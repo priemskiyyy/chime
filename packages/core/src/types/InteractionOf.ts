@@ -1,8 +1,8 @@
 import type { ActionsOf } from "src/types/ActionsOf";
+import type { Flat } from "src/types/internal/Flat";
 import type { NotificationOf } from "src/types/NotificationOf";
 import type { NotificationSchema } from "src/types/NotificationSchema";
 import type { OutputOf } from "src/types/OutputOf";
-import type { Flat } from "src/types/internal/Flat";
 
 /**
  * What the person did to a notification: a flat union that narrows on `type`,

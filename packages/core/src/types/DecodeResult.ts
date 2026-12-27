@@ -1,5 +1,5 @@
-import type { ChimeError } from "src/utils/ChimeError";
 import type { WireEnvelope } from "src/types/WireEnvelope";
+import type { ChimeError } from "src/utils/ChimeError";
 
 /**
  * The outcome of decoding one envelope. `valid` carries the typed notification

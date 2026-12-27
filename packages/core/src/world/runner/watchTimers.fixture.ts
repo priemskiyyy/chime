@@ -1,7 +1,6 @@
-import { vi } from "vitest";
-
 import type { TimerMode } from "src/world/types/TimerMode";
 import type { TimerWatch } from "src/world/types/TimerWatch";
+import { vi } from "vitest";
 
 export const watchTimers = (mode: TimerMode): TimerWatch => {
   if (mode === "fake") {

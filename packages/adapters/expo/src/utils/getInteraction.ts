@@ -1,5 +1,5 @@
-import type { NotificationResponse } from "expo-notifications";
 import type { AdapterContext, NativeInteraction } from "@priemskiyyy/chime";
+import type { NotificationResponse } from "expo-notifications";
 import type { ExpoEndpoint } from "src/types/ExpoEndpoint";
 import type { ExpoEvent } from "src/types/ExpoEvent";
 import { getObservation } from "src/utils/getObservation";

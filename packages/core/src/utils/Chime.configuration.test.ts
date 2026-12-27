@@ -1,13 +1,13 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
+import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { ChimeOptions } from "src/types/ChimeOptions";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
 import type { NotificationSchema } from "src/types/NotificationSchema";
 import { Chime } from "src/utils/Chime";
 import { ChimeError } from "src/utils/ChimeError";
-import { createMockAdapter } from "src/mock/createMockAdapter";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
 import { notification } from "src/utils/notification";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 afterEach(() => vi.useRealTimers());
 
@@ -116,7 +116,7 @@ test("declaring background support without an implementation cannot report succe
 test("every option is guarded and the message says what is allowed", () => {
   const mock = createMockAdapter();
 
-  const cases: Array<[Options, string, RegExp]> = [
+  const cases: [Options, string, RegExp][] = [
     [{ namespace: "" }, "namespace", /1 to 256 characters/],
     [{ namespace: "x".repeat(257) }, "namespace", /1 to 256 characters/],
     [

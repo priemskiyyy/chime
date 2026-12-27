@@ -2,8 +2,6 @@ import { clsx } from "clsx";
 import type React from "react";
 import { useState } from "react";
 import { View } from "react-native";
-import { match } from "ts-pattern";
-
 import { AppHeader } from "src/components/AppHeader/AppHeader";
 import { BannerHost } from "src/components/BannerHost/BannerHost";
 import { BreakScreen } from "src/components/BreakScreen/BreakScreen";
@@ -15,6 +13,7 @@ import { useLab } from "src/hooks/useLab";
 import { useRelayConsumer } from "src/hooks/useRelayConsumer";
 import type { TabId } from "src/types/TabId";
 import { TABS } from "src/utils/constants/tabs";
+import { match } from "ts-pattern";
 
 type TabPanelProps = { id: TabId; selected: boolean };
 

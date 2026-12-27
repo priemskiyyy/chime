@@ -11,7 +11,6 @@ import type {
   NotificationRef,
   Operation,
 } from "@priemskiyyy/chime";
-
 import type { NotifeeAdapterOptions } from "src/types/NotifeeAdapterOptions";
 import type { NotifeeLike } from "src/types/NotifeeLike";
 import { NATIVE } from "src/utils/constants/native";
@@ -210,7 +209,7 @@ export const notifee = <TSdk extends NotifeeLike>({
 
       // On iOS the bridge leaves `notification` out of pending requests that
       // Notifee did not create, whatever its declarations say.
-      const refs = (entries: Array<{ notification?: Notification }>) =>
+      const refs = (entries: { notification?: Notification }[]) =>
         entries.flatMap((entry) => {
           const ref = decodeNotificationRef(entry.notification?.id, context);
 

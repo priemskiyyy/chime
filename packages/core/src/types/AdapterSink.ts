@@ -1,9 +1,9 @@
-import type { ChimeError } from "src/utils/ChimeError";
 import type { ForegroundResolution } from "src/types/ForegroundResolution";
 import type { NativeInteraction } from "src/types/NativeInteraction";
 import type { NativeObservation } from "src/types/NativeObservation";
 import type { PushEndpoint } from "src/types/PushEndpoint";
 import type { RegistrationState } from "src/types/RegistrationState";
+import type { ChimeError } from "src/utils/ChimeError";
 
 /**
  * How an adapter reports what the SDK observed. A call after the Chime

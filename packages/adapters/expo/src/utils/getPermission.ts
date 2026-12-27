@@ -1,5 +1,5 @@
-import type { NotificationPermissionsStatus } from "expo-notifications";
 import type { PermissionState } from "@priemskiyyy/chime";
+import type { NotificationPermissionsStatus } from "expo-notifications";
 
 const authorization: Record<number, PermissionState["authorization"]> = {
   0: "not-determined",
@@ -43,17 +43,29 @@ const getCanAsk = (
   return "no";
 };
 
+// Only iOS says more than Expo's own three words.
+const getAuthorization = (
+  state: NotificationPermissionsStatus,
+): PermissionState["authorization"] => {
+  if (state.ios !== undefined) {
+    return authorization[state.ios.status] ?? "unknown";
+  }
+
+  if (state.status === "granted") {
+    return "authorized";
+  }
+
+  if (state.status === "denied") {
+    return "denied";
+  }
+
+  return "not-determined";
+};
+
 export const getPermission = (
   state: NotificationPermissionsStatus,
 ): PermissionState => {
-  const status =
-    state.ios === undefined
-      ? state.status === "granted"
-        ? "authorized"
-        : state.status === "denied"
-          ? "denied"
-          : "not-determined"
-      : (authorization[state.ios.status] ?? "unknown");
+  const status = getAuthorization(state);
 
   return {
     authorization: status,

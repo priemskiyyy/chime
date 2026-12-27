@@ -1,10 +1,10 @@
+import { createMockAdapter } from "src/mock/createMockAdapter";
+import { Chime } from "src/utils/Chime";
+import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
+import { createDeferred } from "src/utils/common/createDeferred";
+import { notification } from "src/utils/notification";
 import { afterEach, expect, test, vi } from "vitest";
 import { z } from "zod";
-import { Chime } from "src/utils/Chime";
-import { createMockAdapter } from "src/mock/createMockAdapter";
-import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
-import { notification } from "src/utils/notification";
-import { createDeferred } from "src/utils/common/createDeferred";
 
 const schema = {
   message: notification({
@@ -28,7 +28,7 @@ const schema = {
 afterEach(() => vi.useRealTimers());
 
 test("foreground action idempotency distinguishes actions and namespaces", async () => {
-  const keys: Array<string | undefined> = [];
+  const keys: (string | undefined)[] = [];
 
   for (const namespace of ["first", "second"]) {
     const mock = createMockAdapter();
@@ -105,7 +105,7 @@ test("background action idempotency distinguishes actions on one notification", 
     },
   });
 
-  const keys: Array<string | undefined> = [];
+  const keys: (string | undefined)[] = [];
 
   await client.registerBackgroundHandler((_event, context) => {
     keys.push(context.idempotency?.key);
@@ -130,7 +130,7 @@ test("background action idempotency distinguishes actions on one notification", 
 test("background receipts preserve the same immutable content as passive events", async () => {
   const mock = createMockAdapter();
   const client = new Chime({ adapter: mock.adapter, schema });
-  const titles: Array<string | undefined> = [];
+  const titles: (string | undefined)[] = [];
   const frozen: boolean[] = [];
 
   client.events.on("received", ({ notification }) => {
@@ -157,7 +157,7 @@ test("background receipts preserve the same immutable content as passive events"
 test("action input is transformed once and dismissals only reach passive observers", async () => {
   const mock = createMockAdapter();
   const client = new Chime({ adapter: mock.adapter, schema });
-  const handled: Array<number | undefined> = [];
+  const handled: (number | undefined)[] = [];
   const observed: string[] = [];
 
   client.events.on("interaction", ({ interaction }) => {
@@ -280,7 +280,7 @@ test("an uncertain interaction keeps its idempotency key when its consumer is re
   const mock = createMockAdapter();
   const client = new Chime({ adapter: mock.adapter, schema, namespace: "app" });
   const pending = createDeferred<undefined>();
-  const keys: Array<string | undefined> = [];
+  const keys: (string | undefined)[] = [];
 
   const first = client.interactions.consume(
     (_interaction, context) => {

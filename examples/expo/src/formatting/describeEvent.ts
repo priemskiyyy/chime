@@ -1,12 +1,11 @@
 import type { ChimeEvents, PushEndpoint } from "@priemskiyyy/chime";
-import { match } from "ts-pattern";
-
 import type { RelaySchema } from "src/chime/types/RelaySchema";
 import { NOTIFICATION_NAMES } from "src/formatting/constants/notificationNames";
 import { describePush } from "src/formatting/describePush";
 import { formatCount } from "src/formatting/formatCount";
 import { formatShortValue } from "src/formatting/formatShortValue";
 import type { Tone } from "src/types/Tone";
+import { match } from "ts-pattern";
 
 type RelayEvents = ChimeEvents<RelaySchema, PushEndpoint, object>;
 

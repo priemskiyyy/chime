@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
 import { Chime, notification } from "@priemskiyyy/chime";
 import type { PlatformOS } from "@priemskiyyy/chime";
 import { fakeOneSignal } from "src/fakeOneSignal.fixture";
 import { oneSignal } from "src/oneSignal";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("creating the adapter calls nothing on the SDK", () => {
   const fake = fakeOneSignal();

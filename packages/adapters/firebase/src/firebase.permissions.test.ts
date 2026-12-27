@@ -1,8 +1,7 @@
-import { expect, test } from "vitest";
 import { Chime } from "@priemskiyyy/chime";
-
 import { fakeFirebase } from "src/fakeFirebase.fixture";
 import { firebase } from "src/firebase";
+import { expect, test } from "vitest";
 
 const start = async (platform: "ios" | "android") => {
   const fixture = fakeFirebase();

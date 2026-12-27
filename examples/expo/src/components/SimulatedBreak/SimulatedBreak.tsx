@@ -2,7 +2,6 @@ import { useChime, useNotificationPermission } from "@priemskiyyy/chime-react";
 import { ArrowsClockwise, Flask } from "phosphor-react-native";
 import type React from "react";
 import { View } from "react-native";
-
 import { Button } from "src/components/Button/Button";
 import { Card } from "src/components/Card/Card";
 import { SwitchRow } from "src/components/SwitchRow/SwitchRow";

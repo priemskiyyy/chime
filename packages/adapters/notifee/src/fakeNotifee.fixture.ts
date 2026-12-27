@@ -1,7 +1,6 @@
-import { vi } from "vitest";
 import type { Event, NotificationSettings } from "@notifee/react-native";
-
 import type { NotifeeLike } from "src/types/NotifeeLike";
+import { vi } from "vitest";
 
 export const notificationSettings: NotificationSettings = {
   authorizationStatus: 1,

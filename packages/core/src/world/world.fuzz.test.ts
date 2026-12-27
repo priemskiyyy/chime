@@ -1,6 +1,4 @@
 import fc from "fast-check";
-import { afterAll, expect, test } from "vitest";
-
 import { checkTrace } from "src/world/oracles/checkTrace.fixture";
 import { KNOWN_BUGS } from "src/world/oracles/knownBugs.fixture";
 import { KNOWN_LIMITS } from "src/world/oracles/knownLimits.fixture";
@@ -11,6 +9,7 @@ import { scriptArbitrary } from "src/world/script/scriptArbitrary.fixture";
 import { describeTrace } from "src/world/trace/describeTrace.fixture";
 import type { ScriptEntry } from "src/world/types/ScriptEntry";
 import type { TimerMode } from "src/world/types/TimerMode";
+import { afterAll, expect, test } from "vitest";
 
 const RUNS = Number(process.env["WORLD_RUNS"] ?? 2000);
 const SEED = Number(process.env["WORLD_SEED"] ?? 20260210);
