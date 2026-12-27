@@ -1,10 +1,9 @@
-import { expect, test } from "vitest";
-
 import { replay } from "src/world/replay.fixture";
 import { overlap } from "src/world/script/overlap.fixture";
 import { settle } from "src/world/script/settle.fixture";
 import { getCommandOutcome } from "src/world/trace/commands/getCommandOutcome.fixture";
 import { getObservationTick } from "src/world/trace/getObservationTick.fixture";
+import { expect, test } from "vitest";
 
 test("commands made while start is in flight wait for it and fail with the start's code when it fails", async () => {
   const { trace, found } = await replay([

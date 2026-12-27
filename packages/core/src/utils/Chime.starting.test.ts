@@ -1,13 +1,12 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { NativeNotificationRequest } from "src/types/NativeNotificationRequest";
-import type { PermissionState } from "src/types/PermissionState";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
+import type { PermissionState } from "src/types/PermissionState";
 import { Chime } from "src/utils/Chime";
 import { flushMicrotasks } from "src/utils/Chime.fixture";
 import { noop } from "src/utils/common/noop";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = { message: z.string() };
 

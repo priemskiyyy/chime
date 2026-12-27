@@ -2,7 +2,6 @@ import { appState } from "@priemskiyyy/chime";
 import { expo } from "@priemskiyyy/chime-expo";
 import * as Notifications from "expo-notifications";
 import { AppState, Platform } from "react-native";
-
 import { createLab } from "src/lab/createLab";
 import { createTimeline } from "src/lab/createTimeline";
 import type { Lab } from "src/lab/types/Lab";

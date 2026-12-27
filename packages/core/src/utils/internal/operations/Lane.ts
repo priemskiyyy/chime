@@ -1,7 +1,7 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { LaneOutcome } from "src/types/internal/LaneOutcome";
 import type { NativeResult } from "src/types/NativeResult";
 import type { OperationOptions } from "src/types/OperationOptions";
+import { ChimeError } from "src/utils/ChimeError";
 import { noop } from "src/utils/common/noop";
 import { waitFor } from "src/utils/common/waitFor";
 import { settleNative } from "src/utils/internal/operations/settleNative";

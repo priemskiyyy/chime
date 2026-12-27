@@ -1,9 +1,8 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
 import { Chime } from "@priemskiyyy/chime";
-
 import { fakeFirebase } from "src/fakeFirebase.fixture";
 import { firebase } from "src/firebase";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const start = async (platform: "ios" | "android" = "ios") => {
   const fixture = fakeFirebase();
@@ -151,7 +150,7 @@ test("a rotation that lands while a token is being fetched wins over the older a
   );
   fixture.sdk.isDeviceRegisteredForRemoteMessages.mockReturnValue(true);
 
-  const operations: Array<"register" | "refresh"> = ["register", "refresh"];
+  const operations: ("register" | "refresh")[] = ["register", "refresh"];
 
   for (const operation of operations) {
     const pending = client.push[operation]();

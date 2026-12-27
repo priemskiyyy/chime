@@ -1,4 +1,3 @@
-import type { Notification } from "expo-notifications";
 import {
   ChimeError,
   createNotificationAdapter,
@@ -11,6 +10,7 @@ import type {
   NotificationRef,
   Operation,
 } from "@priemskiyyy/chime";
+import type { Notification } from "expo-notifications";
 import type { ExpoAdapterOptions } from "src/types/ExpoAdapterOptions";
 import type { ExpoEndpoint } from "src/types/ExpoEndpoint";
 import type { ExpoEvent } from "src/types/ExpoEvent";
@@ -18,10 +18,10 @@ import type { ExpoLike } from "src/types/ExpoLike";
 import { PRESENT, SUPPRESS } from "src/utils/constants/native";
 import { ExpoRegistration } from "src/utils/ExpoRegistration";
 import { getContent } from "src/utils/getContent";
-import { getDateTrigger } from "src/utils/getDateTrigger";
 import { getInteraction } from "src/utils/getInteraction";
 import { getObservation } from "src/utils/getObservation";
 import { getPermission } from "src/utils/getPermission";
+import { getTrigger } from "src/utils/getTrigger";
 import { registerBackground } from "src/utils/registerBackground";
 import { Repeats } from "src/utils/Repeats";
 import { setBadge } from "src/utils/setBadge";
@@ -81,7 +81,7 @@ export const expo = <TSdk extends ExpoLike>(
     "badge.set",
   ];
 
-  const resources: Array<{ key: object; name: string }> = [
+  const resources: { key: object; name: string }[] = [
     { key: sdk, name: "chime.notifications" },
   ];
 
@@ -197,17 +197,10 @@ export const expo = <TSdk extends ExpoLike>(
             ? (request.android.channel?.id ?? channel?.id)
             : undefined;
 
-        const nativeTrigger =
-          trigger === undefined
-            ? channelId === undefined
-              ? null
-              : { channelId }
-            : getDateTrigger(trigger.at, channelId);
-
         const id = await sdk.scheduleNotificationAsync({
           identifier: String(request.ref.native.id),
           content,
-          trigger: nativeTrigger,
+          trigger: getTrigger(trigger, channelId),
         });
 
         return {

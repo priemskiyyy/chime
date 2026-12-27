@@ -1,7 +1,6 @@
-import { expect, test } from "vitest";
-
 import type { DiagnosticCode } from "src/types/DiagnosticCode";
 import { Diagnostics } from "src/utils/internal/diagnostics/Diagnostics";
+import { expect, test } from "vitest";
 
 test("nothing is kept when the history is off, yet every entry is counted and announced", () => {
   const diagnostics = new Diagnostics(0, () => 10);

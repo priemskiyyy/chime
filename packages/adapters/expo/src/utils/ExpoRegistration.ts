@@ -1,9 +1,9 @@
+import { ChimeError } from "@priemskiyyy/chime";
+import type { AdapterContext, RegistrationState } from "@priemskiyyy/chime";
 import type {
   DevicePushToken,
   NativeDevicePushToken,
 } from "expo-notifications";
-import { ChimeError } from "@priemskiyyy/chime";
-import type { AdapterContext, RegistrationState } from "@priemskiyyy/chime";
 import type { ExpoAdapterOptions } from "src/types/ExpoAdapterOptions";
 import type { ExpoEndpoint } from "src/types/ExpoEndpoint";
 import type { ExpoEvent } from "src/types/ExpoEvent";

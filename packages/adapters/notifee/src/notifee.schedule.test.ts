@@ -1,10 +1,9 @@
 import { Chime, notification } from "@priemskiyyy/chime";
 import type { LocalNotificationRequest } from "@priemskiyyy/chime";
-import { expect, test } from "vitest";
-import { z } from "zod";
-
 import { fakeNotifee } from "src/fakeNotifee.fixture";
 import { notifee } from "src/notifee";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const messages = { id: "messages", name: "Messages" };
 const schema = { message: z.string() };

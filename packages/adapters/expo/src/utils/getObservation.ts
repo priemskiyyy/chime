@@ -1,6 +1,6 @@
-import type { Notification } from "expo-notifications";
 import { decodeNotificationRef } from "@priemskiyyy/chime";
 import type { AdapterContext, NativeObservation } from "@priemskiyyy/chime";
+import type { Notification } from "expo-notifications";
 import type { ExpoEndpoint } from "src/types/ExpoEndpoint";
 import type { ExpoEvent } from "src/types/ExpoEvent";
 import { getEnvelope } from "src/utils/getEnvelope";

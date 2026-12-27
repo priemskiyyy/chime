@@ -1,4 +1,3 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { BadgeResult } from "src/types/BadgeResult";
 import type { BadgeSnapshot } from "src/types/BadgeSnapshot";
 import type { Failure } from "src/types/Failure";
@@ -6,6 +5,7 @@ import type { LaneOutcome } from "src/types/internal/LaneOutcome";
 import type { NativePorts } from "src/types/NativePorts";
 import type { NativeResult } from "src/types/NativeResult";
 import type { OperationOptions } from "src/types/OperationOptions";
+import { ChimeError } from "src/utils/ChimeError";
 import { Fence } from "src/utils/common/Fence";
 import { noop } from "src/utils/common/noop";
 import { ValueStore } from "src/utils/common/ValueStore";

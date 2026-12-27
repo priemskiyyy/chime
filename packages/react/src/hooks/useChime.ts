@@ -1,5 +1,4 @@
 import { useContext } from "react";
-
 import { ChimeContext } from "src/context/ChimeContext";
 import { getMissingProviderError } from "src/hooks/internal/getMissingProviderError";
 import type { RegisteredChime } from "src/types/Register";

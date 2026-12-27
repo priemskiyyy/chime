@@ -1,9 +1,8 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
 import { Chime } from "@priemskiyyy/chime";
-
 import { fakeFirebase } from "src/fakeFirebase.fixture";
 import { firebase } from "src/firebase";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const ENVELOPE = '{"v":1,"type":"message","event":{"id":"e1"},"data":"hello"}';
 
@@ -60,7 +59,7 @@ test("initial and live opens correlate while data-only receipt keeps application
 test("a press is a body press that keeps the message, and a notification-less message is received, not pressed", async () => {
   const { fixture, client } = create();
   const received: string[] = [];
-  const pressed: Array<{ kind: string; native: object }> = [];
+  const pressed: { kind: string; native: object }[] = [];
 
   const message = {
     messageId: "m2",

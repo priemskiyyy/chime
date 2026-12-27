@@ -1,8 +1,3 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-import { Chime } from "src/utils/Chime";
-import { ChimeError } from "src/utils/ChimeError";
-import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
 import { testNotificationAdapter } from "src/testing/testNotificationAdapter";
 import type { AdapterContext } from "src/types/AdapterContext";
 import type { AdapterDescriptor } from "src/types/AdapterDescriptor";
@@ -15,9 +10,14 @@ import type { NotificationRef } from "src/types/NotificationRef";
 import type { Operation } from "src/types/Operation";
 import type { PermissionState } from "src/types/PermissionState";
 import type { RegistrationState } from "src/types/RegistrationState";
-import { createDeferred } from "src/utils/common/createDeferred";
+import { Chime } from "src/utils/Chime";
+import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
+import { ChimeError } from "src/utils/ChimeError";
 import { combine } from "src/utils/combine";
+import { createDeferred } from "src/utils/common/createDeferred";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 type FakeEndpoint = { provider: "fake"; kind: "token"; value: string };
 
@@ -190,7 +190,7 @@ test("pairs must register push and display", () => {
   const transport = fake({ id: "push", operations: transportOperations });
   const presenter = fake({ id: "local", operations: presenterOperations });
 
-  const cases: Array<[NotificationAdapter, NotificationAdapter, RegExp]> = [
+  const cases: [NotificationAdapter, NotificationAdapter, RegExp][] = [
     [
       fake({ id: "silent", operations: ["permission.read"] }).adapter,
       presenter.adapter,

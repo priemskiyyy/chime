@@ -1,9 +1,8 @@
 import { Chime } from "@priemskiyyy/chime";
-import { expect, test } from "vitest";
-import { z } from "zod";
-
 import { fakeNotifee, messages } from "src/fakeNotifee.fixture";
 import { notifee } from "src/notifee";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("iOS reads and writes the application badge through Notifee", async () => {
   const fake = fakeNotifee();

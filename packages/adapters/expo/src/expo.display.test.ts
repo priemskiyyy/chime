@@ -1,5 +1,3 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
 import { Chime, notification } from "@priemskiyyy/chime";
 import { expo } from "src/expo";
 import {
@@ -7,6 +5,8 @@ import {
   fakeExpoNotification,
   fakeExpoPermissions,
 } from "src/fakeExpo.fixture";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("installs every declared action under the derived category before use and attaches it to every notification of that type", async () => {
   const fake = fakeExpo();

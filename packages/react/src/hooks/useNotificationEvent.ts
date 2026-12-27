@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent } from "react";
-
 import { useChime } from "src/hooks/useChime";
 import type { RegisteredEvents } from "src/types/RegisteredEvents";
 

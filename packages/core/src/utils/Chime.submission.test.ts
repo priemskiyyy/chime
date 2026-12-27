@@ -1,6 +1,3 @@
-import { expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import type { NativeNotificationRequest } from "src/types/NativeNotificationRequest";
 import type { NativePorts } from "src/types/NativePorts";
 import type { NativeResult } from "src/types/NativeResult";
@@ -9,6 +6,8 @@ import { Chime } from "src/utils/Chime";
 import { ChimeError } from "src/utils/ChimeError";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
 import { notification } from "src/utils/notification";
+import { expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = {
   message: notification({
@@ -80,7 +79,7 @@ test("a notification carries every action its type declares, copied from the sch
 });
 
 test("the adapter is handed the iOS category of the Chime's namespace for each type with actions", async () => {
-  const categories: Array<string | undefined> = [];
+  const categories: (string | undefined)[] = [];
 
   const adapter = createNotificationAdapter({
     native: {},
@@ -164,7 +163,7 @@ test("data the schema refuses never reaches the adapter", async () => {
 });
 
 test("a schedule request is prepared like a display request, then handed the moment in epoch milliseconds", async () => {
-  const scheduled: Array<{ at: number }> = [];
+  const scheduled: { at: number }[] = [];
 
   const { client } = create({
     schedule: (native, trigger) => {

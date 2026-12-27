@@ -1,9 +1,9 @@
-import type { NotificationContentInput } from "expo-notifications";
 import { ChimeError } from "@priemskiyyy/chime";
 import type {
   NativeDefinitions,
   NativeNotificationRequest,
 } from "@priemskiyyy/chime";
+import type { NotificationContentInput } from "expo-notifications";
 
 export const getContent = (
   request: NativeNotificationRequest,

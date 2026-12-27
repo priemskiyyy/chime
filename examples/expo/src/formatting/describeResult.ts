@@ -1,7 +1,6 @@
 import type { BadgeResult, SubmissionResult } from "@priemskiyyy/chime";
-import { match } from "ts-pattern";
-
 import type { Status } from "src/types/Status";
+import { match } from "ts-pattern";
 
 type DescribableResult =
   | SubmissionResult

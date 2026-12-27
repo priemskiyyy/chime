@@ -2,7 +2,6 @@ import type { Icon } from "phosphor-react-native";
 import type React from "react";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
-
 import { Glyph } from "src/components/Glyph/Glyph";
 import { Pill } from "src/components/Pill/Pill";
 import type { Tone } from "src/types/Tone";

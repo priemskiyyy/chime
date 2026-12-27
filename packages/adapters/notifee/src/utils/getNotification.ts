@@ -3,7 +3,6 @@ import type {
   NativeDefinitions,
   NativeNotificationRequest,
 } from "@priemskiyyy/chime";
-
 import { NATIVE } from "src/utils/constants/native";
 
 export const getNotification = (

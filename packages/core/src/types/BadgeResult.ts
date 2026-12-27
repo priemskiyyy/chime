@@ -1,5 +1,5 @@
-import type { ChimeError } from "src/utils/ChimeError";
 import type { Failure } from "src/types/Failure";
+import type { ChimeError } from "src/utils/ChimeError";
 
 /**
  * The result of a badge read or write. `unknown` means this write may have

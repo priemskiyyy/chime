@@ -1,8 +1,8 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
 import { Chime, notification } from "@priemskiyyy/chime";
 import { fakeOneSignal } from "src/fakeOneSignal.fixture";
 import { oneSignal } from "src/oneSignal";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const create = () => {
   const fake = fakeOneSignal();

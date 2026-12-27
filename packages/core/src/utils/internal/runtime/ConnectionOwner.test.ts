@@ -1,11 +1,10 @@
-import { expect, test } from "vitest";
-
 import type { AdapterConnection } from "src/types/AdapterConnection";
 import type { AdapterDescriptor } from "src/types/AdapterDescriptor";
 import type { AdapterSink } from "src/types/AdapterSink";
 import { noop } from "src/utils/common/noop";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
 import { ConnectionOwner } from "src/utils/internal/runtime/ConnectionOwner";
+import { expect, test } from "vitest";
 
 const sink: AdapterSink = {
   interaction: noop,

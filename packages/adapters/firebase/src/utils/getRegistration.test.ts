@@ -1,6 +1,5 @@
-import { expect, test } from "vitest";
-
 import { getRegistration } from "src/utils/getRegistration";
+import { expect, test } from "vitest";
 
 test("a token is one FCM endpoint that is current and has no provider opt-in", () => {
   expect(getRegistration("fcm-token")).toEqual({

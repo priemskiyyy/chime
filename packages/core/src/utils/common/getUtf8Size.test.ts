@@ -1,6 +1,5 @@
-import { expect, test } from "vitest";
-
 import { getUtf8Size } from "src/utils/common/getUtf8Size";
+import { expect, test } from "vitest";
 
 test("each character counts its UTF-8 width", () => {
   expect(getUtf8Size("")).toBe(0);

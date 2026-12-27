@@ -1,10 +1,10 @@
-import type { ChimeError } from "src/utils/ChimeError";
 import type { ExecutionContext } from "src/types/ExecutionContext";
 import type { InteractionOf } from "src/types/InteractionOf";
 import type { NotificationOf } from "src/types/NotificationOf";
 import type { NotificationSchema } from "src/types/NotificationSchema";
 import type { PushEndpoint } from "src/types/PushEndpoint";
 import type { PushSnapshot } from "src/types/PushSnapshot";
+import type { ChimeError } from "src/utils/ChimeError";
 
 /**
  * The live observations `chime.events.on` delivers, by name. Observing never

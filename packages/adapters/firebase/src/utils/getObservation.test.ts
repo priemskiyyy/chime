@@ -1,6 +1,5 @@
-import { expect, test } from "vitest";
-
 import { getObservation } from "src/utils/getObservation";
+import { expect, test } from "vitest";
 
 const ENVELOPE = '{"v":1,"type":"message","event":{"id":"e1"},"data":"hello"}';
 

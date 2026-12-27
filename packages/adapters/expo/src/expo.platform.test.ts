@@ -1,10 +1,10 @@
-import { expect, test, vi } from "vitest";
-import { z } from "zod";
 import { Chime, notification } from "@priemskiyyy/chime";
 import type { PlatformOS } from "@priemskiyyy/chime";
 import { expo } from "src/expo";
 import { fakeExpo } from "src/fakeExpo.fixture";
 import type { ExpoTaskManagerLike } from "src/types/ExpoTaskManagerLike";
+import { expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const universal = (fake: ReturnType<typeof fakeExpo>, platform: PlatformOS) =>
   expo({
@@ -80,10 +80,10 @@ test("the Android channel is created and used on Android only", async () => {
   onIos.dispose();
 });
 
-const importances: Array<{
+const importances: {
   importance: "low" | "default" | "high";
   native: number;
-}> = [
+}[] = [
   { importance: "low", native: 4 },
   { importance: "default", native: 5 },
   { importance: "high", native: 6 },

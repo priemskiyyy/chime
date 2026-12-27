@@ -1,6 +1,5 @@
-import { z } from "zod";
-
 import { notification } from "src/utils/notification";
+import { z } from "zod";
 
 export const schema = {
   message: notification({

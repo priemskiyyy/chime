@@ -3,7 +3,6 @@ import type {
   NotificationAdapter,
   ObservableValue,
 } from "@priemskiyyy/chime";
-
 import { createRelayChime } from "src/chime/createRelayChime";
 import type { SimulatedDevice } from "src/device/types/SimulatedDevice";
 import type { createTimeline } from "src/lab/createTimeline";

@@ -1,5 +1,5 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { NativeResult } from "src/types/NativeResult";
+import { ChimeError } from "src/utils/ChimeError";
 
 export const getUnsupported = (operation: string): NativeResult<never> => ({
   status: "rejected",

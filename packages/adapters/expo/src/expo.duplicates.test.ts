@@ -1,11 +1,11 @@
-import { expect, test, vi } from "vitest";
-import { z } from "zod";
-import type { NotificationResponse } from "expo-notifications";
 import { Chime, notification } from "@priemskiyyy/chime";
+import type { NotificationResponse } from "expo-notifications";
 import { expo } from "src/expo";
 import { fakeExpo, fakeExpoNotification, wait } from "src/fakeExpo.fixture";
 import type { ExpoTaskManagerLike } from "src/types/ExpoTaskManagerLike";
 import { PRESENT } from "src/utils/constants/native";
+import { expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const ENVELOPE = '{"v":1,"type":"message","event":{"id":"e1"},"data":"hello"}';
 

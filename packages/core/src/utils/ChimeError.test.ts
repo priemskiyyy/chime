@@ -1,8 +1,7 @@
-import { expect, test } from "vitest";
-
 import type { ChimeErrorCode } from "src/types/ChimeErrorCode";
 import { ChimeError } from "src/utils/ChimeError";
 import { ERROR_MESSAGES } from "src/utils/constants/errorMessages";
+import { expect, test } from "vitest";
 
 const codes = Object.keys(ERROR_MESSAGES).filter(
   (code): code is ChimeErrorCode => code in ERROR_MESSAGES,

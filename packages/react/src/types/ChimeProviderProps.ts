@@ -4,7 +4,6 @@ import type {
   NotificationSchema,
 } from "@priemskiyyy/chime";
 import type { PropsWithChildren } from "react";
-
 import type { Register } from "src/types/Register";
 import type { RegisterMissing } from "src/types/RegisterMissing";
 

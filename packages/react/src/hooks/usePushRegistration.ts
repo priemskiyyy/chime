@@ -1,5 +1,4 @@
 import type { PushSnapshot } from "@priemskiyyy/chime";
-
 import { useObservableValue } from "src/hooks/internal/useObservableValue";
 import { useChime } from "src/hooks/useChime";
 import type { RegisteredEndpoint } from "src/types/Register";

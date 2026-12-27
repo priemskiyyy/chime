@@ -1,5 +1,5 @@
-import type { RemoteMessage } from "@react-native-firebase/messaging";
 import type { NativeObservation } from "@priemskiyyy/chime";
+import type { RemoteMessage } from "@react-native-firebase/messaging";
 
 export const getObservation = (
   message: RemoteMessage,

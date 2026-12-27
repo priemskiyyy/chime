@@ -1,11 +1,10 @@
-import { vi } from "vitest";
-
 import type { MockAdapter } from "src/types/MockAdapter";
 import type { schema } from "src/world/schema.fixture";
 import type { Authorization } from "src/world/types/Authorization";
 import type { RecordChange } from "src/world/types/RecordChange";
 import type { TimerMode } from "src/world/types/TimerMode";
 import type { WorldTruth } from "src/world/types/WorldTruth";
+import { vi } from "vitest";
 
 export const createWorldChanges = ({
   mock,

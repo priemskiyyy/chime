@@ -1,13 +1,12 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { NativeInteraction } from "src/types/NativeInteraction";
 import { Chime } from "src/utils/Chime";
-import { ChimeError } from "src/utils/ChimeError";
 import { flushMicrotasks, press } from "src/utils/Chime.fixture";
+import { ChimeError } from "src/utils/ChimeError";
 import { createDeferred } from "src/utils/common/createDeferred";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = {
   message: z.object({ conversation: z.object({ id: z.string() }) }),

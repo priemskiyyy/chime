@@ -1,10 +1,9 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import type { NativePorts } from "src/types/NativePorts";
 import { Chime } from "src/utils/Chime";
 import { createDeferred } from "src/utils/common/createDeferred";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = { message: z.string() };
 

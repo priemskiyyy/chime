@@ -1,9 +1,8 @@
-import { expect, test } from "vitest";
-
+import type { JsonValue } from "src/types/JsonValue";
 import { copyJson } from "src/utils/common/copyJson";
 import { getUtf8Size } from "src/utils/common/getUtf8Size";
-import type { JsonValue } from "src/types/JsonValue";
 import { PROTOCOL_LIMITS } from "src/utils/constants/limits";
+import { expect, test } from "vitest";
 
 test("JSON bounds reject cycles, nonfinite values, accessors and sparse arrays", () => {
   const cycle: { child?: object } = {};

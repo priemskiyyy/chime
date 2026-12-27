@@ -1,6 +1,5 @@
-import { expect, test, vi } from "vitest";
-
 import { Fence } from "src/utils/common/Fence";
+import { expect, test, vi } from "vitest";
 
 const create = () => {
   const commit = vi.fn<(value: string) => void>();

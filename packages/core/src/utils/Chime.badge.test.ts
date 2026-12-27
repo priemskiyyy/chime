@@ -1,15 +1,14 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import type { BadgeResult } from "src/types/BadgeResult";
 import type { NativePorts } from "src/types/NativePorts";
 import type { NativeResult } from "src/types/NativeResult";
 import { Chime } from "src/utils/Chime";
-import { ChimeError } from "src/utils/ChimeError";
 import { createRejectable, flushMicrotasks } from "src/utils/Chime.fixture";
+import { ChimeError } from "src/utils/ChimeError";
 import { createDeferred } from "src/utils/common/createDeferred";
 import { MAX_TIMER_DELAY } from "src/utils/constants/limits";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = { message: z.string() };
 
@@ -190,7 +189,7 @@ test("badge changes are announced to subscribers and stop at disposal", async ()
     set: () => Promise.resolve(accepted),
   });
 
-  const seen: Array<[string, number | null, boolean]> = [];
+  const seen: [string, number | null, boolean][] = [];
 
   client.badge.subscribe(() => {
     const { status, value, refreshing } = client.badge.get();

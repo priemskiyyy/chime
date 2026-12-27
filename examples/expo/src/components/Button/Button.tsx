@@ -3,7 +3,6 @@ import type { Icon } from "phosphor-react-native";
 import type React from "react";
 import type { ComponentProps } from "react";
 import { Pressable, Text } from "react-native";
-
 import { Glyph } from "src/components/Glyph/Glyph";
 
 type ButtonProps = {

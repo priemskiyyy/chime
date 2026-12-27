@@ -1,8 +1,8 @@
 import type { DiagnosticCode } from "src/types/DiagnosticCode";
 import type { DiagnosticEvent } from "src/types/DiagnosticEvent";
 import { EventBus } from "src/utils/common/EventBus";
-import { ValueStore } from "src/utils/common/ValueStore";
 import { noop } from "src/utils/common/noop";
+import { ValueStore } from "src/utils/common/ValueStore";
 
 export class Diagnostics {
   #history: DiagnosticEvent[] = [];

@@ -1,10 +1,10 @@
-import { vi } from "vitest";
 import type {
   NotificationClickResult,
   OSNotification,
   PushSubscriptionChangedState,
 } from "react-native-onesignal";
 import type { OneSignalLike } from "src/types/OneSignalLike";
+import { vi } from "vitest";
 
 export const fakeOneSignal = () => {
   let listeners = 0;

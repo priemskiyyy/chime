@@ -1,5 +1,5 @@
-import type { ChimeError } from "src/utils/ChimeError";
 import type { WireEnvelope } from "src/types/WireEnvelope";
+import type { ChimeError } from "src/utils/ChimeError";
 
 /**
  * Encoding produces a bounded string or a validation failure.

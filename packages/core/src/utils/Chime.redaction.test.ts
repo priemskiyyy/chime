@@ -1,11 +1,10 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { MockAdapter } from "src/types/MockAdapter";
 import { Chime } from "src/utils/Chime";
-import type { ChimeError } from "src/utils/ChimeError";
 import { flushMicrotasks, observation, press } from "src/utils/Chime.fixture";
+import type { ChimeError } from "src/utils/ChimeError";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const schema = {
   message: z.object({ conversation: z.object({ id: z.string() }) }),

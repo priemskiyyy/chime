@@ -1,8 +1,8 @@
 import type { ActionsOf } from "src/types/ActionsOf";
 import type { InputOf } from "src/types/InputOf";
+import type { Flat } from "src/types/internal/Flat";
 import type { NotificationContent } from "src/types/NotificationContent";
 import type { NotificationSchema } from "src/types/NotificationSchema";
-import type { Flat } from "src/types/internal/Flat";
 
 /**
  * The person uses one of a notification's buttons, typed by the schema:

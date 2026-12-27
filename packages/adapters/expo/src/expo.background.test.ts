@@ -1,5 +1,3 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
 import { Chime, notification } from "@priemskiyyy/chime";
 import { expo } from "src/expo";
 import {
@@ -8,6 +6,8 @@ import {
   fakeExpoNotification,
 } from "src/fakeExpo.fixture";
 import type { ExpoTaskManagerLike } from "src/types/ExpoTaskManagerLike";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 test("defines background work synchronously and reuses its fenced task slot", async () => {
   const fake = fakeExpo();

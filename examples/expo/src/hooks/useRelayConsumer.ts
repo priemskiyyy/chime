@@ -1,7 +1,6 @@
 import { useChime, useNotificationConsumer } from "@priemskiyyy/chime-react";
-import { match } from "ts-pattern";
-
 import { useLab } from "src/hooks/useLab";
+import { match } from "ts-pattern";
 
 /**
  * Relay's one interaction consumer. The interaction narrows by notification

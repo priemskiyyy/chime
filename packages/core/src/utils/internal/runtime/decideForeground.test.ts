@@ -1,11 +1,10 @@
-import { expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import type { ForegroundDecision } from "src/types/ForegroundDecision";
 import type { NativeObservation } from "src/types/NativeObservation";
 import type { NotificationOf } from "src/types/NotificationOf";
 import { observation } from "src/utils/Chime.fixture";
 import { decideForeground } from "src/utils/internal/runtime/decideForeground";
+import { expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = { message: z.string() };
 

@@ -1,8 +1,8 @@
 import type { InputOf } from "src/types/InputOf";
+import type { Flat } from "src/types/internal/Flat";
 import type { NativeObservation } from "src/types/NativeObservation";
 import type { NotificationContent } from "src/types/NotificationContent";
 import type { NotificationSchema } from "src/types/NotificationSchema";
-import type { Flat } from "src/types/internal/Flat";
 
 /**
  * A notification the mock raises, typed by the schema: `data` is the wire

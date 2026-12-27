@@ -3,7 +3,6 @@ import { clsx } from "clsx";
 import type React from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import { Glyph } from "src/components/Glyph/Glyph";
 import type { TabId } from "src/types/TabId";
 import { TABS } from "src/utils/constants/tabs";

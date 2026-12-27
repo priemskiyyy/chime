@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
-import type { NotificationResponse } from "expo-notifications";
 import { Chime, notification } from "@priemskiyyy/chime";
+import type { NotificationResponse } from "expo-notifications";
 import { expo } from "src/expo";
 import { fakeExpo, fakeExpoNotification } from "src/fakeExpo.fixture";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("initial responses and live actions retain their identity and callback provenance", async () => {
   const fake = fakeExpo();
@@ -29,7 +29,7 @@ test("initial responses and live actions retain their identity and callback prov
     },
   });
 
-  const actions: Array<string | null> = [];
+  const actions: (string | null)[] = [];
 
   client.events.on("interaction", ({ interaction }) =>
     actions.push(interaction.action),
@@ -153,7 +153,7 @@ test("typed text replies keep the user's text and unknown actions are invalid", 
     schema: { message: reply },
   });
 
-  const inputs: Array<string | undefined> = [];
+  const inputs: (string | undefined)[] = [];
   const invalid: string[] = [];
 
   client.events.on("interaction", ({ interaction }) =>
@@ -190,7 +190,7 @@ test("received notifications keep their text and distinguish owned from remote o
   });
 
   const origins: string[] = [];
-  const titles: Array<string | undefined> = [];
+  const titles: (string | undefined)[] = [];
 
   client.events.on("received", ({ origin, notification }) => {
     origins.push(origin);

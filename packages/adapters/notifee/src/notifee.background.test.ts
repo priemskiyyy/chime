@@ -1,10 +1,9 @@
 import { Chime, notification } from "@priemskiyyy/chime";
-import { expect, test } from "vitest";
-import { z } from "zod";
-
 import { connect } from "src/connect.fixture";
 import { fakeNotifee, messages, remote } from "src/fakeNotifee.fixture";
 import { notifee } from "src/notifee";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const schema = {
   message: notification({
@@ -210,7 +209,7 @@ const press = (id: string) => ({
   },
 });
 
-const platforms: Array<"ios" | "android"> = ["ios", "android"];
+const platforms: ("ios" | "android")[] = ["ios", "android"];
 
 test.each(platforms)(
   "%s: starting takes the background slot so a press taken while the app is not resumed is not lost",

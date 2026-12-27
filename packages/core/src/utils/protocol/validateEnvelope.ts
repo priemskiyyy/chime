@@ -1,7 +1,7 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { JsonValue } from "src/types/JsonValue";
 import type { ProtocolLimits } from "src/types/ProtocolLimits";
 import type { WireEnvelope } from "src/types/WireEnvelope";
+import { ChimeError } from "src/utils/ChimeError";
 import { isRecord } from "src/utils/common/isRecord";
 
 export const validateEnvelope = (
@@ -60,9 +60,9 @@ export const validateEnvelope = (
     data: input.data,
   };
 
-  for (const field of ["created", "expires"] satisfies Array<
+  for (const field of ["created", "expires"] satisfies (
     "created" | "expires"
-  >) {
+  )[]) {
     const timestamp = input[field];
 
     if (timestamp === undefined) {
@@ -95,9 +95,7 @@ export const validateEnvelope = (
 
     envelope.audience = {};
 
-    for (const field of ["account", "user"] satisfies Array<
-      "account" | "user"
-    >) {
+    for (const field of ["account", "user"] satisfies ("account" | "user")[]) {
       const identity = audience[field];
 
       if (identity === undefined) {

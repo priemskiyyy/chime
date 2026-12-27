@@ -1,8 +1,8 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
 import { Chime } from "@priemskiyyy/chime";
 import { expo } from "src/expo";
 import { fakeExpo, fakeExpoPermissions } from "src/fakeExpo.fixture";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 test("a requested permission forwards the effective options", async () => {
   const fake = fakeExpo();

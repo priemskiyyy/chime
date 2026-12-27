@@ -1,4 +1,3 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { AdapterSink } from "src/types/AdapterSink";
 import type { BackgroundContext } from "src/types/BackgroundContext";
 import type { BackgroundEvent } from "src/types/BackgroundEvent";
@@ -18,6 +17,7 @@ import type { Operation } from "src/types/Operation";
 import type { OperationOptions } from "src/types/OperationOptions";
 import type { RuntimeStatus } from "src/types/RuntimeStatus";
 import type { StartupReport } from "src/types/StartupReport";
+import { ChimeError } from "src/utils/ChimeError";
 import { createDeferred } from "src/utils/common/createDeferred";
 import { noop } from "src/utils/common/noop";
 import { ValueStore } from "src/utils/common/ValueStore";

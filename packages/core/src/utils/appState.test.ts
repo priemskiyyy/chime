@@ -1,11 +1,10 @@
-import { expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { AppStateLike } from "src/types/AppStateLike";
 import { appState } from "src/utils/appState";
 import { Chime } from "src/utils/Chime";
 import { flushMicrotasks, press } from "src/utils/Chime.fixture";
+import { expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const createFakeAppState = (initial: string) => {
   const listeners = new Set<(state: string) => void>();

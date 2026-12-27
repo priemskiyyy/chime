@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import type { Status } from "src/types/Status";
 import { settle } from "src/utils/settle";
 

@@ -1,17 +1,17 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { z } from "zod";
-import { Chime } from "src/utils/Chime";
-import { ChimeError } from "src/utils/ChimeError";
 import { createMockAdapter } from "src/mock/createMockAdapter";
-import { flushMicrotasks } from "src/utils/Chime.fixture";
 import type { NativeResult } from "src/types/NativeResult";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
 import type { NotificationRef } from "src/types/NotificationRef";
 import type { SubmissionResult } from "src/types/SubmissionResult";
+import { Chime } from "src/utils/Chime";
+import { flushMicrotasks } from "src/utils/Chime.fixture";
+import { ChimeError } from "src/utils/ChimeError";
 import { createDeferred } from "src/utils/common/createDeferred";
 import { MAX_TIMER_DELAY } from "src/utils/constants/limits";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
 import { BadgeStore } from "src/utils/internal/operations/BadgeStore";
+import { afterEach, expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = { message: z.string() };
 
@@ -471,7 +471,7 @@ test("a timeout that is not a duration is refused as misuse before anything is q
 
   const at = Date.now() + 60_000;
 
-  const commands: Array<[string, (options: { timeout: number }) => unknown]> = [
+  const commands: [string, (options: { timeout: number }) => unknown][] = [
     ["display.timeout", (options) => client.display(request, options)],
     [
       "schedule.timeout",

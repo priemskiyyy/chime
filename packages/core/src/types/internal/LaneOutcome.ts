@@ -1,5 +1,5 @@
-import type { ChimeError } from "src/utils/ChimeError";
 import type { NativeResult } from "src/types/NativeResult";
+import type { ChimeError } from "src/utils/ChimeError";
 
 export type LaneOutcome<TValue> =
   | NativeResult<TValue>

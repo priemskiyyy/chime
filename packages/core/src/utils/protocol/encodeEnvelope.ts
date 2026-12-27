@@ -1,13 +1,13 @@
-import { ChimeError } from "src/utils/ChimeError";
-import { PROTOCOL_LIMITS } from "src/utils/constants/limits";
-import { validateEnvelope } from "src/utils/protocol/validateEnvelope";
-import { getEntry } from "src/utils/internal/schema/getEntry";
-import { validateWithSchema } from "src/utils/internal/schema/validateWithSchema";
-import { getUtf8Size } from "src/utils/common/getUtf8Size";
 import type { EncodeResult } from "src/types/EncodeResult";
 import type { EnvelopeRequest } from "src/types/EnvelopeRequest";
 import type { NotificationSchema } from "src/types/NotificationSchema";
+import { ChimeError } from "src/utils/ChimeError";
 import { copyJson } from "src/utils/common/copyJson";
+import { getUtf8Size } from "src/utils/common/getUtf8Size";
+import { PROTOCOL_LIMITS } from "src/utils/constants/limits";
+import { getEntry } from "src/utils/internal/schema/getEntry";
+import { validateWithSchema } from "src/utils/internal/schema/validateWithSchema";
+import { validateEnvelope } from "src/utils/protocol/validateEnvelope";
 
 /**
  * Encodes validated input, preserving it separately from transformed output.

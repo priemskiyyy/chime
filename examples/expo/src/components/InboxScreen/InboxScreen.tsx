@@ -1,7 +1,6 @@
 import { useNotificationInteractions } from "@priemskiyyy/chime-react";
 import { Tray } from "phosphor-react-native";
 import type React from "react";
-
 import { Card } from "src/components/Card/Card";
 import { InteractionCard } from "src/components/InteractionCard/InteractionCard";
 import { Screen } from "src/components/Screen/Screen";

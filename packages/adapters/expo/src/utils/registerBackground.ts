@@ -1,7 +1,7 @@
-import type { NotificationTaskPayload } from "expo-notifications";
-import type { TaskManagerTaskBody } from "expo-task-manager";
 import { ChimeError } from "@priemskiyyy/chime";
 import type { AdapterContext } from "@priemskiyyy/chime";
+import type { NotificationTaskPayload } from "expo-notifications";
+import type { TaskManagerTaskBody } from "expo-task-manager";
 import type { ExpoAdapterOptions } from "src/types/ExpoAdapterOptions";
 import type { ExpoEndpoint } from "src/types/ExpoEndpoint";
 import type { ExpoEvent } from "src/types/ExpoEvent";

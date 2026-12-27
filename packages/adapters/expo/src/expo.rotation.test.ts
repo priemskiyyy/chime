@@ -1,8 +1,8 @@
-import { expect, test, vi } from "vitest";
-import type { DevicePushToken } from "expo-notifications";
 import { Chime } from "@priemskiyyy/chime";
+import type { DevicePushToken } from "expo-notifications";
 import { expo } from "src/expo";
 import { fakeExpo, fakeExpoContext, wait } from "src/fakeExpo.fixture";
+import { expect, test, vi } from "vitest";
 
 test("each service token rotation is refreshed and a failed refresh never publishes a fabricated token", async () => {
   const fake = fakeExpo();

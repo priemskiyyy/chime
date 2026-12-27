@@ -11,8 +11,6 @@ import type {
 import { createMockAdapter } from "@priemskiyyy/chime/mock";
 import type { MockEndpoint } from "@priemskiyyy/chime/mock";
 import { encodeEnvelope } from "@priemskiyyy/chime/protocol";
-import { match } from "ts-pattern";
-
 import { relaySchema } from "src/chime/constants/relaySchema";
 import type { Delivery } from "src/device/types/Delivery";
 import type { DeviceState } from "src/device/types/DeviceState";
@@ -21,6 +19,7 @@ import type { PushPreset } from "src/device/types/PushPreset";
 import type { Tone } from "src/types/Tone";
 import { createValueStore } from "src/utils/createValueStore";
 import { settle } from "src/utils/settle";
+import { match } from "ts-pattern";
 
 const BANNER_DURATION = 8_000;
 

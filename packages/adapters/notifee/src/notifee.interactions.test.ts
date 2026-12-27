@@ -1,11 +1,10 @@
 import type { Event, InitialNotification } from "@notifee/react-native";
 import { Chime, notification } from "@priemskiyyy/chime";
-import { expect, test } from "vitest";
-import { z } from "zod";
-
 import { connect } from "src/connect.fixture";
 import { fakeNotifee, messages, remote, wire } from "src/fakeNotifee.fixture";
 import { notifee } from "src/notifee";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const flush = async () => {
   for (let index = 0; index < 20; index += 1) {
@@ -288,7 +287,7 @@ test("a reply reaches the single consumer with its validated text", async () => 
     },
   });
 
-  const replies: Array<string | undefined> = [];
+  const replies: (string | undefined)[] = [];
 
   chime.interactions.consume(
     (interaction) => {

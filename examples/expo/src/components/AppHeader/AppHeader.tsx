@@ -3,7 +3,6 @@ import { useChimeStatus } from "@priemskiyyy/chime-react";
 import type React from "react";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import { Pill } from "src/components/Pill/Pill";
 import { useLab } from "src/hooks/useLab";
 import type { Tone } from "src/types/Tone";

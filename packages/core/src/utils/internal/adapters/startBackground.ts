@@ -1,5 +1,5 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { AdapterConnection } from "src/types/AdapterConnection";
+import { ChimeError } from "src/utils/ChimeError";
 
 export const startBackground = async (connection: AdapterConnection) => {
   if (connection.background === undefined) {

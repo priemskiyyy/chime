@@ -2,7 +2,6 @@ import { Broadcast } from "phosphor-react-native";
 import type React from "react";
 import { useState } from "react";
 import { Text, View } from "react-native";
-
 import { Button } from "src/components/Button/Button";
 import { Card } from "src/components/Card/Card";
 import { ReceiptView } from "src/components/ReceiptView/ReceiptView";

@@ -1,5 +1,4 @@
 import type { SubmissionResult } from "@priemskiyyy/chime";
-
 import { describeResult } from "src/formatting/describeResult";
 import { formatCount } from "src/formatting/formatCount";
 import type { Status } from "src/types/Status";

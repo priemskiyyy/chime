@@ -1,5 +1,5 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { AdapterDescriptor } from "src/types/AdapterDescriptor";
+import { ChimeError } from "src/utils/ChimeError";
 
 // The registry lives on `globalThis` so two copies of this package in one app share their claims.
 export const reserveResources = (resources: AdapterDescriptor["resources"]) => {
@@ -17,8 +17,8 @@ export const reserveResources = (resources: AdapterDescriptor["resources"]) => {
 
   globalThis.__priemskiyyy_chime_ownership = registry;
 
-  const token = Symbol();
-  const held: Array<{ claims: Map<string, symbol>; name: string }> = [];
+  const token = Symbol("claim");
+  const held: { claims: Map<string, symbol>; name: string }[] = [];
 
   const release = () => {
     for (const { claims, name } of held) {

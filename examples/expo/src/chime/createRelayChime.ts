@@ -4,7 +4,6 @@ import type {
   NotificationAdapter,
   ObservableValue,
 } from "@priemskiyyy/chime";
-
 import { relaySchema } from "src/chime/constants/relaySchema";
 
 /**

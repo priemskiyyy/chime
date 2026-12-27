@@ -1,15 +1,14 @@
-import { expect, test, vi } from "vitest";
-import { z } from "zod";
-
 import { createMockAdapter } from "src/mock/createMockAdapter";
 import type { NativePorts } from "src/types/NativePorts";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
 import type { Operation } from "src/types/Operation";
 import type { PermissionState } from "src/types/PermissionState";
 import { Chime } from "src/utils/Chime";
-import { ChimeError } from "src/utils/ChimeError";
 import { flushMicrotasks } from "src/utils/Chime.fixture";
+import { ChimeError } from "src/utils/ChimeError";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
+import { expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const schema = { message: z.string() };
 

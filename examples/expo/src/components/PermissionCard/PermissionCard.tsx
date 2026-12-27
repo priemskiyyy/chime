@@ -2,14 +2,13 @@ import { useChime, useNotificationPermission } from "@priemskiyyy/chime-react";
 import { ShieldCheck } from "phosphor-react-native";
 import type React from "react";
 import { Linking, Text, View } from "react-native";
-import { match } from "ts-pattern";
-
 import { Button } from "src/components/Button/Button";
 import { Card } from "src/components/Card/Card";
 import { describePermission } from "src/formatting/describePermission";
 import { useLab } from "src/hooks/useLab";
 import { getPermissionAction } from "src/utils/getPermissionAction";
 import { settle } from "src/utils/settle";
+import { match } from "ts-pattern";
 
 export const PermissionCard: React.FunctionComponent = () => {
   const chime = useChime();

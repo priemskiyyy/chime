@@ -1,10 +1,9 @@
 import { Chime, ChimeError } from "@priemskiyyy/chime";
 import type { PlatformOS } from "@priemskiyyy/chime";
-import { expect, test } from "vitest";
-import { z } from "zod";
-
 import { fakeNotifee } from "src/fakeNotifee.fixture";
 import { notifee } from "src/notifee";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const messages = { id: "messages", name: "Messages" };
 const schema = { message: z.string() };
@@ -105,10 +104,10 @@ test("the same android options create the channel on Android", async () => {
   chime.dispose();
 });
 
-const importances: Array<{
+const importances: {
   importance: "low" | "default" | "high";
   native: number;
-}> = [
+}[] = [
   { importance: "low", native: 2 },
   { importance: "default", native: 3 },
   { importance: "high", native: 4 },

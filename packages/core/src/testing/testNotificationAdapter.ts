@@ -1,9 +1,8 @@
-import { expect, test } from "vitest";
-
 import type { AdapterFixture } from "src/testing/types/AdapterFixture";
 import type { NativeDefinition } from "src/types/NativeDefinition";
 import type { Operation } from "src/types/Operation";
 import { noop } from "src/utils/common/noop";
+import { expect, test } from "vitest";
 
 /**
  * Runs lifecycle conformance against a fake SDK: construction is cold, every
@@ -25,7 +24,7 @@ export const testNotificationAdapter = (
 ): void => {
   test(`${name}: construction is cold and cleanup fences retained native callbacks`, async () => {
     const fixture = create();
-    const cleanups: Array<() => void> = [];
+    const cleanups: (() => void)[] = [];
     let active = true;
     let calls = 0;
 

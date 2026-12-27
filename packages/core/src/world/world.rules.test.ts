@@ -1,9 +1,8 @@
-import { expect, test } from "vitest";
-
 import { replay } from "src/world/replay.fixture";
 import { settle } from "src/world/script/settle.fixture";
 import { getCommandOutcome } from "src/world/trace/commands/getCommandOutcome.fixture";
 import { getObservationTick } from "src/world/trace/getObservationTick.fixture";
+import { expect, test } from "vitest";
 
 const away = (visibility: "active" | "inactive" | "background") =>
   settle({ kind: "execution", runtime: "application", visibility });

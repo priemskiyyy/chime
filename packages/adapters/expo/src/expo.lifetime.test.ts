@@ -1,5 +1,3 @@
-import { expect, test, vi } from "vitest";
-import { z } from "zod";
 import { Chime } from "@priemskiyyy/chime";
 import { expo } from "src/expo";
 import {
@@ -7,6 +5,8 @@ import {
   fakeExpoContext,
   fakeExpoNotification,
 } from "src/fakeExpo.fixture";
+import { expect, test, vi } from "vitest";
+import { z } from "zod";
 
 const ios = (fake: ReturnType<typeof fakeExpo>) =>
   expo({ sdk: fake.sdk, platform: "ios", push: { service: "native" } });
@@ -26,11 +26,11 @@ test("creating the adapter calls nothing on the SDK", () => {
 });
 
 test("disposal during any installation step removes what was installed and installs nothing further", () => {
-  const steps: Array<
+  const steps: (
     | "addNotificationResponseReceivedListener"
     | "addNotificationReceivedListener"
     | "addPushTokenListener"
-  > = [
+  )[] = [
     "addNotificationResponseReceivedListener",
     "addNotificationReceivedListener",
     "addPushTokenListener",

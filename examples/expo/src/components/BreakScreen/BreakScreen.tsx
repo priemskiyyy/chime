@@ -1,6 +1,5 @@
 import { Flask } from "phosphor-react-native";
 import type React from "react";
-
 import { Card } from "src/components/Card/Card";
 import { Screen } from "src/components/Screen/Screen";
 import { SimulatedBreak } from "src/components/SimulatedBreak/SimulatedBreak";

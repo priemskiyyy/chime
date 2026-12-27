@@ -1,5 +1,4 @@
 import fc from "fast-check";
-
 import { CONSUMER_STEPS } from "src/world/script/consumerSteps.fixture";
 import { DELIVERY_STEPS } from "src/world/script/deliverySteps.fixture";
 import { PRESENTATION_STEPS } from "src/world/script/presentationSteps.fixture";

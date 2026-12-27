@@ -1,6 +1,5 @@
-import { afterEach, expect, test, vi } from "vitest";
-
 import { waitFor } from "src/utils/common/waitFor";
+import { afterEach, expect, test, vi } from "vitest";
 
 afterEach(() => vi.useRealTimers());
 

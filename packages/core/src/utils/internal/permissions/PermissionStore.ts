@@ -1,17 +1,17 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { NativePorts } from "src/types/NativePorts";
 import type { OperationOptions } from "src/types/OperationOptions";
 import type { PermissionOptions } from "src/types/PermissionOptions";
 import type { PermissionSnapshot } from "src/types/PermissionSnapshot";
 import type { PermissionState } from "src/types/PermissionState";
+import { ChimeError } from "src/utils/ChimeError";
 import { Fence } from "src/utils/common/Fence";
 import { flight } from "src/utils/common/flight";
+import { ValueStore } from "src/utils/common/ValueStore";
+import { waitFor } from "src/utils/common/waitFor";
 import {
   MAX_TIMER_DELAY,
   PERMISSION_GATE_TIMEOUT,
 } from "src/utils/constants/limits";
-import { ValueStore } from "src/utils/common/ValueStore";
-import { waitFor } from "src/utils/common/waitFor";
 
 const isUnchanged = (current: PermissionState, next: PermissionState) =>
   current.authorization === next.authorization &&

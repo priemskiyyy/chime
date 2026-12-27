@@ -1,6 +1,5 @@
-import { expect, test, vi } from "vitest";
-
 import { Acquisition } from "src/utils/internal/runtime/Acquisition";
+import { expect, test, vi } from "vitest";
 
 const create = () => {
   const open = vi.fn<() => void>();

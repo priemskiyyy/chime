@@ -1,6 +1,5 @@
-import { expect, test, vi } from "vitest";
-
 import { createValueStore } from "src/utils/createValueStore";
+import { expect, test, vi } from "vitest";
 
 test("a store reads its latest value and tells each subscriber once per change", () => {
   const store = createValueStore(1);

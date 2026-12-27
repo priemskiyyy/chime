@@ -1,5 +1,3 @@
-import { expect, test } from "vitest";
-
 import { checkCommandOutcomes } from "src/world/oracles/results/checkCommandOutcomes.fixture";
 import { replay } from "src/world/replay.fixture";
 import { overlap } from "src/world/script/overlap.fixture";
@@ -7,6 +5,7 @@ import { settle } from "src/world/script/settle.fixture";
 import { getCommandOutcome } from "src/world/trace/commands/getCommandOutcome.fixture";
 import type { ScriptEntry } from "src/world/types/ScriptEntry";
 import type { SdkCall } from "src/world/types/SdkCall";
+import { expect, test } from "vitest";
 
 const queuedWrites: ScriptEntry[] = [
   settle({ kind: "start" }),

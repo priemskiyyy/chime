@@ -1,10 +1,10 @@
-import type { DiagnosticCode } from "src/types/DiagnosticCode";
 import type { AdapterConnection } from "src/types/AdapterConnection";
 import type { AdapterSink } from "src/types/AdapterSink";
+import type { DiagnosticCode } from "src/types/DiagnosticCode";
 import type { EndpointOf } from "src/types/EndpointOf";
+import type { NativeDefinitions } from "src/types/NativeDefinitions";
 import type { NativeEventOf } from "src/types/NativeEventOf";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
-import type { NativeDefinitions } from "src/types/NativeDefinitions";
 import { Lifetime } from "src/utils/common/Lifetime";
 import { observeNative } from "src/utils/internal/adapters/observeNative";
 import { startBackground } from "src/utils/internal/adapters/startBackground";

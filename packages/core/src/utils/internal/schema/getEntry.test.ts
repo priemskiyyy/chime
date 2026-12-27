@@ -1,7 +1,6 @@
+import { getEntry } from "src/utils/internal/schema/getEntry";
 import { expect, test } from "vitest";
 import { z } from "zod";
-
-import { getEntry } from "src/utils/internal/schema/getEntry";
 
 test("only a name the schema owns resolves to its entry", () => {
   const entry = z.string();

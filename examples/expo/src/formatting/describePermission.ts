@@ -1,7 +1,6 @@
 import type { PermissionSnapshot, PermissionState } from "@priemskiyyy/chime";
-import { match, P } from "ts-pattern";
-
 import type { Status } from "src/types/Status";
+import { match, P } from "ts-pattern";
 
 const AUTHORIZATION = {
   "not-determined": {

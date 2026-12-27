@@ -1,9 +1,9 @@
-import { ChimeError } from "src/utils/ChimeError";
-import { PROTOCOL_LIMITS } from "src/utils/constants/limits";
 import type { AdapterDescriptor } from "src/types/AdapterDescriptor";
 import type { NativeDefinition } from "src/types/NativeDefinition";
 import type { NativeDefinitions } from "src/types/NativeDefinitions";
 import type { NotificationSchema } from "src/types/NotificationSchema";
+import { ChimeError } from "src/utils/ChimeError";
+import { PROTOCOL_LIMITS } from "src/utils/constants/limits";
 
 export const getDefinitions = ({
   schema,

@@ -12,7 +12,7 @@ export function observeNative(
   notify: Notify,
   path = "",
 ): object {
-  const entries: Array<[string, unknown]> = Object.entries(target);
+  const entries: [string, unknown][] = Object.entries(target);
 
   return Object.fromEntries(
     entries.map(([key, value]) => {

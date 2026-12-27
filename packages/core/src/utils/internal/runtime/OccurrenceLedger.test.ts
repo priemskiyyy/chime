@@ -1,9 +1,8 @@
-import { expect, test } from "vitest";
-
 import type { NativeObservation } from "src/types/NativeObservation";
 import { observation } from "src/utils/Chime.fixture";
 import { OCCURRENCE_CAPACITY } from "src/utils/constants/ledger";
 import { OccurrenceLedger } from "src/utils/internal/runtime/OccurrenceLedger";
+import { expect, test } from "vitest";
 
 const DAY = 86_400_000;
 

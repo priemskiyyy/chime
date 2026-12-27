@@ -1,11 +1,10 @@
 import { combine } from "@priemskiyyy/chime";
 import { testNotificationAdapter } from "@priemskiyyy/chime/testing";
-
 import { fakeNotifee, messages } from "src/fakeNotifee.fixture";
 import { fakeTransport } from "src/fakeTransport.fixture";
 import { notifee } from "src/notifee";
 
-const platforms: Array<"ios" | "android"> = ["ios", "android"];
+const platforms: ("ios" | "android")[] = ["ios", "android"];
 
 for (const platform of platforms) {
   testNotificationAdapter(`notifee ${platform}`, () => {

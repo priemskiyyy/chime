@@ -1,6 +1,5 @@
 import type { ConsumerRegistration, HandlingContext } from "@priemskiyyy/chime";
 import { useEffect, useEffectEvent, useState } from "react";
-
 import { useChime } from "src/hooks/useChime";
 import type { RegisteredInteraction } from "src/types/RegisteredInteraction";
 

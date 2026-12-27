@@ -1,7 +1,7 @@
-import { ChimeError } from "src/utils/ChimeError";
 import type { JsonValue } from "src/types/JsonValue";
 import type { StandardSchema } from "src/types/StandardSchema";
 import type { ValidationResult } from "src/types/ValidationResult";
+import { ChimeError } from "src/utils/ChimeError";
 import { noop } from "src/utils/common/noop";
 
 const invalidPayload = (): ValidationResult<never> => ({

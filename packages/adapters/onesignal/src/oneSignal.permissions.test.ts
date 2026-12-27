@@ -1,9 +1,9 @@
-import { expect, test } from "vitest";
-import { z } from "zod";
 import { Chime } from "@priemskiyyy/chime";
 import type { PermissionState } from "@priemskiyyy/chime";
 import { fakeOneSignal } from "src/fakeOneSignal.fixture";
 import { oneSignal } from "src/oneSignal";
+import { expect, test } from "vitest";
+import { z } from "zod";
 
 const create = (platform: "ios" | "android") => {
   const fake = fakeOneSignal();
@@ -124,7 +124,7 @@ test.each([
 ])(
   "%s alone is refused on both platforms and prompts nothing",
   async (_name, options) => {
-    const platforms: Array<"ios" | "android"> = ["ios", "android"];
+    const platforms: ("ios" | "android")[] = ["ios", "android"];
 
     for (const platform of platforms) {
       const { fake, client } = create(platform);

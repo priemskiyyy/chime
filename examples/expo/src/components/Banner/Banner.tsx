@@ -3,7 +3,6 @@ import { X } from "phosphor-react-native";
 import type React from "react";
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-
 import { Button } from "src/components/Button/Button";
 import { Glyph } from "src/components/Glyph/Glyph";
 import type { PresentedNotification } from "src/device/types/PresentedNotification";

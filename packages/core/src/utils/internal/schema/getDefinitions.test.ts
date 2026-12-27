@@ -1,9 +1,8 @@
+import type { AdapterDescriptor } from "src/types/AdapterDescriptor";
+import { getDefinitions } from "src/utils/internal/schema/getDefinitions";
+import { notification } from "src/utils/notification";
 import { expect, test } from "vitest";
 import { z } from "zod";
-
-import type { AdapterDescriptor } from "src/types/AdapterDescriptor";
-import { notification } from "src/utils/notification";
-import { getDefinitions } from "src/utils/internal/schema/getDefinitions";
 
 const descriptor: AdapterDescriptor = {
   id: "defined",
