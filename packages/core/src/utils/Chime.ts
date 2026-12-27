@@ -9,6 +9,8 @@ import type { ExecutionContext } from "src/types/ExecutionContext";
 import type { Failure } from "src/types/Failure";
 import type { ForegroundInteractionOf } from "src/types/ForegroundInteractionOf";
 import type { LocalNotificationRequest } from "src/types/LocalNotificationRequest";
+import type { NativeEventOf } from "src/types/NativeEventOf";
+import type { NativeInteraction } from "src/types/NativeInteraction";
 import type { NativePorts } from "src/types/NativePorts";
 import type { NotificationAdapter } from "src/types/NotificationAdapter";
 import type { NotificationRef } from "src/types/NotificationRef";
@@ -1080,7 +1082,6 @@ export class Chime<
   }
 
   async #captureInitial() {
-    const generation = this.#acquisition.generation;
     const connection = this.#owner.connection();
     const initial = connection?.ports.initial;
 
@@ -1095,7 +1096,7 @@ export class Chime<
     this.#initial.add(connection);
 
     const result = await waitFor(
-      initial,
+      () => initial().then(this.#admitInitial),
       {},
       "initial",
       "not-started",
@@ -1104,19 +1105,19 @@ export class Chime<
 
     if (result.status === "failed") {
       this.#report("initial.failed");
-
-      return;
     }
-
-    if (result.value === null || generation !== this.#acquisition.generation) {
-      return;
-    }
-
-    this.#ingress.interaction(
-      this.#options.adapter.descriptor.id,
-      result.value,
-    );
   }
+
+  // An SDK can hand the press out only once, so it is taken however late it comes, also when the start that asked for it has failed.
+  #admitInitial = (
+    press: NativeInteraction<NativeEventOf<TAdapter>> | null,
+  ): void => {
+    if (press === null || this.#disposal.signal.aborted) {
+      return;
+    }
+
+    this.#ingress.interaction(this.#options.adapter.descriptor.id, press);
+  };
 
   #sink = (): AdapterSink => {
     const generation = this.#acquisition.generation;
