@@ -16,6 +16,7 @@ import { hasText } from "src/utils/common/hasText";
 import { waitFor } from "src/utils/common/waitFor";
 import { PROTOCOL_LIMITS } from "src/utils/constants/limits";
 import { createNotificationRef } from "src/utils/internal/operations/createNotificationRef";
+import { getRemaining } from "src/utils/internal/operations/getRemaining";
 import { getUnsupported } from "src/utils/internal/operations/getUnsupported";
 import { Lane } from "src/utils/internal/operations/Lane";
 import { readOperationOptions } from "src/utils/internal/options/readOperationOptions";
@@ -121,7 +122,10 @@ export class NativeOperations<TSchema extends NotificationSchema> {
     return this.#submit(
       request.ref,
       operation,
-      { ...options, timeout: Math.max(0, deadline - this.#options.now()) },
+      {
+        ...options,
+        timeout: getRemaining(options, deadline, this.#options.now()),
+      },
       () => this.#show("presentation", shown),
       {
         guard: this.#options.presentationGuard,

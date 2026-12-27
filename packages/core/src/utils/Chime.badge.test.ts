@@ -917,3 +917,16 @@ test("a refresh made in the same tick as a write that is then rejected still lan
   });
   client.dispose();
 });
+
+test("a subscriber that disposes the Chime as a badge read begins keeps the SDK from being asked", async () => {
+  const read = vi.fn(() => Promise.resolve(3));
+  const client = await start({ read, set: () => Promise.resolve(accepted) });
+
+  client.badge.subscribe(() => client.dispose());
+
+  expect(await client.badge.refresh()).toMatchObject({
+    status: "failed",
+    error: { code: "DISPOSED" },
+  });
+  expect(read).not.toHaveBeenCalled();
+});

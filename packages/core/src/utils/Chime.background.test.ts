@@ -595,3 +595,36 @@ test("a local observation without a reference is not recognised as the app's own
   expect(heard).toEqual(["received"]);
   client.dispose();
 });
+
+test("a press that comes through the background slot after a failed registration waits in the queue", async () => {
+  const mock = createMockAdapter();
+
+  const adapter: typeof mock.adapter = {
+    ...mock.adapter,
+    acquire: (context) => ({
+      ...mock.adapter.acquire(context),
+      background: () => Promise.reject(new Error("no background mode")),
+    }),
+  };
+
+  const client = new Chime({ adapter, schema });
+  const received: string[] = [];
+
+  client.events.on("received", () => {
+    received.push("received");
+  });
+  await client.start();
+
+  expect(await client.registerBackgroundHandler(() => {})).toMatchObject({
+    status: "failed",
+  });
+
+  await mock.raw.sinks[0]?.background(press());
+  await mock.raw.sinks[0]?.background(observation());
+
+  expect(client.interactions.get()).toMatchObject([
+    { kind: "press", state: "pending" },
+  ]);
+  expect(received).toEqual([]);
+  client.dispose();
+});

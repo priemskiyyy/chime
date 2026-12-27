@@ -1,7 +1,7 @@
-import { Chime } from "@priemskiyyy/chime";
+import { appState, Chime } from "@priemskiyyy/chime";
 import { fakeFirebase } from "src/fakeFirebase.fixture";
 import { firebase } from "src/firebase";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { z } from "zod";
 
 const ENVELOPE = '{"v":1,"type":"message","event":{"id":"e1"},"data":"hello"}';
@@ -95,5 +95,59 @@ test("an initial notification without a Chime envelope is unrecognized, not pres
 
   expect(unrecognized).toEqual(["missing-envelope"]);
   expect(client.interactions.get()).toHaveLength(0);
+  client.dispose();
+});
+
+test("a press on Android that opens an app whose JavaScript a push had started is not lost", async () => {
+  const fixture = fakeFirebase();
+  const listeners = new Set<(state: string) => void>();
+  let current = "background";
+
+  // NativeRNFBTurboMessaging.java reads the intent of the current activity, and there is none before somebody opens the app. The new activity raises no onNewIntent, so no listener hears of it.
+  fixture.sdk.getInitialNotification.mockImplementation(async () => {
+    if (current === "background") {
+      return null;
+    }
+
+    return {
+      messageId: "tray",
+      data: { chime: ENVELOPE },
+      notification: { title: "Hello" },
+    };
+  });
+
+  const client = new Chime({
+    adapter: firebase({ ...fixture, platform: "android" }),
+    schema: { message: z.string() },
+    execution: appState({
+      sdk: {
+        get currentState() {
+          return current;
+        },
+        addEventListener: (_type, listener) => {
+          listeners.add(listener);
+
+          return { remove: () => listeners.delete(listener) };
+        },
+      },
+    }),
+  });
+
+  await client.registerBackgroundHandler(() => {});
+  await client.start();
+
+  expect(client.interactions.get()).toEqual([]);
+
+  current = "active";
+
+  for (const listener of listeners) {
+    listener(current);
+  }
+
+  await vi.waitFor(() => {
+    expect(client.interactions.get()).toMatchObject([
+      { kind: "press", state: "pending" },
+    ]);
+  });
   client.dispose();
 });

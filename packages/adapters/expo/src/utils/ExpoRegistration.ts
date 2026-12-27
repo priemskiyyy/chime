@@ -14,6 +14,8 @@ export class ExpoRegistration {
   #context;
   #generation = 0;
   #token: string | null = null;
+  #asking = 0;
+  #first: NativeDevicePushToken | null = null;
 
   constructor(
     options: ExpoAdapterOptions<ExpoLike>,
@@ -26,7 +28,7 @@ export class ExpoRegistration {
   read = async (): Promise<RegistrationState<ExpoEndpoint>> => {
     const { push, sdk } = this.#options;
     const generation = this.#generation;
-    const device = this.#parse(await sdk.getDevicePushTokenAsync());
+    const device = await this.#ask();
 
     if (device === null) {
       throw new ChimeError({
@@ -71,11 +73,21 @@ export class ExpoRegistration {
       return;
     }
 
+    const isFirst =
+      this.#asking > 0 && (this.#token === null || this.#first !== null);
+
     this.#token = device.data;
     this.#generation += 1;
 
     if (this.#options.push.service === "native") {
       this.#context.sink.registration(this.#native(device));
+
+      return;
+    }
+
+    // The first token of an installation can be announced before the request that made it answers. That request takes it from here: nothing is published yet that could be stale.
+    if (isFirst) {
+      this.#first = device;
 
       return;
     }
@@ -112,6 +124,28 @@ export class ExpoRegistration {
       },
     );
   };
+
+  async #ask() {
+    this.#asking += 1;
+
+    try {
+      const token = await this.#options.sdk.getDevicePushTokenAsync();
+
+      return this.#first ?? this.#parse(token);
+    } catch (error) {
+      if (this.#first === null) {
+        throw error;
+      }
+
+      return this.#first;
+    } finally {
+      this.#asking -= 1;
+
+      if (this.#asking === 0) {
+        this.#first = null;
+      }
+    }
+  }
 
   #parse(token: DevicePushToken): NativeDevicePushToken | null {
     if (

@@ -4,6 +4,7 @@ import type { OperationOptions } from "src/types/OperationOptions";
 import { ChimeError } from "src/utils/ChimeError";
 import { noop } from "src/utils/common/noop";
 import { waitFor } from "src/utils/common/waitFor";
+import { getRemaining } from "src/utils/internal/operations/getRemaining";
 import { settleNative } from "src/utils/internal/operations/settleNative";
 
 type LaneRequest<TValue> = {
@@ -105,12 +106,14 @@ export class Lane {
       return { status: "refused", error: refusal };
     }
 
-    const remaining = deadline - this.#options.now();
+    const remaining = getRemaining(options, deadline, this.#options.now());
+    const reason = this.#getEnd(options, remaining);
 
-    if (remaining <= 0) {
+    // Asked right before the call, because the caller or the lifetime may have ended after the gate answered.
+    if (reason !== null) {
       return {
         status: "refused",
-        error: new ChimeError({ code: "TIMEOUT", operation }),
+        error: new ChimeError({ code: reason, operation }),
       };
     }
 
@@ -133,6 +136,22 @@ export class Lane {
     return waited.value;
   }
 
+  #getEnd({ signal }: OperationOptions, remaining: number) {
+    if (this.#options.signal.aborted) {
+      return "DISPOSED";
+    }
+
+    if (signal?.aborted) {
+      return "CANCELLED";
+    }
+
+    if (remaining === 0) {
+      return "TIMEOUT";
+    }
+
+    return null;
+  }
+
   async #admit<TValue>(
     step: (() => Promise<ChimeError | null>) | undefined,
     request: LaneRequest<TValue>,
@@ -146,7 +165,7 @@ export class Lane {
       step,
       {
         ...request.options,
-        timeout: Math.max(0, deadline - this.#options.now()),
+        timeout: getRemaining(request.options, deadline, this.#options.now()),
       },
       request.operation,
       "not-started",

@@ -234,8 +234,13 @@ export class InteractionCoordinator<
     this.#disposed = true;
     this.#consumer = null;
     this.#invalidate();
+
+    if (this.#records.size > 0) {
+      this.#records.clear();
+      this.#publish();
+    }
+
     this.#store.close();
-    this.#records.clear();
   };
 
   #invalidate() {
@@ -257,24 +262,33 @@ export class InteractionCoordinator<
   }
 
   #pump() {
-    const consumer = this.#consumer;
-
-    if (
-      !this.#enabled ||
-      this.#attempt !== null ||
-      consumer === null ||
-      !consumer.ready
-    ) {
+    if (this.#getIdleConsumer() === null) {
       return;
     }
 
     const record = this.#next();
 
-    if (record === null) {
+    // Dropping an expired record tells the subscribers, and one of them may have changed the consumer or begun the next attempt.
+    const consumer = this.#getIdleConsumer();
+
+    if (record === null || consumer === null) {
       return;
     }
 
     this.#start(consumer, record);
+  }
+
+  // The one that can take a press right now.
+  #getIdleConsumer() {
+    if (
+      !this.#enabled ||
+      this.#attempt !== null ||
+      this.#consumer?.ready !== true
+    ) {
+      return null;
+    }
+
+    return this.#consumer;
   }
 
   #next() {

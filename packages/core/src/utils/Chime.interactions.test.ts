@@ -89,6 +89,28 @@ test("a consumer and a background handler receive only the signal, the key and, 
   client.dispose();
 });
 
+test("an occurrence that the adapter only guessed gives the handler no idempotency key", async () => {
+  const mock = createMockAdapter();
+  const client = new Chime({ adapter: mock.adapter, schema });
+  const keys: unknown[] = [];
+
+  client.interactions.consume(
+    (_interaction, context) => {
+      keys.push(context.idempotency);
+    },
+    { ready: true },
+  );
+  await client.start();
+  mock.interaction(
+    press({ occurrence: { id: "tray-1", confidence: "heuristic" } }),
+  );
+  mock.interaction(press({ occurrence: null }));
+  await flushMicrotasks();
+
+  expect(keys).toEqual([null, null]);
+  client.dispose();
+});
+
 test("background action idempotency distinguishes actions on one notification", async () => {
   const mock = createMockAdapter();
 

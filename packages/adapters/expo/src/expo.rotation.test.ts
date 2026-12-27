@@ -346,3 +346,153 @@ test("a service request superseded by a newer rotation reports nothing when it f
   ]);
   client.dispose();
 });
+
+// On Android the messaging service of Firebase announces a new token by itself, and that event can overtake the answer to the request that made it.
+const announceFirst = (fake: ReturnType<typeof fakeExpo>, token: string) => {
+  fake.sdk.getDevicePushTokenAsync.mockImplementation(async () => {
+    await wait(5);
+
+    return { type: "android", data: "fcm" };
+  });
+  setTimeout(() => {
+    fake.sdk.addPushTokenListener.mock.calls[0]?.[0]({
+      type: "android",
+      data: token,
+    });
+  }, 0);
+};
+
+const createAndroid = (fake: ReturnType<typeof fakeExpo>) =>
+  new Chime({
+    adapter: expo({
+      sdk: fake.sdk,
+      platform: "android",
+      push: { service: "expo", project: { id: "project" } },
+    }),
+    schema: {},
+  });
+
+test("the first token that is announced before its request answers does not empty the registration", async () => {
+  const fake = fakeExpo();
+  const client = createAndroid(fake);
+  const announced: string[][] = [];
+
+  client.events.on("registrationChanged", ({ endpoints }) => {
+    announced.push(endpoints.map(({ value }) => value));
+  });
+  await client.start();
+  announceFirst(fake, "fcm");
+
+  expect(await client.push.register()).toMatchObject({
+    status: "ready",
+    freshness: "current",
+    endpoints: [{ kind: "expo-token", value: "expo-token" }],
+  });
+  await wait(20);
+
+  expect(announced).toEqual([["expo-token"]]);
+  expect(fake.sdk.getExpoPushTokenAsync).toHaveBeenCalledTimes(1);
+  client.dispose();
+});
+
+test("a token that is announced while the first request is open wins over an older answer", async () => {
+  const fake = fakeExpo();
+  const client = createAndroid(fake);
+
+  await client.start();
+  announceFirst(fake, "newer");
+
+  expect(await client.push.register()).toMatchObject({
+    freshness: "current",
+    endpoints: [{ value: "expo-token" }],
+  });
+  await wait(20);
+
+  expect(fake.sdk.getExpoPushTokenAsync.mock.calls).toEqual([
+    [
+      {
+        projectId: "project",
+        devicePushToken: { type: "android", data: "newer" },
+      },
+    ],
+  ]);
+  client.dispose();
+});
+
+test("a token that was announced is used although the request that made it fails", async () => {
+  const fake = fakeExpo();
+  const client = createAndroid(fake);
+
+  await client.start();
+  announceFirst(fake, "fcm");
+  fake.sdk.getDevicePushTokenAsync.mockImplementation(async () => {
+    await wait(5);
+
+    throw new Error("the answer was lost");
+  });
+
+  expect(await client.push.register()).toMatchObject({
+    status: "ready",
+    endpoints: [{ value: "expo-token" }],
+  });
+
+  // Used once, and not in the place of every later answer.
+  expect(await client.push.refresh()).toMatchObject({
+    status: "error",
+    freshness: "stale",
+  });
+  client.dispose();
+});
+
+test("a rotation after the first token empties the registration and reads again", async () => {
+  const fake = fakeExpo();
+  const client = createAndroid(fake);
+  const states: string[] = [];
+
+  await client.start();
+  announceFirst(fake, "fcm");
+  await client.push.register();
+  client.push.subscribe(() => {
+    states.push(client.push.get().freshness);
+  });
+  fake.sdk.addPushTokenListener.mock.calls[0]?.[0]({
+    type: "android",
+    data: "rotated",
+  });
+  await wait(20);
+
+  expect(states).toEqual(["stale", "current"]);
+  expect(fake.sdk.getExpoPushTokenAsync).toHaveBeenCalledTimes(2);
+  client.dispose();
+});
+
+test("the last of several tokens announced while the first request is open wins", async () => {
+  const fake = fakeExpo();
+  const client = createAndroid(fake);
+  const announced: string[][] = [];
+
+  client.events.on("registrationChanged", ({ endpoints }) => {
+    announced.push(endpoints.map(({ value }) => value));
+  });
+  await client.start();
+  announceFirst(fake, "first");
+  setTimeout(() => {
+    fake.sdk.addPushTokenListener.mock.calls[0]?.[0]({
+      type: "android",
+      data: "second",
+    });
+  }, 1);
+  await client.push.register();
+  await wait(20);
+
+  expect(fake.sdk.getExpoPushTokenAsync.mock.calls).toEqual([
+    [
+      {
+        projectId: "project",
+        devicePushToken: { type: "android", data: "second" },
+      },
+    ],
+  ]);
+  expect(announced).toEqual([["expo-token"]]);
+  client.dispose();
+});

@@ -34,6 +34,7 @@ import { createNotificationRef } from "src/utils/internal/operations/createNotif
 import { BackgroundRunner } from "src/utils/internal/runtime/BackgroundRunner";
 import { decideForeground } from "src/utils/internal/runtime/decideForeground";
 import { failPresentation } from "src/utils/internal/runtime/failPresentation";
+import { isAway } from "src/utils/internal/runtime/isAway";
 import { isControlled } from "src/utils/internal/runtime/isControlled";
 import { isOwnLocal } from "src/utils/internal/runtime/isOwnLocal";
 import { OccurrenceLedger } from "src/utils/internal/runtime/OccurrenceLedger";
@@ -47,9 +48,6 @@ const HEADLESS: ExecutionContext = Object.freeze({
   runtime: "headless",
   visibility: "unknown",
 });
-
-const isAway = (execution: ExecutionContext) =>
-  execution.runtime === "headless" || execution.visibility === "background";
 
 export class Ingress<
   TSchema extends NotificationSchema,
