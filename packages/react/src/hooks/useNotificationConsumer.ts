@@ -1,5 +1,5 @@
 import type { ConsumerRegistration, HandlingContext } from "@priemskiyyy/chime";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffectEvent, useLayoutEffect, useState } from "react";
 import { useChime } from "src/hooks/useChime";
 import type { RegisteredInteraction } from "src/types/RegisteredInteraction";
 
@@ -55,7 +55,8 @@ export const useNotificationConsumer = (
     throw failure.error;
   }
 
-  useEffect(() => {
+  // A passive effect runs some time after the commit, and a press in between would reach the new handler under the old readiness and scope.
+  useLayoutEffect(() => {
     let cancelled = false;
 
     let registration: ConsumerRegistration | null = null;
