@@ -7,6 +7,7 @@ import type {
 import type {
   AdapterContext,
   AdapterSink,
+  NativeDefinition,
   NativeDefinitions,
   NativeNotificationRequest,
 } from "@priemskiyyy/chime";
@@ -171,7 +172,7 @@ export const fakeExpoContext = (
   const context: AdapterContext<ExpoEndpoint, ExpoEvent> = {
     namespace: options.namespace ?? "app",
     owner: options.owner ?? "expo",
-    definitions: options.definitions ?? new Map(),
+    definitions: options.definitions ?? new Map<string, NativeDefinition>(),
     now: () => 1000,
     active: () => state.active,
     cleanup: (cleanup) => {

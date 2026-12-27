@@ -25,7 +25,7 @@ export const createScriptRun = ({
     trace,
     consumer,
     handler: createInteractionHandler({ world, trace, consumer }),
-    interactions: new Map(),
+    interactions: new Map<string, number>(),
     displays: [],
     schedules: [],
     fired: new Set(),

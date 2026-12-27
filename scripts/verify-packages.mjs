@@ -16,6 +16,13 @@ import path from "node:path";
 import ts from "typescript";
 import { packages as workspacePackages, workspace } from "./packages.mjs";
 
+// The compilers an application may use: the oldest one that was tried, the one of this workspace and the native one. The folder is where the consumer has it.
+const COMPILERS = [
+  { folder: "typescript-5", version: "5.8.3" },
+  { folder: "typescript-6", version: "6.0.3" },
+  { folder: "typescript-7", version: "7.1.2" },
+];
+
 const consumer = mkdtempSync(path.join(tmpdir(), "chime-consumer-"));
 const artifacts = path.join(workspace, ".artifacts");
 const release = path.join(artifacts, "release");
@@ -51,6 +58,22 @@ const write = (file, source) =>
 
 const json = (file, value) =>
   write(file, JSON.stringify(value, null, 2) + "\n");
+
+// Most applications leave exactOptionalPropertyTypes off, and it changes what a type accepts.
+const compile = (project) => {
+  for (const { folder } of COMPILERS) {
+    for (const exact of ["true", "false"]) {
+      run("node", [
+        path.join(consumer, "node_modules", folder, "bin/tsc"),
+        "--noEmit",
+        "-p",
+        project,
+        "--exactOptionalPropertyTypes",
+        exact,
+      ]);
+    }
+  }
+};
 
 // Copies a packed tarball with its checksum into the directory the publish
 // workflow uploads as the release artifact.
@@ -156,9 +179,8 @@ try {
     name: "chime-packed-consumer",
     private: true,
     type: "module",
-    dependencies: Object.fromEntries(
-      [
-        "typescript",
+    dependencies: Object.fromEntries([
+      ...[
         "zod",
         "react",
         "react-dom",
@@ -166,7 +188,11 @@ try {
         "@types/react-dom",
         "@types/node",
       ].map((name) => [name, root.devDependencies[name]]),
-    ),
+      ...COMPILERS.map(({ folder, version }) => [
+        folder,
+        `npm:typescript@${version}`,
+      ]),
+    ]),
   });
   console.log(
     `Installing ${packages.length} tarballs into an isolated consumer without native SDKs...`,
@@ -277,10 +303,7 @@ if (native.status === "available") {
 }
 `,
   );
-  run("node", [
-    path.join(consumer, "node_modules/typescript/bin/tsc"),
-    "--noEmit",
-  ]);
+  compile("tsconfig.json");
 
   console.log("Checking adapter declarations with the pinned native SDKs...");
 
@@ -342,11 +365,7 @@ combine({
     },
     include: ["adapters.ts"],
   });
-  run("node", [
-    path.join(consumer, "node_modules/typescript/bin/tsc"),
-    "-p",
-    "tsconfig.native.json",
-  ]);
+  compile("tsconfig.native.json");
   console.log(
     `Verified ${packages.length} packed packages. Release artifacts are in .artifacts/release.`,
   );

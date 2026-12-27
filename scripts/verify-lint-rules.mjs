@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
-import { writeFile, unlink } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { ESLint } from "eslint";
 
 const eslint = new ESLint();
 
-const base = "tests/types/lint-probe.ts";
-const core = "packages/core/src/lint-probe.ts";
-const adapter = "packages/adapters/expo/src/lint-probe.ts";
-const react = "packages/react/src/lint-probe.tsx";
-const example = "examples/expo/src/lint-probe.tsx";
+// Each probe is linted in place of a file that exists, because a typed rule needs a file of the project. Nothing is written, so the other checks can read the sources meanwhile.
+const base = "tests/types/schema.ts";
+const core = "packages/core/src/utils/notification.ts";
+const adapter = "packages/adapters/expo/src/expo.ts";
+const react = "packages/react/src/context/ChimeProvider.tsx";
+const example = "examples/expo/src/Application.tsx";
 
 const syntax = "no-restricted-syntax";
 
@@ -208,46 +209,36 @@ const lint = async (file, code) => {
   return result.messages;
 };
 
-const files = [base, core, adapter, react, example];
-const created = [];
+for (const file of [base, core, adapter, react, example]) {
+  assert.ok(existsSync(file), `${file} is gone, so its probes prove nothing.`);
+}
+
 let verified = 0;
 
-try {
-  for (const file of files) {
-    await writeFile(file, "export {};\n", { flag: "wx" });
-    created.push(file);
-  }
+for (const [file, code, ruleId, text = ""] of [
+  ...generic.map((probe) => [base, ...probe]),
+  ...overrides,
+]) {
+  const messages = await lint(file, code);
 
-  for (const [file, code, ruleId, text = ""] of [
-    ...generic.map((probe) => [base, ...probe]),
-    ...overrides,
-  ]) {
-    const messages = await lint(file, code);
-
-    assert.ok(
-      messages.some(
-        (message) =>
-          message.ruleId === ruleId && message.message.includes(text),
-      ),
-      `${file}: ${ruleId} ${text} did not reject ${code}`,
-    );
-    verified += 1;
-  }
-
-  for (const [file, code] of accepted) {
-    const messages = await lint(file, code);
-
-    assert.deepEqual(
-      messages.map((message) => `${message.ruleId}: ${message.message}`),
-      [],
-      `${file}: lint rejected the allowed construct ${code}`,
-    );
-    verified += 1;
-  }
-
-  console.log(`Verified ${verified} lint probes.`);
-} finally {
-  for (const file of created) {
-    await unlink(file);
-  }
+  assert.ok(
+    messages.some(
+      (message) => message.ruleId === ruleId && message.message.includes(text),
+    ),
+    `${file}: ${ruleId} ${text} did not reject ${code}`,
+  );
+  verified += 1;
 }
+
+for (const [file, code] of accepted) {
+  const messages = await lint(file, code);
+
+  assert.deepEqual(
+    messages.map((message) => `${message.ruleId}: ${message.message}`),
+    [],
+    `${file}: lint rejected the allowed construct ${code}`,
+  );
+  verified += 1;
+}
+
+console.log(`Verified ${verified} lint probes.`);

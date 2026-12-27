@@ -57,6 +57,9 @@ jobs:
       - name: Lint rule probes
         run: pnpm test:lint
 
+      - name: No inferred any
+        run: pnpm test:any
+
       # Every provider SDK is faked in process, so the whole suite runs here
       # with no device, no service and no credentials. Passing it says the
       # JavaScript mapping is right, not that a notification was shown.

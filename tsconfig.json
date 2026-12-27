@@ -17,7 +17,9 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "types": ["node"],
-    "baseUrl": "."
+    "paths": {
+      "tests/*": ["./tests/*"]
+    }
   },
   "include": ["vitest.config.ts", "tests/**/*.ts", "tests/**/*.tsx"],
   "exclude": ["node_modules", "**/dist", ".artifacts"]

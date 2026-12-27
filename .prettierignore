@@ -8,3 +8,4 @@ tasks
 examples/*/ios
 examples/*/android
 docs/.vitepress/cache
+docs/.vitepress/.temp

@@ -2,6 +2,7 @@ import type { Event } from "@notifee/react-native";
 import type {
   AdapterSink,
   ChimeError,
+  NativeDefinition,
   NativeDefinitions,
   NativeInteraction,
   NativeObservation,
@@ -30,7 +31,7 @@ export const connect = (
   const connection = adapter.acquire({
     namespace: options.namespace ?? "app",
     owner: options.owner ?? adapter.descriptor.id,
-    definitions: options.definitions ?? new Map(),
+    definitions: options.definitions ?? new Map<string, NativeDefinition>(),
     now: () => 1000,
     active: () => active,
     cleanup: (cleanup) => {
