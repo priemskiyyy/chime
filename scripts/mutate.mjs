@@ -102,6 +102,9 @@ const run = (project, number, patience, { bail, testTimeout } = TOGETHER) =>
         "**/*.property.test.ts",
         "--exclude",
         "**/*.fuzz.test.ts",
+        // They notice much of it, in twenty seconds each. A mistake has to have a small test that says what is wrong.
+        "--exclude",
+        "**/world.{orders,inside}.test.ts",
         "--bail",
         `${bail}`,
         "--testTimeout",

@@ -22,6 +22,14 @@ export type Trace = {
   stuck: { step: number; command: number; op: string }[];
   retried: Map<number, number>;
   discarded: Set<number>;
+  /** When the consumer left, turned not ready or changed its scope. */
+  fences: { tick: number }[];
+  signOuts: { tick: number; dropped: string[] }[];
+  seconds: { tick: number; code: string | null }[];
+  callbacks: number;
+  /** From when to when the application did something inside of a callback. */
+  reactions: { from: number; to: number }[];
+  unread: { delivery: number } | null;
   disposal: { tick: number } | null;
   finale: {
     clock: number;

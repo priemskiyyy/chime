@@ -11,6 +11,7 @@ import type { MockConnection } from "src/world/types/MockConnection";
 export const connectPorts = (
   context: CallContext,
   connection: MockConnection,
+  initial: NonNullable<MockConnection["ports"]["initial"]>,
 ): MockConnection => {
   const { ports } = connection;
   const call = context.begin("ready");
@@ -22,7 +23,7 @@ export const connectPorts = (
   });
 
   const wrapped: NativePorts<MockEndpoint> = {
-    ...(ports.initial === undefined ? {} : { initial: ports.initial }),
+    initial,
     permissions: wrapPermissionPorts(context, ports),
     push: wrapPushPorts(context),
     ...wrapDisplayPorts(context, ports),

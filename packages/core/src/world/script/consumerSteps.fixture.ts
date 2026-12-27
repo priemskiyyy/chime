@@ -28,4 +28,5 @@ export const CONSUMER_STEPS: fc.WeightedArbitrary<WorldStep>[] = [
   { weight: 1, arbitrary: constantStep({ kind: "consumer.dispose" }) },
   { weight: 1, arbitrary: constantStep({ kind: "retry" }) },
   { weight: 1, arbitrary: constantStep({ kind: "discard" }) },
+  { weight: 1, arbitrary: constantStep({ kind: "sign-out" }) },
 ];

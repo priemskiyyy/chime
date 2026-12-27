@@ -1,0 +1,34 @@
+name: nightly
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+env:
+  TZ: UTC
+
+jobs:
+  # What takes minutes, which is too long for every push. The same command runs on your machine.
+  attack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup
+
+      # Tear runs under Bun, which the Node jobs do not have.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+
+      - name: Attack Chime
+        run: pnpm attack

@@ -18,9 +18,25 @@ type PresentationStep = Extract<
       | "dismiss"
       | "cancel"
       | "badge.set"
-      | "badge.refresh";
+      | "badge.refresh"
+      | "abort";
   }
 >;
+
+// The command that an `abort` ends, and the signal it hears it by.
+const issueWithSignal = (
+  run: ScriptRun,
+  ...given: Parameters<typeof issueCommand> extends [ScriptRun, ...infer TRest]
+    ? TRest
+    : never
+) => {
+  const command = issueCommand(run, ...given);
+  const controller = new AbortController();
+
+  run.last = { command, controller };
+
+  return { command, options: { signal: controller.signal } };
+};
 
 // With nothing displayed or scheduled yet the command still runs, against an id nothing was made under.
 const getTargetRef = (refs: string[], target: number) =>
@@ -35,11 +51,15 @@ export const applyPresentationStep = (
   const { chime } = world;
 
   if (step.kind === "display") {
+    const { command, options } = issueWithSignal(run, index, "display", {
+      ref: getMessageId(index),
+    });
+
     displays.push(getMessageId(index));
     trackCommand(
       run,
-      issueCommand(run, index, "display", { ref: getMessageId(index) }),
-      chime.display(getMessageRequest(index)),
+      command,
+      chime.display(getMessageRequest(index), options),
       getSubmissionOutcome,
     );
 
@@ -49,17 +69,16 @@ export const applyPresentationStep = (
   if (step.kind === "schedule") {
     const at = world.truth.clock + step.delay;
 
+    const { command, options } = issueWithSignal(run, index, "schedule", {
+      trigger: at,
+      ref: getMessageId(index),
+    });
+
     schedules.push(getMessageId(index));
     trackCommand(
       run,
-      issueCommand(run, index, "schedule", {
-        trigger: at,
-        ref: getMessageId(index),
-      }),
-      chime.schedule({
-        ...getMessageRequest(index),
-        trigger: { at },
-      }),
+      command,
+      chime.schedule({ ...getMessageRequest(index), trigger: { at } }, options),
       getSubmissionOutcome,
     );
 
@@ -93,10 +112,12 @@ export const applyPresentationStep = (
   }
 
   if (step.kind === "badge.set") {
+    const { command, options } = issueWithSignal(run, index, "badge.set");
+
     trackCommand(
       run,
-      issueCommand(run, index, "badge.set"),
-      commandOwner.run(index, () => chime.badge.set(step.value)),
+      command,
+      commandOwner.run(index, () => chime.badge.set(step.value, options)),
       getBadgeOutcome,
     );
 
@@ -110,6 +131,19 @@ export const applyPresentationStep = (
       commandOwner.run(index, () => chime.badge.refresh()),
       getBadgeOutcome,
     );
+
+    return;
+  }
+
+  if (step.kind === "abort") {
+    const { last } = run;
+
+    if (last === null || last.controller.signal.aborted) {
+      return;
+    }
+
+    last.command.aborted = { tick: world.next() };
+    last.controller.abort();
 
     return;
   }

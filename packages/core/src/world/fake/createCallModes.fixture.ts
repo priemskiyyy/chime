@@ -20,6 +20,7 @@ const pickHeld = (entries: HeldCall[], which: "first" | "last" | "all") => {
 export const createCallModes = ({ next }: { next: () => number }) => {
   const modes: Record<CallKind, CallMode> = {
     ready: "ok",
+    initial: "ok",
     "permission-read": "ok",
     "permission-request": "ok",
     push: "ok",

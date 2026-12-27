@@ -57,7 +57,9 @@ export const checkCommandOutcomes = (trace: Trace): Violation[] =>
     ) {
       if (
         failed &&
-        (code === "RUNTIME_NOT_STARTED" || code === "DISPOSED") &&
+        (code === "RUNTIME_NOT_STARTED" ||
+          code === "DISPOSED" ||
+          (code === "CANCELLED" && command.aborted !== null)) &&
         calls.length === 0
       ) {
         return [];

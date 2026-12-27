@@ -27,6 +27,8 @@ export const applyStep = (run: ScriptRun, step: WorldStep, index: number) => {
   if (
     step.kind === "start" ||
     step.kind === "dispose" ||
+    step.kind === "second" ||
+    step.kind === "inside" ||
     step.kind === "permissions.request" ||
     step.kind === "permissions.refresh" ||
     step.kind === "permissions.get" ||
@@ -44,7 +46,8 @@ export const applyStep = (run: ScriptRun, step: WorldStep, index: number) => {
     step.kind === "dismiss" ||
     step.kind === "cancel" ||
     step.kind === "badge.set" ||
-    step.kind === "badge.refresh"
+    step.kind === "badge.refresh" ||
+    step.kind === "abort"
   ) {
     applyPresentationStep(run, step, index);
 
@@ -52,6 +55,7 @@ export const applyStep = (run: ScriptRun, step: WorldStep, index: number) => {
   }
 
   if (
+    step.kind === "sign-out" ||
     step.kind === "consume" ||
     step.kind === "consumer" ||
     step.kind === "consumer.dispose" ||
@@ -64,6 +68,8 @@ export const applyStep = (run: ScriptRun, step: WorldStep, index: number) => {
   }
 
   if (
+    step.kind === "launch" ||
+    step.kind === "late-press" ||
     step.kind === "press" ||
     step.kind === "act" ||
     step.kind === "duplicate" ||

@@ -20,6 +20,7 @@ export const issueCommand = (
     phase: getPhase(run),
     trigger: extra.trigger ?? null,
     ref: extra.ref ?? null,
+    aborted: null,
     resolved: null,
   };
 

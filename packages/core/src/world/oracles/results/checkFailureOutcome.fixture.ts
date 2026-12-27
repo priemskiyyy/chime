@@ -61,6 +61,7 @@ export const checkFailureOutcome = (
     (code === "RUNTIME_NOT_STARTED" &&
       (command.phase === "unstarted" || command.phase === "failed")) ||
     (code === "TIMEOUT" && elapsed >= DEFAULT_OPERATION_TIMEOUT) ||
+    (code === "CANCELLED" && command.aborted !== null) ||
     (code === "CANCELLED" &&
       command.op === "present" &&
       (elapsed >= DEFAULT_OPERATION_TIMEOUT || disposal <= resolved.tick)) ||
@@ -73,7 +74,9 @@ export const checkFailureOutcome = (
         (other) =>
           other.mode === "hold" &&
           other.ref === command.ref &&
-          other.invoked < command.issued,
+          !calls.includes(other) &&
+          // Of two commands in one tick the first reaches the SDK only after the second was made.
+          other.invoked < resolved.tick,
       )) ||
     (code === "OUTCOME_UNKNOWN" &&
       command.op === "badge.set" &&
@@ -81,7 +84,8 @@ export const checkFailureOutcome = (
         (other) =>
           other.mode === "hold" &&
           other.op === "badge.set" &&
-          other.invoked < command.issued,
+          !calls.includes(other) &&
+          other.invoked < resolved.tick,
       )) ||
     (startFailure && code !== null);
 

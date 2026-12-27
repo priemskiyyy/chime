@@ -118,6 +118,7 @@ export default defineConfig({
           name: name.replace("adapters/", ""),
           include: [`packages/${name}/src/**/*.test.{ts,tsx}`],
           environment: name === "react" ? "jsdom" : "node",
+          setupFiles: [toPath("./tests/leftTimers.setup.ts")],
         },
         resolve: { alias: workspaceAliases },
       })),

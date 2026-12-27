@@ -1,6 +1,5 @@
-import { DEFAULT_OPERATION_TIMEOUT } from "src/utils/constants/defaults";
 import { violate } from "src/world/oracles/violate.fixture";
-import { getBadgeWriteClock } from "src/world/trace/badge/getBadgeWriteClock.fixture";
+import { isGivenUp } from "src/world/trace/badge/isGivenUp.fixture";
 import type { Trace } from "src/world/types/Trace";
 import type { Violation } from "src/world/types/Violation";
 
@@ -15,8 +14,7 @@ export const checkBadgePrematureUnlock = (trace: Trace): Violation[] =>
         other.op === "badge.set" &&
         other.invoked < call.invoked &&
         (other.delivered ?? Infinity) > call.invoked &&
-        call.clock - getBadgeWriteClock(trace, other) >=
-          DEFAULT_OPERATION_TIMEOUT,
+        isGivenUp(trace, other, { tick: call.invoked, clock: call.clock }),
     );
 
     if (stuck === undefined) {
@@ -28,8 +26,7 @@ export const checkBadgePrematureUnlock = (trace: Trace): Violation[] =>
       (read) =>
         read.op === "badge.read" &&
         read.outcome === "ok" &&
-        read.clock - getBadgeWriteClock(trace, stuck) >=
-          DEFAULT_OPERATION_TIMEOUT &&
+        isGivenUp(trace, stuck, { tick: read.invoked, clock: read.clock }) &&
         (read.delivered ?? Infinity) < call.invoked,
     );
 

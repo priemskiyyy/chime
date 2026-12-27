@@ -1,19 +1,23 @@
 import { createMockAdapter } from "src/mock/createMockAdapter";
+import type { ExecutionContext } from "src/types/ExecutionContext";
 import { Chime } from "src/utils/Chime";
+import { noop } from "src/utils/common/noop";
 import { connectPorts } from "src/world/fake/connectPorts.fixture";
 import { createCallModes } from "src/world/fake/createCallModes.fixture";
 import { createExecutionView } from "src/world/fake/createExecutionView.fixture";
+import { createLaunch } from "src/world/fake/createLaunch.fixture";
 import { createWorldChanges } from "src/world/fake/createWorldChanges.fixture";
 import { createWorldLog } from "src/world/fake/createWorldLog.fixture";
 import { schema } from "src/world/schema.fixture";
 import type { CallContext } from "src/world/types/CallContext";
+import type { LaunchPress } from "src/world/types/LaunchPress";
 import type { TimerMode } from "src/world/types/TimerMode";
 import type { Truth } from "src/world/types/Truth";
 import type { WorldTruth } from "src/world/types/WorldTruth";
 
 export const createWorld = ({ timers }: { timers: TimerMode }) => {
   const mock = createMockAdapter({ schema });
-  const state = { disposed: false };
+  const state = { disposed: false, handleCallback: noop };
 
   const truth: WorldTruth = {
     permission: "authorized",
@@ -27,6 +31,19 @@ export const createWorld = ({ timers }: { timers: TimerMode }) => {
   const log = createWorldLog({ truth, isDisposed });
   const modes = createCallModes({ next: log.next });
   const execution = createExecutionView({ record: log.record });
+
+  const launch = createLaunch({
+    isInFront: () => {
+      const { runtime, visibility } = execution.get();
+
+      return runtime !== "headless" && visibility !== "background";
+    },
+  });
+
+  const setExecution = (value: ExecutionContext) => {
+    execution.set(value);
+    launch.handleExecution();
+  };
 
   const changes = createWorldChanges({
     mock,
@@ -48,7 +65,11 @@ export const createWorld = ({ timers }: { timers: TimerMode }) => {
   const adapter: typeof mock.adapter = {
     ...mock.adapter,
     acquire: (acquireContext) =>
-      connectPorts(context, mock.adapter.acquire(acquireContext)),
+      connectPorts(
+        context,
+        mock.adapter.acquire(acquireContext),
+        launch.wrapInitialPort(context),
+      ),
   };
 
   const chime = new Chime({
@@ -57,12 +78,23 @@ export const createWorld = ({ timers }: { timers: TimerMode }) => {
     namespace: "world",
     now: () => truth.clock,
     execution: execution.view,
-    foreground: () => ({ action: "present" }),
+    foreground: () => {
+      state.handleCallback();
+
+      return { action: "present" };
+    },
   });
+
+  // The app shows itself first, and only then somebody asks for the press that opened it.
+  const openWithPress = (press: LaunchPress) => {
+    launch.launch(press);
+    setExecution({ runtime: "application", visibility: "active" });
+  };
 
   return {
     mock,
     chime,
+    adapter,
     truth,
     calls: log.calls,
     changes: log.changes,
@@ -74,7 +106,14 @@ export const createWorld = ({ timers }: { timers: TimerMode }) => {
     releaseAll: modes.releaseAll,
     outstanding: modes.outstanding,
     ...changes,
-    setExecution: execution.set,
+    setExecution,
+    openWithPress,
+    canLaunch: launch.canLaunch,
+    unread: launch.unread,
+    // What the foreground policy does beside its answer.
+    onForeground: (handler: () => void) => {
+      state.handleCallback = handler;
+    },
     execution: execution.get,
     listeners: execution.listeners,
     get disposed() {

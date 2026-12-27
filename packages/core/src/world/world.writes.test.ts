@@ -30,7 +30,7 @@ test("commands made while start is in flight wait for it and fail with the start
 
       return [op];
     }),
-  ).toEqual(["ready"]);
+  ).toEqual(["ready", "initial"]);
 });
 
 test("commands made while start is in flight run once it succeeds", async () => {

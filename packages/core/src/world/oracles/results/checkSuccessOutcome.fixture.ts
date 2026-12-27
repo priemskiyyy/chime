@@ -28,7 +28,7 @@ export const checkSuccessOutcome = (
     const timedOut =
       trace.timers === "fake" && elapsed >= DEFAULT_OPERATION_TIMEOUT;
 
-    const abandoned = disposal <= resolved.tick;
+    const abandoned = disposal <= resolved.tick || command.aborted !== null;
 
     if ((hung && (timedOut || abandoned)) || blocked) {
       return [];

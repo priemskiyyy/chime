@@ -1,6 +1,5 @@
-import { DEFAULT_OPERATION_TIMEOUT } from "src/utils/constants/defaults";
 import { violate } from "src/world/oracles/violate.fixture";
-import { getBadgeWriteClock } from "src/world/trace/badge/getBadgeWriteClock.fixture";
+import { isGivenUp } from "src/world/trace/badge/isGivenUp.fixture";
 import type { Command } from "src/world/types/Command";
 import type { Trace } from "src/world/types/Trace";
 import type { Violation } from "src/world/types/Violation";
@@ -22,8 +21,6 @@ export const checkBadgeUnlock = (trace: Trace): Violation[] =>
       return [];
     }
 
-    const { tick } = command.resolved;
-
     const own = trace.calls.some(
       (call) => call.op === "badge.set" && call.command === command.index,
     );
@@ -34,7 +31,8 @@ export const checkBadgeUnlock = (trace: Trace): Violation[] =>
           call.op === "badge.set" &&
           call.mode === "hold" &&
           call.invoked < command.issued &&
-          (call.delivered ?? Infinity) > tick,
+          // The newest one that could stand in the way when this write was made.
+          (call.delivered ?? Infinity) > command.issued,
       )
       .at(-1);
 
@@ -48,8 +46,7 @@ export const checkBadgeUnlock = (trace: Trace): Violation[] =>
         read.op === "badge.refresh" &&
         read.resolved?.outcome.status === "ready" &&
         read.issued > stuck.invoked &&
-        read.clock - getBadgeWriteClock(trace, stuck) >=
-          DEFAULT_OPERATION_TIMEOUT &&
+        isGivenUp(trace, stuck, { tick: read.issued, clock: read.clock }) &&
         read.resolved.tick < command.issued &&
         isAlone(trace, read),
     );

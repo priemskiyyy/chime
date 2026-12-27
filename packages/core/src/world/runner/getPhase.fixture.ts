@@ -13,6 +13,13 @@ export const getPhase = ({ world, trace }: ScriptRun): Phase => {
   }
 
   if (last.resolved === null) {
+    const { state } = world.chime.status.get();
+
+    // Who hears of the end of a start in a callback hears it before the promise of that start does.
+    if (state === "active" || state === "failed") {
+      return state;
+    }
+
     return "starting";
   }
 

@@ -18,7 +18,10 @@
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:examples": "vitest run --project examples",
-    "test:world": "WORLD_RUNS=100000 vitest run --project core packages/core/src/world/world.fuzz.test.ts",
+    "test:world": "WORLD_RUNS=${WORLD_RUNS:-100000} vitest run --project core packages/core/src/world/world.fuzz.test.ts",
+    "test:orders": "WORLD_DEPTH=${WORLD_DEPTH:-3} WORLD_INSIDE=${WORLD_INSIDE:-1} vitest run --project core packages/core/src/world/world.orders.test.ts packages/core/src/world/world.inside.test.ts",
+    "test:tear": "node scripts/tear.mjs",
+    "attack": "node scripts/attack.mjs",
     "test:coverage": "vitest run --coverage",
     "test:package": "node scripts/verify-packages.mjs",
     "test:mutation": "node scripts/mutate.mjs",
@@ -33,6 +36,7 @@
     "check:release": "pnpm check && pnpm build:docs && pnpm verify:docs && pnpm test:package && pnpm test:mutation && pnpm test:metro"
   },
   "devDependencies": {
+    "@anomaly/tear": "0.4.0",
     "@eslint/js": "9.39.5",
     "@notifee/react-native": "9.1.8",
     "@priemskiyyy/chime": "workspace:*",

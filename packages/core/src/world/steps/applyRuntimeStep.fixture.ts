@@ -5,6 +5,7 @@ import { getPermissionOutcome } from "src/world/runner/outcomes/getPermissionOut
 import { getPushOutcome } from "src/world/runner/outcomes/getPushOutcome.fixture";
 import { getStartOutcome } from "src/world/runner/outcomes/getStartOutcome.fixture";
 import { trackCommand } from "src/world/runner/trackCommand.fixture";
+import { startSecond } from "src/world/steps/startSecond.fixture";
 import type { ScriptRun } from "src/world/types/ScriptRun";
 import type { WorldStep } from "src/world/types/WorldStep";
 
@@ -14,6 +15,8 @@ type RuntimeStep = Extract<
     kind:
       | "start"
       | "dispose"
+      | "second"
+      | "inside"
       | "permissions.request"
       | "permissions.refresh"
       | "permissions.get"
@@ -42,6 +45,18 @@ export const applyRuntimeStep = (
 
   if (step.kind === "dispose") {
     disposeRuntime(run);
+
+    return;
+  }
+
+  if (step.kind === "second") {
+    startSecond(run);
+
+    return;
+  }
+
+  if (step.kind === "inside") {
+    run.reactions.planned = { act: step.act, index };
 
     return;
   }
