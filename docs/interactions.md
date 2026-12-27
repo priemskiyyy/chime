@@ -126,7 +126,7 @@ const registration = chime.interactions.consume(
 | `state`     | Meaning                                                                                  | Next                                          |
 | ----------- | ---------------------------------------------------------------------------------------- | --------------------------------------------- |
 | `pending`   | Admitted, waiting for a ready consumer.                                                  | `handling` when it is its turn.               |
-| `handling`  | A handler is running.                                                                    | Removed, `failed` or `uncertain`.             |
+| `handling`  | A handler is running, or begins in this moment.                                          | Removed, `failed` or `uncertain`.             |
 | `failed`    | The handler threw. Nothing is known to have happened beyond what it did before throwing. | `retry` or `discard`.                         |
 | `uncertain` | An earlier attempt may have taken effect: timeout, scope change, `ready: false`.         | `retry` with `uncertain: true`, or `discard`. |
 
@@ -140,6 +140,7 @@ for (const { id } of parked) {
 }
 ```
 
+- `uncertain` is only for an attempt whose handler began. A subscriber hears `handling` right before the handler runs, and when it ends the attempt there, the interaction is `pending` again with the `attempts` it had, and the next ready consumer gets it.
 - `retry(id, { uncertain })` puts a `failed` interaction back to `pending`. An `uncertain` one needs `uncertain: true`, because replaying it can repeat an effect: answering without the flag fails with `OUTCOME_UNKNOWN`. A pending or running one answers `NOT_CURRENT`, and an expired one `EXPIRED`.
 - `discard(id)` removes any interaction that is not running and resolves `{ status: "discarded" }`, or a `NOT_CURRENT` failure for an unknown or running one. Chime never replays an uncertain attempt by itself.
 - The queue holds 32 interactions. When it is full, the new interaction is refused with `QUEUE_OVERFLOW` on the `error` event, and expired entries are dropped first.

@@ -28,6 +28,8 @@ type Consumer<TInteraction> = {
 type Attempt<TInteraction> = {
   record: RecordEntry<TInteraction>;
   controller: AbortController;
+  // What the record was before this attempt, until the handler begins.
+  waiting: InteractionSummary | null;
 };
 
 export class InteractionCoordinator<
@@ -251,6 +253,14 @@ export class InteractionCoordinator<
     }
 
     this.#attempt = null;
+
+    if (attempt.waiting !== null) {
+      attempt.record.summary = attempt.waiting;
+      this.#publish();
+
+      return;
+    }
+
     attempt.record.summary = {
       ...attempt.record.summary,
       state: "uncertain",
@@ -318,6 +328,7 @@ export class InteractionCoordinator<
     const attempt: Attempt<TInteraction> = {
       record,
       controller: new AbortController(),
+      waiting: record.summary,
     };
 
     this.#attempt = attempt;
@@ -332,6 +343,8 @@ export class InteractionCoordinator<
     if (this.#attempt !== attempt) {
       return;
     }
+
+    attempt.waiting = null;
 
     const context: HandlingContext = {
       signal: attempt.controller.signal,

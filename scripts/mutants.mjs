@@ -104,6 +104,19 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    if (attempt.waiting !== null) {",
+    replace: "    if (false) {",
+    describes:
+      "an attempt that ended before its handler began, parked as uncertain",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    attempt.waiting = null;\n",
+    replace: "",
+    describes: "a handler that was stopped as it ran, run again by itself",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
     find: "    if (this.#records.size >= this.#options.capacity) {",
     replace: "    if (this.#records.size > this.#options.capacity) {",
     describes: "a queue that holds one press more than its capacity",
