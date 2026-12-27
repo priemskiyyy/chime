@@ -83,6 +83,11 @@ export class BadgeStore {
         this.#store.set(Object.freeze({ ...this.get(), refreshing: true }));
       }
 
+      // A subscriber may have disposed the Chime, and nothing reaches the SDK after that.
+      if (this.#options.signal.aborted) {
+        throw new ChimeError({ code: "DISPOSED", operation: "badge.read" });
+      }
+
       return port.read();
     });
 
