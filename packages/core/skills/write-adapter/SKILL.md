@@ -227,7 +227,7 @@ A repeat with a `native` id is dropped for a day. When you say `native` for an i
 
 ### One half of a pair
 
-In `combine({ transport, presenter })` the transport owns the token and the presenter owns display and every tap. Write both halves as if they were alone. `combine` drops the taps of the transport.
+In `combine({ transport, presenter })` the transport owns the token and the presenter owns display and every tap. Write both halves as if they were alone. `combine` drops the taps of the transport, also a tap on a push that the system showed itself and of which the presenter knows nothing. Say in the README that the pair wants messages without a text of their own.
 
 ### Prove it
 

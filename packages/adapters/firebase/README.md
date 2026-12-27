@@ -48,6 +48,8 @@ Do not `await` `start()` at module scope, see [the lifecycle](https://github.com
 
 Firebase delivers and registers, Notifee displays and owns presses, actions and local notification lists. `combine({ transport, presenter })` joins them, see [Firebase with Notifee](https://github.com/priemskiyyy/chime/blob/main/docs/adapters.md#firebase-with-notifee) for the setup and the rules of the pair. In the pair Firebase still installs its `onNotificationOpenedApp` listener, but `combine` drops every press, action and dismissal a transport reports and takes the press that launched the app from the presenter alone, so `getInitialNotification` is never read.
 
+A tap on a notification that the system showed itself, one with a `notification` payload that arrived while the app was not in front, is known to Firebase only and does not reach a consumer of the pair on Android, and not always on iOS. Send data-only messages to the pair, see [why](https://github.com/priemskiyyy/chime/blob/main/docs/adapters.md#send-data-only-messages-to-the-pair).
+
 ## Options
 
 | Option      | Required | Meaning                                                                                                                                                                                                                          |
@@ -60,17 +62,17 @@ Exports: `firebase`, and the types `FirebaseAdapterOptions`, `FirebaseEndpoint` 
 
 ## What it maps
 
-| Chime                | Firebase                                                                                                                                  |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `permission.read`    | `hasPermission(messaging)`: -1 is `not-determined`, 0 `denied`, 1 `authorized`, 2 `provisional`, 3 `ephemeral`                            |
-| `permission.request` | iOS only: `requestPermission(messaging, { alert, badge, sound, provisional })`, answered with the same mapping                            |
-| `push.register`      | iOS: `registerDeviceForRemoteMessages` unless `isDeviceRegisteredForRemoteMessages` is already true, then `getToken`. Android: `getToken` |
-| `push.refresh`       | `getToken`                                                                                                                                |
-| token rotation       | `onTokenRefresh` replaces the endpoint                                                                                                    |
-| `received`           | `onMessage`, the foreground                                                                                                               |
-| press                | `onNotificationOpenedApp` and `getInitialNotification`; in a pair `combine` drops them and the presenter's presses count                  |
-| `background`         | `setBackgroundMessageHandler`, installed when you call `registerBackgroundHandler`                                                        |
-| endpoint             | `{ provider: "firebase", kind: "fcm-token", value }`; an empty token is no endpoint. It is never an APNs token or a user identifier       |
+| Chime                | Firebase                                                                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `permission.read`    | `hasPermission(messaging)`: -1 is `not-determined`, 0 `denied`, 1 `authorized`, 2 `provisional`, 3 `ephemeral`                                                    |
+| `permission.request` | iOS only: `requestPermission(messaging, { alert, badge, sound, provisional })`, answered with the same mapping                                                    |
+| `push.register`      | iOS: `registerDeviceForRemoteMessages` unless `isDeviceRegisteredForRemoteMessages` is already true, then `getToken`. Android: `getToken`                         |
+| `push.refresh`       | `getToken`                                                                                                                                                        |
+| token rotation       | `onTokenRefresh` replaces the endpoint                                                                                                                            |
+| `received`           | `onMessage`, the foreground                                                                                                                                       |
+| press                | `onNotificationOpenedApp` and `getInitialNotification`; in a pair `combine` drops them and only the presenter's presses count, see [above](#pair-it-with-notifee) |
+| `background`         | `setBackgroundMessageHandler`, installed when you call `registerBackgroundHandler`                                                                                |
+| endpoint             | `{ provider: "firebase", kind: "fcm-token", value }`; an empty token is no endpoint. It is never an APNs token or a user identifier                               |
 
 Permission details: the SDK reports no per-setting state, so `settings` is `unknown` for alert, sound and badge. On iOS `canAsk` is `yes` while not determined, `no` once denied or authorized, and `unknown` for provisional and ephemeral, because the SDK does not say whether iOS prompts again from them. On Android `canAsk` is always `unknown`. The adapter declares no settings call, so `permissions.openSettings()` answers `UNSUPPORTED_OPERATION`.
 

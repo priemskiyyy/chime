@@ -101,10 +101,23 @@ React Native Firebase 26 has no default export, so `firebase()` takes the module
 `combine` throws `INVALID_CONFIGURATION` when the transport does not declare `push.register` or the presenter does not declare `display`. That is why `firebase` in both seats and `notifee` in both seats throw at `combine`: Firebase cannot display and Notifee cannot register. It does not compare the two otherwise. An adapter that declares both, such as `expo`, passes `combine` twice, and the pair then fails at `start()` with `OWNERSHIP_CONFLICT`, because both claim the same SDK object. In the pair:
 
 - The transport owns registration, the presenter owns display, scheduling, lists and the badge, and the presenter owns permission when it can read it. Firebase on Android cannot request permission, and Notifee can, so the pair can.
-- `combine` drops every press, action and dismissal the transport reports and reads the press that launched the app from the presenter only. Firebase still installs its `onNotificationOpenedApp` listener, but nothing it reports as a press reaches the queue, and Notifee is the only source of presses.
+- `combine` drops every press, action and dismissal the transport reports and reads the press that launched the app from the presenter only. Firebase still installs its `onNotificationOpenedApp` listener, but nothing it reports as a press reaches the queue, and Notifee is the only source of presses. A tap on a notification that the system showed itself is therefore lost, see [below](#send-data-only-messages-to-the-pair).
 - `chime.native` is `{ transport, presenter }`, the two SDK handles you passed.
 - The pair's id is `<transport id>+<presenter id>`, and every reference Chime mints or recognizes carries it. A notification scheduled while Notifee ran alone is not recognized once you pair it, and the other way round. Decide the composition before you ship scheduled notifications.
-- A Firebase message without a `notification` payload is data-only: the app brings the text and Notifee displays it, see [the data-only recipe](recipes.md#show-a-data-only-push). A message with a `notification` payload is shown or not by the system, and Chime delegates it rather than create a second alert.
+- A Firebase message without a `notification` payload is data-only: the app brings the text and Notifee displays it, see [the data-only recipe](recipes.md#show-a-data-only-push). A message with a `notification` payload is shown or not by the system, Chime delegates it rather than create a second alert, and a tap on it can be lost.
+
+### Send data-only messages to the pair
+
+When a message has a `notification` payload and the app is not in front, the system shows it, and neither Chime nor Notifee has a part in that. In the pair, a tap on such a notification does this:
+
+| Platform | A tap on a notification that the system showed                                                                                                                                                                                            |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Android  | The app opens and Chime hears nothing: no interaction in the queue, no event. Only Firebase knows of the tap, and the pair drops what Firebase reports as a press.                                                                        |
+| iOS      | It depends on which SDK installed its notification center delegate last. When it is Firebase, Notifee hears of the tap as well and it arrives. When it is Notifee, it passes the tap on to Firebase, says nothing itself, and it is lost. |
+
+So send messages without a `notification` payload to an application that pairs the two, and let Notifee display them: every tap is then one that Notifee knows. An application whose sender cannot do without that payload uses Firebase alone, or Expo.
+
+The pair does not take the tap from Firebase, because the same tap could then be handled twice. On Android Firebase reads the press that launched the app from the intent of the activity, and can answer it once more when the system starts the app again with that intent. On iOS both SDKs can report one tap, each under an id of its own. All of this was read in the sources of React Native Firebase 26.4 and Notifee 9.1, and none of it was run.
 
 Both SDKs keep one global background slot, so do not install another handler over Chime's. Notifee's slot is taken at `start()` and Firebase's when you call `registerBackgroundHandler()`; registering at the entry point for a launch from a closed app stays your job. The READMEs have the options and the full tables: [Firebase](https://github.com/priemskiyyy/chime/blob/main/packages/adapters/firebase/README.md) and [Notifee](https://github.com/priemskiyyy/chime/blob/main/packages/adapters/notifee/README.md). Neither the pair nor either adapter alone has run on a device, see the [verification matrix](verification.md).
 

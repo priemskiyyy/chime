@@ -77,7 +77,7 @@ Call `enableNotifications` from the user action that turns notifications on, and
 
 ## Show a data-only push
 
-A message without a `notification` payload is data-only. It carries the typed envelope and no text, and nothing has shown it, so the application decides whether to present it and with what text. This is the Firebase and Notifee case: Firebase delivers, Notifee displays.
+A message without a `notification` payload is data-only. It carries the typed envelope and no text, and nothing has shown it, so the application decides whether to present it and with what text. This is the Firebase and Notifee case: Firebase delivers, Notifee displays. The pair needs it for the taps as well, see [why](adapters.md#send-data-only-messages-to-the-pair).
 
 The sender builds the message with the envelope under `data.chime` and no `notification` block:
 
