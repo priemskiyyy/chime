@@ -26,6 +26,8 @@ export type Trace = {
   fences: { tick: number }[];
   /** When the application named somebody else or nobody, and the presses that the queue showed right before. */
   leavings: { tick: number; scope: string; queued: number[] }[];
+  /** When the badge told that nobody knows what became of a write. */
+  doubts: { tick: number }[];
   seconds: { tick: number; code: string | null }[];
   callbacks: number;
   /** From when to when the application did something inside of a callback. */

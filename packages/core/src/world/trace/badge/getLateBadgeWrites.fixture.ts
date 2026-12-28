@@ -1,4 +1,5 @@
 import { getBadgeReadOwners } from "src/world/trace/badge/getBadgeReadOwners.fixture";
+import { isDoubtTold } from "src/world/trace/badge/isDoubtTold.fixture";
 import type { LateWrites } from "src/world/types/LateWrites";
 import type { SdkCall } from "src/world/types/SdkCall";
 import type { Trace } from "src/world/types/Trace";
@@ -58,7 +59,8 @@ export const getLateBadgeWrites = (trace: Trace): LateWrites => {
           read.op === "badge.read" &&
           read.outcome === "ok" &&
           consumed(read) &&
-          read.invoked > resolved.tick &&
+          (read.invoked > resolved.tick ||
+            isDoubtTold(trace, call, read.invoked)) &&
           (read.sampled ?? 0) < (call.sampled ?? 0),
       );
 

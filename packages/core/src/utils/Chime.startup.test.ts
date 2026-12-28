@@ -117,6 +117,52 @@ test("a rejected readiness is recorded as a readiness failure, not as a cleanup 
   client.dispose();
 });
 
+test("a start made by whoever hears that the failed one left something behind keeps its own status", async () => {
+  const ready = createDeferred<undefined>();
+  let count = 0;
+
+  const adapter = createNotificationAdapter({
+    native: {},
+    descriptor: {
+      id: "fragile",
+      operations: ["push.refresh"],
+      resources: [],
+      actions: { foreground: true, background: false, text: false },
+    },
+    acquire: (context) => {
+      count += 1;
+
+      if (count > 1) {
+        return { ports: {}, ready: ready.promise };
+      }
+
+      context.cleanup(() => {
+        throw new Error("cleanup");
+      });
+
+      return { ports: {}, ready: Promise.reject(new Error("ready")) };
+    },
+  });
+
+  const client = new Chime({ adapter, schema });
+  const again: ReturnType<typeof client.start>[] = [];
+
+  client.diagnostics.on(({ code }) => {
+    if (code === "adapter.cleanup-failed") {
+      again.push(client.start());
+    }
+  });
+
+  expect((await client.start()).status).toBe("failed");
+  expect(client.status.get()).toEqual({ state: "starting", error: null });
+
+  ready.resolve(undefined);
+
+  expect(await Promise.all(again)).toEqual([{ status: "active" }]);
+  expect(client.status.get()).toEqual({ state: "active", error: null });
+  client.dispose();
+});
+
 test("readiness that never arrives times out as not started", async () => {
   vi.useFakeTimers();
 

@@ -4,6 +4,7 @@ import { issueCommand } from "src/world/runner/issueCommand.fixture";
 import { getMessageIndex } from "src/world/runner/messages/getMessageIndex.fixture";
 import { getNativeObservation } from "src/world/runner/messages/getNativeObservation.fixture";
 import { getSubmissionOutcome } from "src/world/runner/outcomes/getSubmissionOutcome.fixture";
+import { reactInside } from "src/world/runner/reactInside.fixture";
 import { recordDelivery } from "src/world/runner/recordDelivery.fixture";
 import { trackCommand } from "src/world/runner/trackCommand.fixture";
 import type { ScriptRun } from "src/world/types/ScriptRun";
@@ -43,6 +44,8 @@ export const applyBackgroundStep = (
           tick: world.next(),
           disposed: world.disposed,
         });
+        context.signal.addEventListener("abort", () => reactInside(run));
+        reactInside(run);
 
         if (background.present) {
           const command = issueCommand(run, delivery, "present");

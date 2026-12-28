@@ -130,6 +130,28 @@ export const mutants = [
     describes: "an unknown badge write settled by a read from before it",
   },
   {
+    file: "packages/core/src/utils/internal/operations/BadgeStore.ts",
+    find: "    this.#unknown = { write, after: this.#begun, before, marker, settle };\n    this.#store.set(marker);",
+    replace:
+      "    this.#store.set(marker);\n    this.#unknown = { write, after: this.#begun, before, marker, settle };",
+    describes:
+      "a read made by whoever hears of an unknown badge write that settles nothing",
+  },
+  {
+    file: "packages/core/src/utils/Chime.ts",
+    find: "if (!this.#disposal.signal.aborted && this.#starting === null) {",
+    replace: "if (!this.#disposal.signal.aborted) {",
+    describes: "a failed start that says failed over the start after it",
+  },
+  {
+    file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
+    find: "    for (const { summary } of expired) {\n      this.#records.delete(summary.id);\n    }\n",
+    replace:
+      '    for (const { summary } of expired.splice(0)) {\n      this.#records.delete(summary.id);\n      this.#options.report("interaction.expired");\n    }\n',
+    describes:
+      "a press given to the person who came while an old one was told as expired",
+  },
+  {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
     find: "    if (record === null || consumer === null) {\n      return;\n    }\n\n    this.#start(consumer, record);",
     replace:

@@ -1080,7 +1080,8 @@ export class Chime<
     this.#starting = null;
     this.#acquisition.release("startup");
 
-    if (!this.#disposal.signal.aborted) {
+    // Whoever hears that a cleanup failed may have started again, and the status is of that start.
+    if (!this.#disposal.signal.aborted && this.#starting === null) {
       this.#setStatus({ state: "failed", error });
     }
 
