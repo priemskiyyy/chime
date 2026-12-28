@@ -3,12 +3,14 @@ import type { HandlingContext } from "src/types/HandlingContext";
 import { Chime } from "src/utils/Chime";
 import { flushMicrotasks } from "src/utils/Chime.fixture";
 import { createDeferred } from "src/utils/common/createDeferred";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { z } from "zod";
 
 const schema = {
   message: z.object({ conversation: z.object({ id: z.string() }) }),
 };
+
+afterEach(() => vi.useRealTimers());
 
 const createStarted = async () => {
   const mock = createMockAdapter({ schema });
@@ -55,6 +57,33 @@ test("a press that waits for one person is dropped when the next one comes, and 
   await flushMicrotasks();
 
   expect(handled).toEqual(["consumer: of-bob"]);
+  chime.dispose();
+});
+
+test("a press that comes while somebody hears that an old one expired stays with the person it came for", async () => {
+  vi.useFakeTimers();
+
+  const { chime, codes, handled, tap, handleAs } = await createStarted();
+
+  const consumer = chime.interactions.consume(handleAs("consumer"), {
+    ready: false,
+    scope: "ann",
+  });
+
+  chime.diagnostics.on(({ code }) => {
+    if (code === "interaction.expired") {
+      consumer.update({ ready: true, scope: "bob" });
+    }
+  });
+
+  tap("old");
+  vi.setSystemTime(Date.now() + 86_400_000);
+  tap("of-ann");
+  await flushMicrotasks();
+
+  expect(handled).toEqual([]);
+  expect(chime.interactions.get()).toEqual([]);
+  expect(codes).toEqual(["interaction.expired", "interaction.dropped"]);
   chime.dispose();
 });
 

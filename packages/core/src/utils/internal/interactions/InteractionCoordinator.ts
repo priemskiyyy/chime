@@ -78,13 +78,13 @@ export class InteractionCoordinator<
       return this.#failure("EXPIRED");
     }
 
-    for (const record of this.#records.values()) {
-      if (
-        record.summary.state !== "handling" &&
-        isExpired(record.admission.expires, this.#options.now())
-      ) {
-        this.#expire(record);
-      }
+    const expired = [...this.#records.values()].filter(
+      ({ summary, admission: { expires } }) =>
+        summary.state !== "handling" && isExpired(expires, this.#options.now()),
+    );
+
+    for (const { summary } of expired) {
+      this.#records.delete(summary.id);
     }
 
     if (this.#records.size >= this.#options.capacity) {
@@ -105,6 +105,8 @@ export class InteractionCoordinator<
         reason: null,
       },
     });
+    // Told once the press has its scope: whoever hears it may sign the person out, and the press leaves with them.
+    expired.forEach(() => this.#options.report("interaction.expired"));
     this.#publish();
     this.#pump();
 

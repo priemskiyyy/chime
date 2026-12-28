@@ -43,6 +43,16 @@ export const BEGINNINGS: { name: string; steps: WorldStep[] }[] = [
       ann,
     ],
   },
+  {
+    name: "a press that waits for one person is too old when a fresh one comes",
+    steps: [
+      { kind: "consume", ready: false, scope: "ann" },
+      start,
+      { kind: "press" },
+      { kind: "clock", advance: 86_400_000 },
+      { kind: "press" },
+    ],
+  },
   { name: "a push started the app behind", steps: [behind, start, ann] },
   {
     name: "a push started the app behind and the launch press is still read",
