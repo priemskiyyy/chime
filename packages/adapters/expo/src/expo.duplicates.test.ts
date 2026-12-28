@@ -3,7 +3,7 @@ import type { NotificationResponse } from "expo-notifications";
 import { expo } from "src/expo";
 import { fakeExpo, fakeExpoNotification, wait } from "src/fakeExpo.fixture";
 import type { ExpoTaskManagerLike } from "src/types/ExpoTaskManagerLike";
-import { PRESENT } from "src/utils/constants/native";
+import { PRESENT_ON_ANDROID } from "src/utils/constants/native";
 import { expect, test, vi } from "vitest";
 import { z } from "zod";
 
@@ -288,6 +288,6 @@ test("the foreground policy still decides for a listener that follows its task",
     await fake.sdk.setNotificationHandler.mock.calls[0]?.[0]?.handleNotification(
       fakeExpoNotification("m1", "m1"),
     ),
-  ).toEqual(PRESENT);
+  ).toEqual(PRESENT_ON_ANDROID);
   client.dispose();
 });

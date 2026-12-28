@@ -525,6 +525,12 @@ export const mutants = [
     describes: "a launch press validated after the end",
   },
   {
+    file: "packages/adapters/expo/src/expo.ts",
+    find: 'os === "android" ? PRESENT_ON_ANDROID : PRESENT',
+    replace: "PRESENT",
+    describes: "an Android notification in the foreground made silent",
+  },
+  {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
     find: "    if (this.#getIdleConsumer() === null) {\n      return;\n    }\n\n    const record",
     replace: "    const record",
