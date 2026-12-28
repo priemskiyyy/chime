@@ -5,7 +5,7 @@ metadata:
   purpose: "Teach adapters that are cold until acquired, translate one SDK and nothing more, say only what the SDK said, remove every listener, and are proved with the conformance suite and with tests of what it cannot see."
   type: core
   library: "@priemskiyyy/chime"
-  library_version: "0.1.0"
+  library_version: "0.1.1"
 sources:
   - src/utils/createNotificationAdapter.ts
   - src/types/AdapterContext.ts
