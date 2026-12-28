@@ -138,6 +138,12 @@ export const mutants = [
       "a read made by whoever hears of an unknown badge write that settles nothing",
   },
   {
+    file: "packages/core/src/utils/Chime.ts",
+    find: "if (!this.#disposal.signal.aborted && this.#starting === null) {",
+    replace: "if (!this.#disposal.signal.aborted) {",
+    describes: "a failed start that says failed over the start after it",
+  },
+  {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
     find: "    for (const { summary } of expired) {\n      this.#records.delete(summary.id);\n    }\n",
     replace:
