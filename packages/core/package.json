@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/chime",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Typed, provider-independent push notifications for TypeScript: notifications declared once, one owner for each native resource, a typed wire protocol, and foreground interactions with a single consumer.",
   "type": "module",
   "license": "MIT",

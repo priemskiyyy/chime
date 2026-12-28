@@ -5,7 +5,7 @@ metadata:
   purpose: "Teach what goes wrong around a notification: a tap that waits until the app can act and never opens something for the wrong person, results that are read and not assumed, one Chime for each process, and evidence that is not taken for more than it is."
   type: core
   library: "@priemskiyyy/chime"
-  library_version: "0.1.0"
+  library_version: "0.1.1"
 sources:
   - src/utils/Chime.ts
   - src/types/ChimeOptions.ts
