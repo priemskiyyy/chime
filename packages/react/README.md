@@ -2,7 +2,7 @@
 
 React and React Native hooks for [Chime](https://github.com/priemskiyyy/chime#readme): a provider that publishes one Chime, and hooks that observe the runtime status, the notification permission, the push registration, the interaction queue and the app badge. Observing never starts the runtime, asks for permission, registers for push or consumes an interaction; consuming is the job of `useNotificationConsumer` alone, and it only registers the consumer.
 
-Pre-release. Native support is experimental. See the
+Native support is experimental. See the
 [adapter setup](https://github.com/priemskiyyy/chime/blob/main/docs/adapters.md)
 and the [verification matrix](https://github.com/priemskiyyy/chime/blob/main/docs/verification.md).
 

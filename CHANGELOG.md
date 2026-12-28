@@ -1,6 +1,6 @@
 # Changelog
 
-## @priemskiyyy/chime 0.1.0 - 2026-10-01
+## @priemskiyyy/chime 0.1.0 - 2026-12-28
 
 - First release. Declare notifications once as a typed schema, and one `Chime` owns permission, push registration, display, scheduling, the badge and the foreground interaction queue over one adapter.
 - Construction is passive. `start()` and `registerBackgroundHandler()` acquire the adapter, `dispose()` is terminal, and a command made while `start()` is in flight waits for it inside its own deadline. `chime.status.get()` is `{ state, error }`.
@@ -11,30 +11,30 @@
 - `onNativeError` hands the raw SDK error to the application for development logging. Every failure is a `ChimeError` with a `code`, an `operation` and an `outcome`, and an SDK's own text never reaches one.
 - `./protocol` encodes and decodes the wire envelope, `./mock` is `createMockAdapter`, and `./testing` is the adapter conformance suite. Adapters are built with `createNotificationAdapter`, or paired with `combine`.
 
-## @priemskiyyy/chime-react 0.1.0 - 2026-10-01
+## @priemskiyyy/chime-react 0.1.0 - 2026-12-28
 
 - First release. `ChimeProvider` and hooks for status, permission, push registration, interactions, the badge and events, typed by the Chime you register with a `Register` declaration. `ChimeProvider` accepts a Chime over any adapter that has the registered schema, so a component mounts over the mock.
 - `useNotificationConsumer(handler, { ready, scope })` registers the interaction consumer, once under Strict Mode. Nothing else starts, requests or consumes anything. `RegisteredEvents` and `RegisteredInteraction` type a handler written outside a hook.
 - Requires `@priemskiyyy/chime` 0.1 and React 19.2.
 
-## @priemskiyyy/chime-expo 0.1.0 - 2026-10-01
+## @priemskiyyy/chime-expo 0.1.0 - 2026-12-28
 
 - First release. `expo` adapts the `expo-notifications` module you inject, and `expo-task-manager` for background work: permission, push registration, display, scheduling, the badge, actions with text input and interactions.
 - A push is recognized wherever `expo-notifications` exposes the envelope, including the raw APNs payload on iOS and the FCM data map on Android. Read from the SDK's source and types, not run on a device.
 - `android.channel.importance` is `"low"`, `"default"` (when left out) or `"high"`, and only `"high"` shows a heads-up banner.
 - Requires `@priemskiyyy/chime` 0.1 and Expo SDK 57. Tested against a faked SDK, and exercised through the Relay example once on an Android emulator and once on an iOS simulator, not on a physical device.
 
-## @priemskiyyy/chime-firebase 0.1.0 - 2026-10-01
+## @priemskiyyy/chime-firebase 0.1.0 - 2026-12-28
 
 - First release. `firebase` adapts the modular `@react-native-firebase/messaging` exports you inject: push registration, permission (requested on iOS only), messages, presses and the background handler. It carries messages and does not display them; pair it with Notifee through `combine`.
 - Requires `@priemskiyyy/chime` 0.1 and React Native Firebase 26.4. Tested against a faked SDK, not on a device.
 
-## @priemskiyyy/chime-notifee 0.1.0 - 2026-10-01
+## @priemskiyyy/chime-notifee 0.1.0 - 2026-12-28
 
 - First release. `notifee` adapts the `@notifee/react-native` module you inject: display, scheduling, owned lists, actions with text input, presses and the iOS badge. On Android it needs `android.channel`, and `notifee()` throws `INVALID_CONFIGURATION` without it. `android.channel.importance` is `"low"`, `"default"` (when left out) or `"high"`, and only `"high"` shows a heads-up banner.
 - Requires `@priemskiyyy/chime` 0.1 and Notifee 9.1. Tested against a faked SDK, not on a device.
 
-## @priemskiyyy/chime-onesignal 0.1.0 - 2026-10-01
+## @priemskiyyy/chime-onesignal 0.1.0 - 2026-12-28
 
 - First release. `oneSignal` adapts the initialized `react-native-onesignal` export you inject: permission, subscription discovery that keeps a user's opt-out, foreground control of the original notification and click actions.
 - Requires `@priemskiyyy/chime` 0.1 and react-native-onesignal 5.5. Tested against a faked SDK, not on a device.

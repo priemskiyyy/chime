@@ -2,7 +2,7 @@
 
 Typed, provider-independent notification lifecycles for React Native and TypeScript. The core owns how a notification is declared and validated, which native resource has which owner, what the permission and the push registration are, in what order local commands reach the SDK and what is known about their outcome, and which interaction goes to which consumer. Adapters translate one injected notification SDK each: Expo Notifications, Firebase with Notifee, or OneSignal.
 
-No runtime dependencies, ESM only, no side effects on import. Pre-release: the native adapters are experimental and have not been run on a physical device.
+No runtime dependencies, ESM only, no side effects on import. The native adapters are experimental and have not been run on a physical device.
 
 ## Installation
 

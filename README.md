@@ -108,7 +108,7 @@ Peer ranges are in [choose an adapter](docs/adapters.md#packages-and-peers).
 
 ## Status
 
-Nothing is published yet, and the API may still change before the first release.
+The API may still change between minor versions.
 
 The native adapters are experimental. They are tested against in-process fakes whose types are checked against the real SDK declarations. The Expo adapter was exercised in the Relay example once on an Android emulator and once on an iOS simulator. None has been run on a physical device, against APNs or FCM, or against a provider's servers from this repository: fake SDK tests are not device tests. The [verification matrix](docs/verification.md) says exactly what has been exercised and what has not.
 
