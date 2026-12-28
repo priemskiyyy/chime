@@ -6,7 +6,7 @@ description: "Exactly what each Chime gate proves and does not prove, how each l
 
 This page says what each check proves, what it does not, and what native evidence exists. It carries no test counts: run the gates and read the output.
 
-Every adapter is tested against an in-process fake of its SDK, and its types are checked against the real SDK's declarations. **None has been run on a physical device, against APNs or FCM, or against a provider's servers from this repository.** The Expo adapter was exercised once on an Android emulator, see [the run below](#run-on-an-android-emulator), and once on an iOS simulator, see [the iOS run](#run-on-an-ios-simulator); no other adapter has run on an emulator or a simulator. A fake SDK test is not a device test, an emulator or a simulator run is not a physical device, a cancellation is not a rollback, and an accepted native call is not a visible notification. Every adapter stays experimental until an exact build, device and profile has recorded evidence.
+Every adapter is tested against an in-process fake of its SDK, and its types are checked against the real SDK's declarations. **None has been run against APNs or FCM, or against a provider's servers from this repository.** The Expo adapter was exercised once on an Android emulator, see [the run below](#run-on-an-android-emulator), once on an iOS simulator, see [the iOS run](#run-on-an-ios-simulator), and once on [an Android phone and an iPhone](#run-on-two-phones); no other adapter has run on a device, an emulator or a simulator. A fake SDK test is not a device test, an emulator or a simulator run is not a physical device, a cancellation is not a rollback, and an accepted native call is not a visible notification. Every adapter stays experimental until an exact build, device and profile has recorded evidence.
 
 ## What each gate proves
 
@@ -56,12 +56,12 @@ Each fake follows the SDK version pinned in the root `package.json`. Conformance
 
 ## Native evidence
 
-| Profile                           | Build and bundle evidence                                                                                                                                                                                                                                              | Device behavior                                                                                                                                 |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Expo, iOS                         | Fake-SDK tests and contracts against the pinned declarations. The Metro export gate bundles the example. The Expo lab was built for the iOS simulator on 2026-09-29, and a Release build of the Relay example ran on an iOS 26.5 simulator (iPhone 17e) on 2026-10-02. | Exercised on a simulator only, see [the run below](#run-on-an-ios-simulator). Not run on a physical device, through APNs, or with a push token. |
-| Expo, Android                     | Fake-SDK tests and contracts. Metro export. A Release build of the Relay example ran on an Android 16 emulator on 2026-10-02.                                                                                                                                          | Exercised on an emulator only, see [the run below](#run-on-an-android-emulator). Not run on a physical device. No push.                         |
-| Firebase 26.4.0 and Notifee 9.1.8 | Fake-SDK tests and contracts against the pinned declarations.                                                                                                                                                                                                          | Not run. Credentials and native configuration are required.                                                                                     |
-| OneSignal 5.5.14                  | Fake-SDK tests and contracts against the pinned declarations.                                                                                                                                                                                                          | Not run. An initialized host and a provider app are required.                                                                                   |
+| Profile                           | Build and bundle evidence                                                                                                                                                                                                                                              | Device behavior                                                                                                                                                     |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Expo, iOS                         | Fake-SDK tests and contracts against the pinned declarations. The Metro export gate bundles the example. The Expo lab was built for the iOS simulator on 2026-09-29, and a Release build of the Relay example ran on an iOS 26.5 simulator (iPhone 17e) on 2026-10-02. | Exercised on a simulator, see [the run below](#run-on-an-ios-simulator), and on [an iPhone 12 Pro](#run-on-two-phones). Not run through APNs, or with a push token. |
+| Expo, Android                     | Fake-SDK tests and contracts. Metro export. A Release build of the Relay example ran on an Android 16 emulator on 2026-10-02.                                                                                                                                          | Exercised on an emulator, see [the run below](#run-on-an-android-emulator), and on [a Samsung Galaxy A14](#run-on-two-phones). No push.                             |
+| Firebase 26.4.0 and Notifee 9.1.8 | Fake-SDK tests and contracts against the pinned declarations.                                                                                                                                                                                                          | Not run. Credentials and native configuration are required.                                                                                                         |
+| OneSignal 5.5.14                  | Fake-SDK tests and contracts against the pinned declarations.                                                                                                                                                                                                          | Not run. An initialized host and a provider app are required.                                                                                                       |
 
 Where a mapping follows an SDK's JavaScript or native source, such as Expo's token events, Notifee's category replacement or React Native Firebase's registration, the adapter README says so. That is reading, not running.
 
@@ -116,6 +116,22 @@ Recorded on 2026-10-02, by one person on one simulator. It is evidence that the 
 
 **Not exercised:** any physical device, APNs, a push token and real APNs delivery, Alerts off with Sounds on, provisional authorization, Focus, the 64 pending notification limit, a changed device clock, `permissions.request()` awaited inside a consumer, a reply to a notification the app displayed itself, Notifee, Firebase and OneSignal. One simulator and one build do not make a timing guarantee.
 
+## Run on two phones
+
+Recorded on 2026-12-28 with Release builds of the Relay example over `expo-notifications` 57.0.21, on a Samsung Galaxy A14 with Android 15 and an iPhone 12 Pro with iOS 18.3. No push was sent to either: Firebase was not configured, and the iPhone build had no push entitlement.
+
+**On both phones:**
+
+- The first `request()` showed the system prompt. After a refusal the app read `denied`, with `canAsk` `yes` on Android, where a second prompt came, and `no` after the second refusal and on iOS after the first.
+- Notifications switched on outside the app while it ran: it read `authorized`, and the process survived.
+- A `display` was accepted and listed, and a scheduled reminder came after the process had ended.
+
+**On the iPhone alone:** a press on that reminder started the app and reached the consumer.
+
+**On the Galaxy alone:** a `display` while the app was `denied` failed with `PERMISSION_REQUIRED`. A press with the app in the background and one after the process was killed both reached the consumer, and the old press did not come back at the next launch. After a force stop a scheduled reminder never came, as Android does it. With the app open there was no heads-up banner, which `@priemskiyyy/chime-expo` 0.1.1 fixes: the same phone shows it.
+
+**Not exercised:** a push, a reply, the badge, the `suppress` policy, OEM battery managers over days, and the other adapters. It is one phone of each system.
+
 ## The world fuzz
 
 `packages/core/src/world` is an automated test. It runs inside `pnpm test:unit` with a small deterministic default, and `pnpm test:world` runs it at scale. Its oracles come from a fake world, not from Chime's own model. The world owns the truth: the permission, the push token, the badge, the app's visibility, the clock, and whether each SDK call is answered, held or rejected. It changes that truth between steps, while a random script of application calls (commands, starts, disposals, deliveries, consumer and background registrations) runs against Chime.
@@ -128,7 +144,7 @@ It proves nothing about real devices. It is a fake world over a fake SDK: a cach
 
 ## The device checklist
 
-A maintainer runs this before a stable release, on real devices, and records the exact SDK, OS version, device and profile next to each result. Each step says what the code says should happen. **Only what an item says it observed has been run, with Expo, on the Android emulator or the iOS simulator described above.** Every other item and every physical device step has not been run. A result that differs is a bug in the code or in this page, and whichever is wrong gets corrected before the release. Turn on `diagnostics: { history: 50 }`, `onNativeError` and `execution: appState({ sdk: AppState })` first.
+A maintainer runs this before a stable release, on real devices, and records the exact SDK, OS version, device and profile next to each result. Each step says what the code says should happen. **Only what an item says it observed has been run, with Expo, on the Android emulator or the iOS simulator described above.** The runs on two phones covered a part of it and did not follow it step by step. A result that differs is a bug in the code or in this page, and whichever is wrong gets corrected before the release. Turn on `diagnostics: { history: 50 }`, `onNativeError` and `execution: appState({ sdk: AppState })` first.
 
 ### Permission and the gate
 

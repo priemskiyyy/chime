@@ -238,7 +238,7 @@ export const showsInTheForeground = new Chime({
 ## Before you ship
 
 - **The SDKs are yours.** An adapter never imports its SDK at runtime. You install, initialize and configure it, and pass it in. Push credentials, entitlements, Firebase files, OneSignal's app id, extra notification channels, config plugins and native linking belong to your application and its build. Use a development build or a bare app: Expo Go does not establish production notification behavior, and React Native Firebase and Notifee need their native modules.
-- **Test on a device.** Nothing in this repository has run on a physical device, and only Expo has run on an Android emulator and an iOS simulator, see the [verification matrix](verification.md) and its [device checklist](verification.md#the-device-checklist).
+- **Test on a device.** Only Expo has run on physical devices, one Android phone and one iPhone, and without a push, see the [verification matrix](verification.md) and its [device checklist](verification.md#the-device-checklist).
 - **Know the limits.** Interactions live in memory, and the press that launched the app can reappear after a Chime is recreated, see [what this does not guarantee](interactions.md#what-this-does-not-guarantee). A notification's `expires` is compared with the device's clock. A channel the person blocks after `start()` still answers `submitted`, see [the permission check](api.md#permission-check).
 - **Runtime.** The packages target ES2022 and load in React Native with Hermes, in a browser-like test runner and in Node. They use `AbortController` and `setTimeout`, and avoid `AbortSignal.timeout`, `AbortSignal.any` and `throwIfAborted`, which not every React Native runtime has. The repository itself builds with Node 22.18 or newer.
 
