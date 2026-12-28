@@ -1,4 +1,5 @@
 import { violate } from "src/world/oracles/violate.fixture";
+import { isDoubtTold } from "src/world/trace/badge/isDoubtTold.fixture";
 import { isGivenUp } from "src/world/trace/badge/isGivenUp.fixture";
 import type { Command } from "src/world/types/Command";
 import type { Trace } from "src/world/types/Trace";
@@ -9,6 +10,7 @@ const isAlone = (trace: Trace, read: Command) =>
     (call) =>
       call.op !== "badge.read" ||
       call.invoked < read.issued ||
+      call.invoked > (read.resolved?.tick ?? Infinity) ||
       (call.delivered ?? Infinity) < (read.resolved?.tick ?? 0),
   );
 
@@ -47,6 +49,7 @@ export const checkBadgeUnlock = (trace: Trace): Violation[] =>
         read.resolved?.outcome.status === "ready" &&
         read.issued > stuck.invoked &&
         isGivenUp(trace, stuck, { tick: read.issued, clock: read.clock }) &&
+        isDoubtTold(trace, stuck, read.issued) &&
         read.resolved.tick < command.issued &&
         isAlone(trace, read),
     );

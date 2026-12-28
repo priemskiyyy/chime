@@ -186,25 +186,20 @@ export class BadgeStore {
   #mark(write: UnknownWrite["write"], settle: UnknownWrite["settle"]) {
     const before = this.get();
 
-    this.#store.set(
-      Object.freeze({
-        ...before,
-        status: "error",
-        refreshing: this.#reading > 0,
-        error: new ChimeError({
-          code: "OUTCOME_UNKNOWN",
-          operation: "badge.set",
-          outcome: "unknown",
-        }),
+    const marker: BadgeSnapshot = Object.freeze({
+      ...before,
+      status: "error",
+      refreshing: this.#reading > 0,
+      error: new ChimeError({
+        code: "OUTCOME_UNKNOWN",
+        operation: "badge.set",
+        outcome: "unknown",
       }),
-    );
-    this.#unknown = {
-      write,
-      after: this.#begun,
-      before,
-      marker: this.get(),
-      settle,
-    };
+    });
+
+    // Kept before it is told: a subscriber may read the count at once, and that read settles this write.
+    this.#unknown = { write, after: this.#begun, before, marker, settle };
+    this.#store.set(marker);
   }
 
   #reconcile(late: NativeResult<undefined>) {

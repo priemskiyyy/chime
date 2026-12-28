@@ -547,6 +547,34 @@ test("a read after a write that timed out settles it: the lane opens and the nex
   client.dispose();
 });
 
+test("a subscriber that reads the count again as soon as a write timed out settles it", async () => {
+  vi.useFakeTimers();
+
+  const world = createWorld();
+  const client = await start(world.port, () => 1_000);
+
+  world.set = () => new Promise(() => undefined);
+  client.badge.subscribe(() => {
+    const { error, refreshing } = client.badge.get();
+
+    if (error?.code === "OUTCOME_UNKNOWN" && !refreshing) {
+      client.badge.refresh().catch(() => undefined);
+    }
+  });
+
+  const first = client.badge.set(5);
+
+  await vi.advanceTimersByTimeAsync(10_000);
+
+  expect(await first).toMatchObject({ status: "unknown" });
+  expect(client.badge.get()).toMatchObject({ status: "ready", error: null });
+
+  world.set = async () => accepted;
+
+  expect(await client.badge.set(6)).toEqual({ status: "ready", value: 6 });
+  client.dispose();
+});
+
 test("a read that disagrees with a write that timed out settles it as not applied", async () => {
   vi.useFakeTimers();
 

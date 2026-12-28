@@ -96,4 +96,15 @@ export const BEGINNINGS: { name: string; steps: WorldStep[] }[] = [
       { kind: "display" },
     ],
   },
+  {
+    name: "a badge write is out for too long and the next one waits for it",
+    steps: [
+      start,
+      hold("badge-set"),
+      { kind: "badge.set", value: 1 },
+      { kind: "clock", advance: 11_000 },
+      { kind: "mode", target: "badge-set", mode: "ok" },
+      { kind: "badge.set", value: 2 },
+    ],
+  },
 ];

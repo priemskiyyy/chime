@@ -26,6 +26,7 @@ export const createTrace = ({
   discarded: new Set(),
   fences: [],
   leavings: [],
+  doubts: [],
   seconds: [],
   callbacks: 0,
   reactions: [],

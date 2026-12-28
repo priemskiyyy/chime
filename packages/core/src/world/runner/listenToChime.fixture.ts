@@ -44,7 +44,14 @@ export const listenToChime = (run: ScriptRun) => {
     react();
   });
 
-  chime.badge.subscribe(react);
+  chime.badge.subscribe(() => {
+    if (chime.badge.get().error?.code === "OUTCOME_UNKNOWN") {
+      trace.doubts.push({ tick: world.next() });
+    }
+
+    react();
+  });
+
   chime.interactions.subscribe(react);
   chime.push.subscribe(react);
   chime.status.subscribe(react);
