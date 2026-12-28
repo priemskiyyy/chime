@@ -267,7 +267,7 @@ test("schedule in ten seconds waits, then arrives; cancelling a schedule keeps i
 
   await advance(10_000);
   // The lists are read in a timeout of their own, after the OS has presented the notification.
-  await advance(100);
+  await advance(500);
 
   expect(getBanner()).not.toBeNull();
   expect(getBannerScope().getByText("Reminder: #launch")).toBeTruthy();
@@ -609,7 +609,7 @@ const scheduleAndFireBehindTheApp = async () => {
   await toggle("App in the background");
   await openTab("Try");
   await advance(10_000);
-  await advance(100);
+  await advance(500);
 };
 
 test("a reminder that fires while the app is behind is listed once the app is back", async () => {
@@ -824,7 +824,7 @@ test("the OS of a real device reaches Relay through the typed mock: a due schedu
   await act(async () => {
     mock.fire("relay-reminder");
   });
-  await advance(100);
+  await advance(500);
 
   expect(
     getCard("Show it").getByText("Scheduled: 0 notifications"),

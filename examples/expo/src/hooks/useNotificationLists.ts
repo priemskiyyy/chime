@@ -37,9 +37,9 @@ export const useNotificationLists = () => {
     settle(read().then(setLists));
   }, [read]);
 
-  // The event fires while the OS is still presenting, before it lists the notification: read once that has finished.
+  // The event fires while the OS is still presenting, before it lists the notification. In the next turn a Samsung Galaxy A14 still listed none.
   useNotificationEvent("received", () => {
-    setTimeout(refresh, 0);
+    setTimeout(refresh, 500);
   });
 
   useEffect(() => {
