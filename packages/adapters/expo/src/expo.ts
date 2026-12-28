@@ -15,7 +15,11 @@ import type { ExpoAdapterOptions } from "src/types/ExpoAdapterOptions";
 import type { ExpoEndpoint } from "src/types/ExpoEndpoint";
 import type { ExpoEvent } from "src/types/ExpoEvent";
 import type { ExpoLike } from "src/types/ExpoLike";
-import { PRESENT, SUPPRESS } from "src/utils/constants/native";
+import {
+  PRESENT,
+  PRESENT_ON_ANDROID,
+  SUPPRESS,
+} from "src/utils/constants/native";
 import { ExpoRegistration } from "src/utils/ExpoRegistration";
 import { getContent } from "src/utils/getContent";
 import { getInteraction } from "src/utils/getInteraction";
@@ -65,6 +69,7 @@ export const expo = <TSdk extends ExpoLike>(
   const os = readPlatform(options.platform, "expo");
   const { sdk, background } = options;
   const channel = os === "android" ? options.android?.channel : undefined;
+  const present = os === "android" ? PRESENT_ON_ANDROID : PRESENT;
 
   const operations: Operation[] = [
     "permission.read",
@@ -168,7 +173,7 @@ export const expo = <TSdk extends ExpoLike>(
           const resolution = context.sink.foreground(observe(notification));
 
           if (resolution === "permit-original") {
-            return PRESENT;
+            return present;
           }
 
           if (resolution === "delegate-original") {

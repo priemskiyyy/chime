@@ -1,5 +1,9 @@
 # Changelog
 
+## @priemskiyyy/chime-expo 0.1.1 - Unreleased
+
+- Android shows a heads-up banner while the app is open, when the channel has `importance: "high"`. Before, a notification that Chime presented in the foreground went into the shade without a banner on every channel: Chime told Expo to play no sound, Expo then marks the notification as silent, and Android shows no banner for a silent one. The channel now decides about the sound, so a channel with the default importance is heard in the foreground, as it is in the background. iOS is as before. Seen on a Samsung Galaxy A14 with Android 15.
+
 ## @priemskiyyy/chime 0.1.0 - 2026-12-28
 
 - First release. Declare notifications once as a typed schema, and one `Chime` owns permission, push registration, display, scheduling, the badge and the foreground interaction queue over one adapter.

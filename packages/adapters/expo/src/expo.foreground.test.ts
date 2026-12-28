@@ -45,13 +45,14 @@ const handle = async (
   decision: "present" | "suppress" | "delegate",
   delegate: boolean,
   unrecognized = false,
+  platform: "ios" | "android" = "ios",
 ) => {
   const fake = fakeExpo();
 
   const client = new Chime({
     adapter: expo({
       sdk: fake.sdk,
-      platform: "ios",
+      platform,
       push: { service: "native" },
       ...(delegate ? { foreground: { delegate: DELEGATE } } : {}),
     }),
@@ -85,6 +86,14 @@ test("the foreground decision picks the native behavior", async () => {
   expect(await handle("present", false)).toEqual(PRESENT);
   expect(await handle("present", true)).toEqual(PRESENT);
   expect(await handle("suppress", true)).toEqual(SUPPRESS);
+});
+
+test("presenting on Android leaves the sound to the channel, because Expo silences a notification without one and Android shows no banner for a silent one", async () => {
+  expect(await handle("present", false, false, "android")).toEqual({
+    ...PRESENT,
+    shouldPlaySound: true,
+  });
+  expect(await handle("suppress", false, false, "android")).toEqual(SUPPRESS);
 });
 
 test("delegating leaves the original to the configured behavior, or to Expo's default of not showing it", async () => {
