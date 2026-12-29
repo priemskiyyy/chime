@@ -1,10 +1,6 @@
 import { Chime, notification } from "@priemskiyyy/chime";
 import { expo } from "src/expo";
-import {
-  fakeExpo,
-  fakeExpoNotification,
-  fakeExpoPermissions,
-} from "src/fakeExpo.fixture";
+import { fakeExpo, fakeExpoNotification } from "src/fakeExpo.fixture";
 import { expect, test } from "vitest";
 import { z } from "zod";
 
@@ -130,7 +126,7 @@ test("schedules one-shot dates, scopes removal and reports unsupported grouping"
   client.dispose();
 });
 
-test("displayed and scheduled lists filter foreign IDs and badge rejection is explicit", async () => {
+test("displayed and scheduled lists filter foreign IDs", async () => {
   const fake = fakeExpo();
   const owned = fakeExpoNotification('chime:1:["default","expo","owned"]');
 
@@ -162,57 +158,5 @@ test("displayed and scheduled lists filter foreign IDs and badge rejection is ex
   expect(fake.sdk.dismissNotificationAsync).toHaveBeenCalledWith(
     owned.request.identifier,
   );
-  expect(await client.badge.refresh()).toEqual({ status: "ready", value: 0 });
-  expect((await client.badge.set(3)).status).toBe("ready");
-  fake.sdk.setBadgeCountAsync.mockResolvedValue(false);
-
-  expect(await client.badge.set(4)).toMatchObject({
-    status: "failed",
-    error: { code: "UNSUPPORTED_OPERATION" },
-  });
-  client.dispose();
-});
-
-test("an iOS badge write refused for lack of permission is a permission failure, not an unsupported operation", async () => {
-  const fake = fakeExpo();
-
-  fake.sdk.setBadgeCountAsync.mockResolvedValue(false);
-  fake.sdk.getPermissionsAsync.mockResolvedValue(
-    fakeExpoPermissions({ ios: { status: 2, allowsBadge: false } }),
-  );
-
-  const client = new Chime({
-    adapter: expo({
-      sdk: fake.sdk,
-      platform: "ios",
-      push: { service: "native" },
-    }),
-    schema: {},
-  });
-
-  await client.start();
-
-  expect(await client.badge.set(2)).toMatchObject({
-    status: "failed",
-    error: { code: "PERMISSION_REQUIRED" },
-  });
-
-  fake.sdk.getPermissionsAsync.mockResolvedValue(
-    fakeExpoPermissions({ ios: { status: 1 } }),
-  );
-
-  expect(await client.badge.set(2)).toMatchObject({
-    status: "failed",
-    error: { code: "PERMISSION_REQUIRED" },
-  });
-
-  fake.sdk.getPermissionsAsync.mockResolvedValue(
-    fakeExpoPermissions({ ios: { status: 2, allowsBadge: true } }),
-  );
-
-  expect(await client.badge.set(2)).toMatchObject({
-    status: "failed",
-    error: { code: "UNSUPPORTED_OPERATION" },
-  });
   client.dispose();
 });

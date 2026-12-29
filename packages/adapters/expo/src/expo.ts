@@ -70,6 +70,8 @@ export const expo = <TSdk extends ExpoLike>(
   const { sdk, background } = options;
   const channel = os === "android" ? options.android?.channel : undefined;
   const present = os === "android" ? PRESENT_ON_ANDROID : PRESENT;
+  // On Android Expo clears a badge by removing every notification of the app, and knows only a count that this process wrote.
+  const hasBadge = os === "ios";
 
   const operations: Operation[] = [
     "permission.read",
@@ -82,13 +84,15 @@ export const expo = <TSdk extends ExpoLike>(
     "displayed.dismiss",
     "scheduled.list",
     "scheduled.cancel",
-    "badge.read",
-    "badge.set",
   ];
 
   const resources: { key: object; name: string }[] = [
     { key: sdk, name: "chime.notifications" },
   ];
+
+  if (hasBadge) {
+    operations.push("badge.read", "badge.set");
+  }
 
   if (background !== undefined) {
     operations.push("background");
@@ -298,10 +302,14 @@ export const expo = <TSdk extends ExpoLike>(
               return { status: "accepted", value: undefined };
             },
           },
-          badge: {
-            read: () => sdk.getBadgeCountAsync(),
-            set: (count) => setBadge({ sdk, os, count }),
-          },
+          ...(hasBadge
+            ? {
+                badge: {
+                  read: () => sdk.getBadgeCountAsync(),
+                  set: (count: number) => setBadge({ sdk, count }),
+                },
+              }
+            : {}),
         },
       };
     },

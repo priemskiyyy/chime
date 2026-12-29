@@ -933,6 +933,27 @@ test("on a real device a permission denied for good offers Open Settings, which 
   expect(openSettings).toHaveBeenCalledTimes(1);
 });
 
+test("a phone whose adapter has no badge, such as Expo on Android, is offered none", async () => {
+  const mock = createMockAdapter({ schema: relaySchema });
+  const { descriptor } = mock.adapter;
+
+  await renderOnRealDevice({
+    ...mock,
+    adapter: {
+      ...mock.adapter,
+      descriptor: {
+        ...descriptor,
+        operations: descriptor.operations.filter(
+          (operation) => !operation.startsWith("badge."),
+        ),
+      },
+    },
+  });
+
+  expect(getCard("Show it")).toBeTruthy();
+  expect(screen.queryByText("App icon badge")).toBeNull();
+});
+
 test("coming back to the front reads the badge again, and a first launch does not", async () => {
   const lab = await renderApp();
 
