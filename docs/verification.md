@@ -157,6 +157,11 @@ Recorded on 2026-12-29 on the same two phones, a Samsung Galaxy A14 with Android
 - A reply to a notification that the app had displayed itself, with a long press in Notification Centre while the process was alive in the background: it reached the consumer once, and nothing stayed in the queue.
 - The badge: written up to 3, and the process ended. The next one knew no count until it read the badge, and then read 3. After `badge.set(0)` it read 0. Nobody looked at the icon itself.
 
+**The same day, with the adapter that has no badge on Android**, in Release builds of the example:
+
+- On the Galaxy the card "App icon badge" was gone and the other cards of the Try tab were there. **Display now** showed one notification.
+- On the iPhone the badge read 1 after **Add one** and **Read it**, and 0 after **Clear** and **Read it**.
+
 **Not tried:** a system dialog that stays open on the iPhone, a handler that begins on the way to the background, a press from its lock screen, a press while a `Modal` is open, the reading of `pulse.state` itself, a push, provisional authorization, the limit of 64 pending notifications, the `suppress` policy, OEM battery managers over days, and the other adapters.
 
 ## The world fuzz
