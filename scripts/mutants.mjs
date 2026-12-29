@@ -557,6 +557,12 @@ export const mutants = [
     describes: "a badge on Android, where 0 removes every notification",
   },
   {
+    file: "packages/core/src/utils/internal/runtime/Ingress.ts",
+    find: "#runtime = createRuntimeId();",
+    replace: '#runtime = "runtime";',
+    describes: "an interaction id used again after a restart",
+  },
+  {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
     find: "    if (this.#getIdleConsumer() === null) {\n      return;\n    }\n\n    const record",
     replace: "    const record",
