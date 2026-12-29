@@ -279,7 +279,7 @@ packages/adapters/<name>/
 
 - The option is `sdk`, with an options type named `<Name>AdapterOptions` and a factory named after the SDK, and `platform: PlatformOS` when the SDK differs by platform. Group related options (`android: { channel: { id, name } }`), accept them on every platform and use them only on theirs.
 - The adapter imports the SDK only as a type, never initializes or closes it, and never calls its login, opt-in or purchase APIs. ESLint rejects a runtime import of `expo`, `react-native`, `@react-native-firebase` or `@notifee` in an adapter.
-- `package.json` has no `dependencies`: the core is a peer at `>=0.1.0 <0.2` and a `workspace:*` dev dependency, and each SDK is an optional peer. Pin the SDK to an exact version as a root dev dependency. It sets `sideEffects: false`, ships `dist`, `README.md` and `LICENSE`, and has keywords for the SDK, then `typescript`, `chime` and `adapter`.
+- `package.json` has no `dependencies`: the core is a peer at `>=0.2.0 <0.3` and a `workspace:*` dev dependency, and each SDK is an optional peer. Pin the SDK to an exact version as a root dev dependency. It sets `sideEffects: false`, ships `dist`, `README.md` and `LICENSE`, and has keywords for the SDK, then `typescript`, `chime` and `adapter`.
 - Mark the adapter experimental until an exact device, OS, SDK and profile have recorded evidence.
 
 ## README requirements

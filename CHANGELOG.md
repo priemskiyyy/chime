@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## @priemskiyyy/chime 0.2.0 - 2026-12-30
 
-- **Breaking, `@priemskiyyy/chime`.** The `execution` option takes `{ phase, interaction }`, which is the `state` of a [Pulse](https://github.com/priemskiyyy/pulse), and `appState` and `AppStateLike` are gone. Chime does not depend on Pulse. To change over, install `@priemskiyyy/pulse`, start one before the Chime and pass its state:
+- **Breaking.** The `execution` option takes `{ phase, interaction }`, which is the `state` of a [Pulse](https://github.com/priemskiyyy/pulse), and `appState` and `AppStateLike` are gone. Chime does not depend on Pulse. To change over, install `@priemskiyyy/pulse`, start one before the Chime and pass its state:
 
   ```ts
   const pulse = new Pulse({
@@ -16,11 +16,31 @@
 
   A source of your own says `phase: "background"` where it said `runtime: "headless"` or `visibility: "background"`, and `phase: "foreground"` with `interaction: "unavailable"` where it said `visibility: "inactive"`. The `foreground` policy and the `received` event carry the new shape as well.
 
-- **Breaking, `@priemskiyyy/chime`.** A press that comes while the app is `inactive` on iOS, under a system dialog or Control Center, no longer waits until the app is active. Only the background holds one back. A system dialog and the notification shade of Android read the same, and a press must not wait for the shade.
-- **Breaking, `@priemskiyyy/chime`.** `received` says in `delivery`, `"foreground"` or `"background"`, which callback of the SDK reported the notification. Before, a background delivery had `execution.runtime: "headless"`, which hid what the application read at that moment.
-- **Breaking, `@priemskiyyy/chime-expo`.** There is no badge on Android any more: `badge.set()` and `badge.refresh()` answer `UNSUPPORTED_OPERATION`, and `badge.get().status` is `unsupported`. `expo-notifications` clears a badge there by removing every notification that the app shows, so `badge.set(0)` deleted what the person had not read yet. It also keeps the count only in the memory of the process, so a new one read 0. Both were seen on a Galaxy A14 with Android 15. iOS is as before. To change over, offer the badge only when `chime.operations.includes("badge.set")`, and take notifications away with `displayed.dismiss()`.
-- `@priemskiyyy/chime`: on Android the permission is now also read again when the notification shade closes. The shape says the same of the shade as of a system dialog on iOS, where that read is needed: another library can have asked for the permission there. For the shade it is one read more and nothing else. On a Galaxy A14 with Android 15 the process ended when notifications were switched off in the shade, and the next start read `denied`.
-- `@priemskiyyy/chime`: the press that opened the app is also found when the application state becomes known only after `start()`.
+- **Breaking.** A press that comes while the app is `inactive` on iOS, under a system dialog or Control Center, no longer waits until the app is active. Only the background holds one back. A system dialog and the notification shade of Android read the same, and a press must not wait for the shade.
+- **Breaking.** `received` says in `delivery`, `"foreground"` or `"background"`, which callback of the SDK reported the notification. Before, a background delivery had `execution.runtime: "headless"`, which hid what the application read at that moment.
+- On Android the permission is now also read again when the notification shade closes. The shape says the same of the shade as of a system dialog on iOS, where that read is needed: another library can have asked for the permission there. For the shade it is one read more and nothing else. On a Galaxy A14 with Android 15 the process ended when notifications were switched off in the shade, and the next start read `denied`.
+- The press that opened the app is also found when the application state becomes known only after `start()`.
+
+## @priemskiyyy/chime-expo 0.2.0 - 2026-12-30
+
+- **Breaking.** There is no badge on Android any more: `badge.set()` and `badge.refresh()` answer `UNSUPPORTED_OPERATION`, and `badge.get().status` is `unsupported`. `expo-notifications` clears a badge there by removing every notification that the app shows, so `badge.set(0)` deleted what the person had not read yet. It also keeps the count only in the memory of the process, so a new one read 0. Both were seen on a Galaxy A14 with Android 15. iOS is as before. To change over, offer the badge only when `chime.operations.includes("badge.set")`, and take notifications away with `displayed.dismiss()`.
+- Requires `@priemskiyyy/chime` 0.2.
+
+## @priemskiyyy/chime-firebase 0.2.0 - 2026-12-30
+
+- Requires `@priemskiyyy/chime` 0.2. It has no other change.
+
+## @priemskiyyy/chime-notifee 0.2.0 - 2026-12-30
+
+- Requires `@priemskiyyy/chime` 0.2. It has no other change.
+
+## @priemskiyyy/chime-onesignal 0.2.0 - 2026-12-30
+
+- Requires `@priemskiyyy/chime` 0.2. It has no other change.
+
+## @priemskiyyy/chime-react 0.2.0 - 2026-12-30
+
+- Requires `@priemskiyyy/chime` 0.2. It has no other change.
 
 ## @priemskiyyy/chime-expo 0.1.1 - 2026-12-29
 

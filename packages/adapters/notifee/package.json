@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/chime-notifee",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Notifee adapter for Chime: local display, channels, actions and interactions over the Notifee module you inject.",
   "type": "module",
   "license": "MIT",
@@ -37,7 +37,7 @@
     "test:unit": "vitest run --root ../../.. --project notifee"
   },
   "peerDependencies": {
-    "@priemskiyyy/chime": ">=0.1.0 <0.2",
+    "@priemskiyyy/chime": ">=0.2.0 <0.3",
     "@notifee/react-native": ">=9.1.0 <10"
   },
   "peerDependenciesMeta": {
