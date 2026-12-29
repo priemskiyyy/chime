@@ -88,6 +88,11 @@ Recorded on 2026-10-02, by one person on one emulator. It is evidence that the E
 - A reminder that fired while the app was in the background raised no `received` event, so the app's lists said 1 shown and 1 scheduled while the OS held 2 and 0, and dismissing from the stale list left the reminder.
 - An alarm scheduled for 10 seconds survived `am kill`: a new process was started at the due time. `force-stop` removed it: relaunching before the due time restored the schedule, and after the due time the notification was lost. One schedule fired on time under Doze.
 
+**On 2026-12-29, on a Pixel_10 emulator with Android 16**, in a Release build of the Relay example that hands its presses to a [Junction](https://github.com/priemskiyyy/junction):
+
+- Two notifications were in the shade with the app in the background, and Android folded them into one group. A press on the folded group opened the app as its icon does (`act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER]` in the log). Both notifications were gone and no press reached the consumer, both times that it was tried. Unfolded, a press on each one arrived. See [folded groups](interactions.md#folded-groups-on-android).
+- A reply was typed in the shade and the app dismissed the notification. No spinner was left, but the notification stayed in the shade with the text of the reply (`AUTO_CANCEL|LIFETIME_EXTENDED_BY_DIRECT_REPLY` in `dumpsys`).
+
 **Not exercised:** any physical device, OEM battery managers, real FCM pushes (Firebase was not configured), Notifee, Firebase and OneSignal at all. iOS has [its own run](#run-on-an-ios-simulator). One schedule under Doze, one emulator image and one build do not make a timing guarantee.
 
 ## Run on an iOS simulator
