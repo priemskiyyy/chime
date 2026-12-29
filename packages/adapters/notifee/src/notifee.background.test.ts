@@ -46,7 +46,7 @@ test("routes declared background actions even through the foreground listener", 
   client.dispose();
 });
 
-test("the background handler runs a declared action and a delivery, and the delivery is observed as headless", async () => {
+test("the background handler runs a declared action and a delivery, and the delivery is observed as one in the background", async () => {
   const fake = fakeNotifee();
 
   const client = new Chime({
@@ -59,13 +59,13 @@ test("the background handler runs a declared action and a delivery, and the deli
   });
 
   const seen: string[] = [];
-  const executions: string[] = [];
+  const observed: string[] = [];
 
-  client.events.on("received", ({ execution }) => {
-    executions.push(JSON.stringify(execution));
+  client.events.on("received", ({ delivery }) => {
+    observed.push(delivery);
   });
   client.events.on("interaction", () => {
-    executions.push("interaction");
+    observed.push("interaction");
   });
   await client.registerBackgroundHandler((event) => {
     seen.push(event.kind);
@@ -83,10 +83,7 @@ test("the background handler runs a declared action and a delivery, and the deli
   });
 
   expect(seen).toEqual(["action", "received"]);
-  expect(executions).toEqual([
-    "interaction",
-    '{"runtime":"headless","visibility":"unknown"}',
-  ]);
+  expect(observed).toEqual(["interaction", "background"]);
   client.dispose();
 });
 

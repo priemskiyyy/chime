@@ -116,18 +116,22 @@ const STEPS: { step: WorldStep; weight: number }[] = [
   { step: { kind: "display" }, weight: 2 },
   { step: { kind: "dispose" }, weight: 1 },
   {
-    step: { kind: "execution", runtime: "application", visibility: "active" },
+    step: { kind: "execution", phase: "foreground", interaction: "available" },
     weight: 4,
   },
   {
-    step: { kind: "execution", runtime: "application", visibility: "inactive" },
+    step: {
+      kind: "execution",
+      phase: "foreground",
+      interaction: "unavailable",
+    },
     weight: 2,
   },
   {
     step: {
       kind: "execution",
-      runtime: "application",
-      visibility: "background",
+      phase: "background",
+      interaction: "unavailable",
     },
     weight: 4,
   },

@@ -44,8 +44,8 @@ export const createSimulatedDevice = ({
   const state = createValueStore<DeviceState>({ display: "works", token: 1 });
 
   const execution = createValueStore<ExecutionContext>({
-    runtime: "application",
-    visibility: "active",
+    phase: "foreground",
+    interaction: "available",
   });
 
   const banner = createValueStore<PresentedNotification | null>(null);
@@ -144,7 +144,7 @@ export const createSimulatedDevice = ({
     } satisfies Omit<PresentedNotification, "id">;
 
     const resolution =
-      execution.get().visibility === "active"
+      execution.get().phase === "foreground"
         ? mock.foreground(
             observe(presented, {
               id: `local-${getNextId()}`,
@@ -292,7 +292,7 @@ export const createSimulatedDevice = ({
         actions: definitions?.get(request?.type ?? "")?.actions ?? [],
       } satisfies Omit<PresentedNotification, "id">;
 
-      if (execution.get().visibility !== "active") {
+      if (execution.get().phase !== "foreground") {
         show(presented);
         log(
           "The OS showed a push while the app was behind; the app was not told",
@@ -352,10 +352,11 @@ export const createSimulatedDevice = ({
       banner.set(null);
     },
     setBackground: (background: boolean) => {
-      execution.set({
-        runtime: "application",
-        visibility: background ? "background" : "active",
-      });
+      execution.set(
+        background
+          ? { phase: "background", interaction: "unavailable" }
+          : { phase: "foreground", interaction: "available" },
+      );
       log(
         background
           ? "The app went to the background"

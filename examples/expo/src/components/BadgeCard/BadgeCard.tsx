@@ -34,17 +34,17 @@ export const BadgeCard: React.FunctionComponent = () => {
   const badge = useNotificationBadge();
   const { receipt, run } = useReceipt();
   const { execution } = useLab();
-  const { visibility } = useObservable(execution);
-  const previous = useRef(visibility);
+  const { phase } = useObservable(execution);
+  const previous = useRef(phase);
 
   // A push or the OS changes the badge while the app is behind and tells Chime nothing, so read it when the app returns to the front.
   useEffect(() => {
-    if (previous.current !== "active" && visibility === "active") {
+    if (previous.current !== "foreground" && phase === "foreground") {
       settle(chime.badge.refresh());
     }
 
-    previous.current = visibility;
-  }, [chime, visibility]);
+    previous.current = phase;
+  }, [chime, phase]);
 
   const handleAddPress = () => {
     run(async () =>

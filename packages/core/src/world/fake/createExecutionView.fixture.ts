@@ -4,8 +4,8 @@ import type { RecordChange } from "src/world/types/RecordChange";
 
 export const createExecutionView = ({ record }: { record: RecordChange }) => {
   let execution: ExecutionContext = Object.freeze({
-    runtime: "application",
-    visibility: "active",
+    phase: "foreground",
+    interaction: "available",
   });
 
   const listeners = new Set<() => void>();
@@ -26,7 +26,7 @@ export const createExecutionView = ({ record }: { record: RecordChange }) => {
     record(
       "execution",
       "script",
-      `${execution.runtime}/${execution.visibility}`,
+      `${execution.phase}/${execution.interaction}`,
     );
 
     for (const listener of [...listeners]) {

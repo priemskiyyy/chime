@@ -1,9 +1,7 @@
 import { createMockAdapter } from "src/mock/createMockAdapter";
-import type { AppStateLike } from "src/types/AppStateLike";
 import type { ExecutionContext } from "src/types/ExecutionContext";
 import type { ObservableValue } from "src/types/ObservableValue";
 import type { PermissionState } from "src/types/PermissionState";
-import { appState } from "src/utils/appState";
 import { Chime } from "src/utils/Chime";
 import {
   createRejectable,
@@ -23,8 +21,18 @@ const schema = {
 afterEach(() => vi.useRealTimers());
 
 const active: ExecutionContext = {
-  runtime: "application",
-  visibility: "active",
+  phase: "foreground",
+  interaction: "available",
+};
+
+const covered: ExecutionContext = {
+  phase: "foreground",
+  interaction: "unavailable",
+};
+
+const background: ExecutionContext = {
+  phase: "background",
+  interaction: "unavailable",
 };
 
 const authorized: PermissionState = {
@@ -37,37 +45,6 @@ const denied: PermissionState = {
   authorization: "denied",
   canAsk: "no",
   settings: { alert: "disabled", sound: "disabled", badge: "disabled" },
-};
-
-const createFakeAppState = (initial: string) => {
-  const listeners = new Set<(state: string) => void>();
-  let current = initial;
-
-  const sdk: AppStateLike = {
-    get currentState() {
-      return current;
-    },
-    addEventListener: (_type, listener) => {
-      listeners.add(listener);
-
-      return {
-        remove: () => {
-          listeners.delete(listener);
-        },
-      };
-    },
-  };
-
-  return {
-    sdk,
-    change: (state: string) => {
-      current = state;
-
-      for (const listener of [...listeners]) {
-        listener(state);
-      }
-    },
-  };
 };
 
 const createExecution = (initial: ExecutionContext) => {
@@ -100,7 +77,7 @@ const createExecution = (initial: ExecutionContext) => {
 
 test("the execution observable is followed from start until disposal, and not before", async () => {
   const mock = createMockAdapter();
-  const execution = createExecution({ ...active, visibility: "inactive" });
+  const execution = createExecution(background);
 
   const client = new Chime({
     adapter: mock.adapter,
@@ -132,7 +109,7 @@ test("the execution observable is followed from start until disposal, and not be
 
   expect(handled).toEqual(["message"]);
 
-  execution.set({ ...active, visibility: "background" });
+  execution.set(background);
   mock.interaction(press({ occurrence: { id: "two", confidence: "native" } }));
   await flushMicrotasks();
 
@@ -190,80 +167,6 @@ test("a registered, ready consumer receives a press when no execution is supplie
   client.dispose();
 });
 
-test("appState holds a press while the app is behind and dispatches it when the app is active", async () => {
-  const fake = createFakeAppState("background");
-  const mock = createMockAdapter();
-
-  const client = new Chime({
-    adapter: mock.adapter,
-    schema,
-    execution: appState({ sdk: fake.sdk }),
-  });
-
-  const handled: string[] = [];
-
-  client.interactions.consume(
-    (interaction) => {
-      handled.push(interaction.type);
-    },
-    { ready: true },
-  );
-  await client.start();
-  mock.interaction(press());
-  await flushMicrotasks();
-
-  expect(handled).toEqual([]);
-  expect(client.interactions.get()).toHaveLength(1);
-
-  fake.change("inactive");
-  await flushMicrotasks();
-
-  expect(handled).toEqual([]);
-
-  fake.change("active");
-  await flushMicrotasks();
-
-  expect(handled).toEqual(["message"]);
-  expect(client.interactions.get()).toEqual([]);
-  client.dispose();
-});
-
-test("a headless runtime holds a press until the runtime stops being headless", async () => {
-  const mock = createMockAdapter();
-
-  const execution = createExecution({
-    runtime: "headless",
-    visibility: "unknown",
-  });
-
-  const client = new Chime({
-    adapter: mock.adapter,
-    schema,
-    execution: execution.observable,
-  });
-
-  const handled: string[] = [];
-
-  client.interactions.consume(
-    (interaction) => {
-      handled.push(interaction.type);
-    },
-    { ready: true },
-  );
-  await client.start();
-  mock.interaction(press());
-  await flushMicrotasks();
-
-  expect(handled).toEqual([]);
-  expect(client.interactions.get()).toHaveLength(1);
-
-  execution.set({ runtime: "application", visibility: "unknown" });
-  await flushMicrotasks();
-
-  expect(handled).toEqual(["message"]);
-  client.dispose();
-});
-
 test("a consumer that is not ready holds a press whatever the execution reads", async () => {
   const mock = createMockAdapter();
   const execution = createExecution(active);
@@ -297,7 +200,7 @@ test("a consumer that is not ready holds a press whatever the execution reads", 
   client.dispose();
 });
 
-test("only a known headless runtime, inactive or background app holds the queue, and unknown dispatches", async () => {
+test("only a known background holds the queue, whatever the interaction reads", async () => {
   const mock = createMockAdapter();
   const execution = createExecution(active);
 
@@ -318,15 +221,14 @@ test("only a known headless runtime, inactive or background app holds the queue,
   await client.start();
 
   const contexts: [ExecutionContext, boolean][] = [
-    [{ runtime: "headless", visibility: "active" }, false],
-    [{ runtime: "headless", visibility: "unknown" }, false],
-    [{ runtime: "application", visibility: "inactive" }, false],
-    [{ runtime: "application", visibility: "background" }, false],
-    [{ runtime: "unknown", visibility: "background" }, false],
-    [{ runtime: "unknown", visibility: "unknown" }, true],
-    [{ runtime: "application", visibility: "unknown" }, true],
-    [{ runtime: "unknown", visibility: "active" }, true],
-    [{ runtime: "application", visibility: "active" }, true],
+    [{ phase: "background", interaction: "unavailable" }, false],
+    [{ phase: "background", interaction: "unknown" }, false],
+    [{ phase: "foreground", interaction: "available" }, true],
+    [{ phase: "foreground", interaction: "unavailable" }, true],
+    [{ phase: "foreground", interaction: "unknown" }, true],
+    [{ phase: "unknown", interaction: "available" }, true],
+    [{ phase: "unknown", interaction: "unavailable" }, true],
+    [{ phase: "unknown", interaction: "unknown" }, true],
   ];
 
   for (const [index, [context, dispatches]] of contexts.entries()) {
@@ -340,7 +242,7 @@ test("only a known headless runtime, inactive or background app holds the queue,
       dispatches ? 0 : 1,
     );
 
-    execution.set({ runtime: "application", visibility: "active" });
+    execution.set(active);
     await flushMicrotasks();
   }
 
@@ -379,23 +281,23 @@ test("received events and the foreground policy carry the execution the Chime ob
   });
   await observed.start();
   mock.receive({ type: "message", data: { conversation: { id: "c1" } } });
-  execution.set({ ...active, visibility: "background" });
+  execution.set(background);
   mock.receive({ type: "message", data: { conversation: { id: "c2" } } });
   observed.dispose();
 
   expect(events).toEqual([
-    { runtime: "unknown", visibility: "unknown" },
+    { phase: "unknown", interaction: "unknown" },
     active,
-    { ...active, visibility: "background" },
+    background,
   ]);
-  expect(policy).toEqual([active, { ...active, visibility: "background" }]);
+  expect(policy).toEqual([active, background]);
 });
 
-test("a background delivery reads as headless whatever the application observes", async () => {
+test("a received event says which callback reported it, beside what the application reads", async () => {
   const mock = createMockAdapter();
   const execution = createExecution(active);
   const policy: ExecutionContext[] = [];
-  const events: ExecutionContext[] = [];
+  const events: string[] = [];
 
   const client = new Chime({
     adapter: mock.adapter,
@@ -409,13 +311,28 @@ test("a background delivery reads as headless whatever the application observes"
   });
 
   client.events.on("received", (event) => {
-    events.push(event.execution);
+    events.push(`${event.delivery} while ${event.execution.phase}`);
   });
+  await client.start();
   await client.registerBackgroundHandler(() => undefined);
   await mock.background(observation());
 
-  expect(events).toEqual([{ runtime: "headless", visibility: "unknown" }]);
   expect(policy).toEqual([]);
+
+  mock.foreground(
+    observation({ occurrence: { id: "two", confidence: "native" } }),
+  );
+  execution.set(background);
+  await mock.background(
+    observation({ occurrence: { id: "three", confidence: "native" } }),
+  );
+
+  expect(events).toEqual([
+    "background while foreground",
+    "foreground while foreground",
+    "background while background",
+  ]);
+  expect(policy).toEqual([active]);
   client.dispose();
 });
 
@@ -511,11 +428,11 @@ const startHandling = async (initial: ExecutionContext = active) => {
   return { mock, execution, client, gate, signals, handled };
 };
 
-test("a handler running while the app turns inactive and back completes, and its record is removed", async () => {
+test("a handler running while something covers the app and leaves again completes, and its record is removed", async () => {
   const { execution, client, gate, signals } = await startHandling();
 
   expect(client.interactions.get()[0]?.state).toBe("handling");
-  execution.set({ ...active, visibility: "inactive" });
+  execution.set(covered);
   execution.set(active);
 
   expect(signals[0]?.aborted).toBe(false);
@@ -527,31 +444,27 @@ test("a handler running while the app turns inactive and back completes, and its
   client.dispose();
 });
 
-test("a handler that finishes while the app is inactive removes its record, and the next press waits for the app", async () => {
+test("a press that comes while something covers the app begins as soon as the one before it has finished", async () => {
   const { mock, execution, client, gate, handled } = await startHandling();
 
-  execution.set({ ...active, visibility: "inactive" });
+  execution.set(covered);
   mock.interaction(press({ occurrence: { id: "two", confidence: "native" } }));
   await flushMicrotasks();
+
+  expect(handled).toHaveLength(1);
+
   gate.resolve();
   await flushMicrotasks();
 
-  expect(client.interactions.get().map(({ state }) => state)).toEqual([
-    "pending",
-  ]);
-  expect(handled).toHaveLength(1);
-
-  execution.set(active);
-  await flushMicrotasks();
-
   expect(handled).toHaveLength(2);
+  expect(client.interactions.get()).toEqual([]);
   client.dispose();
 });
 
 test("a handler running when the app goes to the background is abandoned as uncertain", async () => {
   const { execution, client, gate, signals } = await startHandling();
 
-  execution.set({ ...active, visibility: "background" });
+  execution.set(background);
 
   expect(signals[0]?.aborted).toBe(true);
   expect(client.interactions.get()).toMatchObject([
@@ -564,29 +477,19 @@ test("a handler running when the app goes to the background is abandoned as unce
   client.dispose();
 });
 
-test("a handler running when the app goes inactive and then to the background is abandoned as uncertain", async () => {
+test("a handler running when the app is covered and then goes to the background is abandoned as uncertain", async () => {
   const { execution, client, signals } = await startHandling();
 
-  execution.set({ ...active, visibility: "inactive" });
+  execution.set(covered);
   expect(signals[0]?.aborted).toBe(false);
-  execution.set({ ...active, visibility: "background" });
+  execution.set(background);
 
   expect(signals[0]?.aborted).toBe(true);
   expect(client.interactions.get()).toMatchObject([{ state: "uncertain" }]);
   client.dispose();
 });
 
-test("a handler running when the runtime turns headless is abandoned as uncertain", async () => {
-  const { execution, client, signals } = await startHandling();
-
-  execution.set({ runtime: "headless", visibility: "active" });
-
-  expect(signals[0]?.aborted).toBe(true);
-  expect(client.interactions.get()).toMatchObject([{ state: "uncertain" }]);
-  client.dispose();
-});
-
-test("a handler still running past its timeout while the app is inactive ends uncertain", async () => {
+test("a handler still running past its timeout while something covers the app ends uncertain", async () => {
   vi.useFakeTimers();
 
   const mock = createMockAdapter();
@@ -605,7 +508,7 @@ test("a handler still running past its timeout while the app is inactive ends un
   await client.start();
   mock.interaction(press());
   await vi.advanceTimersByTimeAsync(0);
-  execution.set({ ...active, visibility: "inactive" });
+  execution.set(covered);
   await vi.advanceTimersByTimeAsync(50);
 
   expect(client.interactions.get()).toMatchObject([{ state: "uncertain" }]);
@@ -635,7 +538,7 @@ const startObserving = async (initial: ExecutionContext) => {
 test("the permission is read again when the app returns to the front, and the snapshot follows the world", async () => {
   const { mock, execution, client, read } = await startObserving(active);
 
-  execution.set({ ...active, visibility: "background" });
+  execution.set(background);
   mock.permission.set("denied");
   await flushMicrotasks();
 
@@ -654,11 +557,8 @@ test("the permission is read again when the app returns to the front, and the sn
   client.dispose();
 });
 
-test("an app that was inactive reads the permission again when it is active", async () => {
-  const { execution, read, client } = await startObserving({
-    ...active,
-    visibility: "inactive",
-  });
+test("an app that was covered reads the permission again when the person has it back", async () => {
+  const { execution, read, client } = await startObserving(covered);
 
   execution.set(active);
   await flushMicrotasks();
@@ -667,11 +567,11 @@ test("an app that was inactive reads the permission again when it is active", as
   client.dispose();
 });
 
-test("an app that is active again after the background and an inactive pause reads the permission once", async () => {
+test("an app that comes back from the background and is covered on its way reads the permission once", async () => {
   const { execution, read, client } = await startObserving(active);
 
-  execution.set({ ...active, visibility: "background" });
-  execution.set({ ...active, visibility: "inactive" });
+  execution.set(background);
+  execution.set(covered);
   execution.set(active);
   await flushMicrotasks();
 
@@ -687,7 +587,7 @@ test("an app that returns reads anew although an older read is open, and the lat
 
   const asked = client.permissions.refresh();
 
-  execution.set({ ...active, visibility: "background" });
+  execution.set(background);
   mock.permission.set("denied");
   execution.set(active);
 
@@ -713,7 +613,7 @@ test("an older read that answers before the one of the return is not shown, and 
   read.mockImplementationOnce(() => older.promise);
   read.mockImplementationOnce(() => newer.promise);
   client.permissions.refresh().catch(noop);
-  execution.set({ ...active, visibility: "background" });
+  execution.set(background);
   execution.set(active);
   older.resolve(denied);
   await flushMicrotasks();
@@ -748,7 +648,7 @@ test("a command that waits for the older read is judged by the one of the return
 
   await flushMicrotasks();
   expect(read).toHaveBeenCalledOnce();
-  execution.set({ ...active, visibility: "background" });
+  execution.set(background);
   mock.permission.set("denied");
   execution.set(active);
 
@@ -780,7 +680,7 @@ test("a command whose read the return and then a prompt replaced is not refused 
   });
 
   await flushMicrotasks();
-  execution.set({ ...active, visibility: "inactive" });
+  execution.set(covered);
   execution.set(active);
   await flushMicrotasks();
   await client.permissions.request();
@@ -797,7 +697,7 @@ test("an app that returns while the prompt is open reads nothing beside it", asy
 
   const asked = client.permissions.request();
 
-  execution.set({ ...active, visibility: "inactive" });
+  execution.set(covered);
   execution.set(active);
   await flushMicrotasks();
 
@@ -809,15 +709,15 @@ test("an app that returns while the prompt is open reads nothing beside it", asy
   client.dispose();
 });
 
-test("an app that stays active, or whose visibility was unknown, reads nothing", async () => {
+test("an app that stays in front, or whose phase was unknown, reads nothing", async () => {
   const { execution, read, client } = await startObserving({
-    runtime: "application",
-    visibility: "unknown",
+    phase: "unknown",
+    interaction: "unknown",
   });
 
+  execution.set({ phase: "foreground", interaction: "unknown" });
   execution.set(active);
   execution.set({ ...active });
-  execution.set({ runtime: "unknown", visibility: "active" });
   await flushMicrotasks();
 
   expect(read).not.toHaveBeenCalled();
@@ -826,7 +726,7 @@ test("an app that stays active, or whose visibility was unknown, reads nothing",
 
 test("a Chime that has not started reads nothing when the app returns to the front", async () => {
   const mock = createMockAdapter();
-  const execution = createExecution({ ...active, visibility: "background" });
+  const execution = createExecution(background);
   const read = vi.fn(mock.controls.permission);
 
   mock.controls.permission = read;
@@ -848,10 +748,7 @@ test("a Chime that has not started reads nothing when the app returns to the fro
 });
 
 test("a disposed Chime reads nothing when the app returns to the front", async () => {
-  const { execution, read, client } = await startObserving({
-    ...active,
-    visibility: "background",
-  });
+  const { execution, read, client } = await startObserving(background);
 
   client.dispose();
   execution.set(active);
@@ -861,10 +758,7 @@ test("a disposed Chime reads nothing when the app returns to the front", async (
 });
 
 test("a read that fails when the app returns to the front is contained and recorded on the snapshot", async () => {
-  const { execution, read, client } = await startObserving({
-    ...active,
-    visibility: "background",
-  });
+  const { execution, read, client } = await startObserving(background);
 
   read.mockImplementation(() => Promise.reject(new Error("secret token")));
   execution.set(active);
@@ -882,7 +776,7 @@ test("a read that fails when the app returns to the front is contained and recor
 test("an app that returns to the front while the Chime is still starting adds no read of its own", async () => {
   const mock = createMockAdapter();
   const ready = createDeferred<void>();
-  const execution = createExecution({ ...active, visibility: "background" });
+  const execution = createExecution(background);
   const read = vi.fn(mock.controls.permission);
 
   mock.controls.permission = read;
@@ -899,7 +793,7 @@ test("an app that returns to the front while the Chime is still starting adds no
   await flushMicrotasks();
   execution.set(active);
   await flushMicrotasks();
-  execution.set({ ...active, visibility: "background" });
+  execution.set(background);
   execution.set(active);
   await flushMicrotasks();
   expect(read).not.toHaveBeenCalled();

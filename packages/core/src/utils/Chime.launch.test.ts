@@ -14,18 +14,22 @@ const schema = {
 
 afterEach(() => vi.useRealTimers());
 
-type Visibility = ExecutionContext["visibility"];
+const CONTEXTS = {
+  active: { phase: "foreground", interaction: "available" },
+  covered: { phase: "foreground", interaction: "unavailable" },
+  background: { phase: "background", interaction: "unavailable" },
+  unknown: { phase: "unknown", interaction: "unknown" },
+} satisfies Record<string, ExecutionContext>;
 
-const createApplication = (visibility: Visibility) => {
+type State = keyof typeof CONTEXTS;
+
+const createApplication = (state: State) => {
   const listeners = new Set<() => void>();
-  let current = visibility;
+  let current = state;
 
   return {
     execution: {
-      get: (): ExecutionContext => ({
-        runtime: "application",
-        visibility: current,
-      }),
+      get: (): ExecutionContext => CONTEXTS[current],
       subscribe: (listener: () => void) => {
         listeners.add(listener);
 
@@ -34,7 +38,7 @@ const createApplication = (visibility: Visibility) => {
         };
       },
     },
-    show: (next: Visibility) => {
+    show: (next: State) => {
       current = next;
 
       for (const listener of [...listeners]) {
@@ -222,8 +226,8 @@ test("an app on its way to the front is not asked before it is there", async () 
   await client.start();
   await flushMicrotasks();
 
-  // iOS goes through `inactive`, and hands the press over only at the end of the way.
-  application.show("inactive");
+  // A source can say so on the way to the front, and the press is handed over only at the end of it.
+  application.show("covered");
   await flushMicrotasks();
   launch.open();
   application.show("active");
@@ -234,43 +238,26 @@ test("an app on its way to the front is not asked before it is there", async () 
   client.dispose();
 });
 
-test("a press that opens an app after a headless start is read when the app comes to the front", async () => {
+test("a press that opens an app is read when it comes to the front, also when nothing was known at the start", async () => {
   const mock = createMockAdapter();
+  const application = createApplication("unknown");
   const launch = createLaunch(mock);
-  const listeners = new Set<() => void>();
-
-  let current: ExecutionContext = {
-    runtime: "headless",
-    visibility: "unknown",
-  };
 
   const client = new Chime({
     adapter: mock.adapter,
     schema,
-    execution: {
-      get: () => current,
-      subscribe: (listener) => {
-        listeners.add(listener);
-
-        return () => {
-          listeners.delete(listener);
-        };
-      },
-    },
+    execution: application.execution,
   });
 
   await client.start();
   await flushMicrotasks();
+  application.show("background");
   launch.open();
-  current = { runtime: "application", visibility: "active" };
-
-  for (const listener of listeners) {
-    listener();
-  }
-
+  application.show("active");
   await flushMicrotasks();
 
   expect(client.interactions.get()).toMatchObject([{ kind: "press" }]);
+  expect(launch.read).toHaveBeenCalledTimes(2);
   client.dispose();
 });
 
@@ -348,15 +335,15 @@ test("the launch press is read again once and not at every return to the front",
   await client.start();
   await flushMicrotasks();
 
-  for (const visibility of [
-    "inactive",
+  for (const state of [
+    "covered",
     "active",
     "background",
     "active",
-    "inactive",
+    "covered",
     "active",
-  ] satisfies Visibility[]) {
-    application.show(visibility);
+  ] satisfies State[]) {
+    application.show(state);
     await flushMicrotasks();
   }
 
@@ -408,7 +395,7 @@ test("an app that is in front when it starts, or that found its launch press, re
 
 test("an app that a system dialog covers while it starts is in front, and reads its launch press once", async () => {
   const mock = createMockAdapter();
-  const application = createApplication("inactive");
+  const application = createApplication("covered");
   const launch = createLaunch(mock);
 
   const client = new Chime({

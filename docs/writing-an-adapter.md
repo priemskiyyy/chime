@@ -119,7 +119,7 @@ Claim what you install: the SDK module for its listeners, the task manager and t
 | `cleanup`     | Registers a function to undo what you just installed. Cleanups run in reverse order on disposal, and one that throws is contained.                                                                                    |
 | `active`      | `false` once the Chime was disposed or the start failed.                                                                                                                                                              |
 
-Chime stamps the application's `{ runtime, visibility }` on what you report, and `combine` decides which half of a pair reports presses, so an adapter installs its listeners the same way alone or in a pair.
+Chime stamps the application's `{ phase, interaction }` on what you report, and `combine` decides which half of a pair reports presses, so an adapter installs its listeners the same way alone or in a pair.
 
 Register each listener's cleanup in the line after you install it, keep the SDK's exact subscription for removal, and check `context.active()` after every `await` and after anything that can call back into the application. The core also drops a stale callback at its own sink, but the SDK should not be left holding your listeners.
 
@@ -175,7 +175,7 @@ Everything the SDK observes goes through the sink as a `NativeObservation`, whic
 | `presentation` | Who shows it: `provider-controlled` (the SDK, and Chime can influence it), `application-controlled` (nothing has, and Chime may), `provider-managed-uncontrolled` (the OS or provider, and Chime cannot) or `unknown`.                          |
 | `expires`      | When the SDK says it stops mattering, or `null`.                                                                                                                                                                                                |
 
-The core stamps the execution context, so an observation has no field for it, and a callback that arrives through `background` reads as headless. An interaction is the same observation plus `kind` (`press`, `dismiss` or `action`), the `action` name and the reply `input`. The names are untrusted until the core checks them against the schema.
+The core stamps the execution context, so an observation has no field for it, and what arrives through `background` is told with `delivery: "background"`. An interaction is the same observation plus `kind` (`press`, `dismiss` or `action`), the `action` name and the reply `input`. The names are untrusted until the core checks them against the schema.
 
 | Sink method           | Use                                                                                                                                                                                                                                                                                                                  |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -11,7 +11,7 @@ sources:
   - src/types/ChimeOptions.ts
   - src/types/ConsumerOptions.ts
   - src/types/InteractionSummary.ts
-  - src/utils/appState.ts
+  - src/types/ExecutionContext.ts
   - src/mock/createMockAdapter.ts
   - priemskiyyy/chime:docs/api.md
   - priemskiyyy/chime:docs/interactions.md
@@ -34,8 +34,10 @@ One `Chime` for each process owns the SDK. A tap waits in its queue until exactl
 ## Setup
 
 ```ts
-import { appState, Chime, notification } from "@priemskiyyy/chime";
+import { Chime, notification } from "@priemskiyyy/chime";
 import { expo } from "@priemskiyyy/chime-expo";
+import { Pulse } from "@priemskiyyy/pulse";
+import { reactNative } from "@priemskiyyy/pulse/react-native";
 import * as Notifications from "expo-notifications";
 import { AppState, Platform } from "react-native";
 import { z } from "zod";
@@ -54,6 +56,12 @@ export const schema = {
   }),
 };
 
+const pulse = new Pulse({
+  adapter: reactNative({ appState: AppState, platform: Platform.OS }),
+});
+
+pulse.start();
+
 export const chime = new Chime({
   adapter: expo({
     sdk: Notifications,
@@ -64,7 +72,7 @@ export const chime = new Chime({
     },
   }),
   schema,
-  execution: appState({ sdk: AppState }),
+  execution: pulse.state,
 });
 
 chime.start().then((startup) => {
@@ -75,7 +83,8 @@ chime.start().then((startup) => {
 ```
 
 - Constructing does nothing native. Call `start()` at boot and do not await it at module scope: a command made meanwhile waits for it.
-- Without `execution` a tap can run while the app is behind, and with Firebase on Android a tap that opens an app which a push had started is lost.
+- `execution` takes the `state` of a Pulse from `@priemskiyyy/pulse`, and the Pulse starts before the Chime. Without it a tap can run while the app is behind, and with Firebase on Android a tap that opens an app which a push had started is lost.
+- Do not make `ready` depend on `pulse.state.get().interaction`: on Android it is `unavailable` while the notification shade is open, which is where a tap comes from, and turning `ready` off stops the handler that runs.
 - A second Chime over the same SDK fails with `OWNERSHIP_CONFLICT`. Do not make a new one at a sign-in: the SDK can hand it the tap that launched the app once more.
 - A schema that you hoist needs `notification(...)` around each entry with actions, or its literals widen and `new Chime` refuses it.
 

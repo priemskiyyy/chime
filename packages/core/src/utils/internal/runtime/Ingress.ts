@@ -34,7 +34,6 @@ import { createNotificationRef } from "src/utils/internal/operations/createNotif
 import { BackgroundRunner } from "src/utils/internal/runtime/BackgroundRunner";
 import { decideForeground } from "src/utils/internal/runtime/decideForeground";
 import { failPresentation } from "src/utils/internal/runtime/failPresentation";
-import { isAway } from "src/utils/internal/runtime/isAway";
 import { isControlled } from "src/utils/internal/runtime/isControlled";
 import { isOwnLocal } from "src/utils/internal/runtime/isOwnLocal";
 import { OccurrenceLedger } from "src/utils/internal/runtime/OccurrenceLedger";
@@ -43,11 +42,6 @@ import { getForegroundInteraction } from "src/utils/internal/schema/getForegroun
 import { getInteraction } from "src/utils/internal/schema/getInteraction";
 import { getObservedNotification } from "src/utils/internal/schema/getObservedNotification";
 import { decodeEnvelope } from "src/utils/protocol/decodeEnvelope";
-
-const HEADLESS: ExecutionContext = Object.freeze({
-  runtime: "headless",
-  visibility: "unknown",
-});
 
 export class Ingress<
   TSchema extends NotificationSchema,
@@ -60,8 +54,8 @@ export class Ingress<
   #runtime = createRuntimeId();
   #runner;
   #execution: ExecutionContext = Object.freeze({
-    runtime: "unknown",
-    visibility: "unknown",
+    phase: "unknown",
+    interaction: "unknown",
   });
   #opened = false;
   #events;
@@ -160,19 +154,10 @@ export class Ingress<
   };
 
   #apply() {
-    if (!this.#opened || isAway(this.#execution)) {
-      this.#options.interactions.enable("abandoned");
-
-      return;
-    }
-
-    if (this.#execution.visibility === "inactive") {
-      this.#options.interactions.enable("held");
-
-      return;
-    }
-
-    this.#options.interactions.enable("open");
+    // Never the interaction: Android says it is unavailable while the shade is open, which is where a press comes from.
+    this.#options.interactions.enable(
+      this.#opened && this.#execution.phase !== "background",
+    );
   }
 
   #createId(prefix: string) {
@@ -272,7 +257,8 @@ export class Ingress<
       this.#events.emit("received", {
         notification: decoded.notification,
         native: getTypedObservation(this.#options.adapter, event).native,
-        execution: control ? this.#execution : HEADLESS,
+        execution: this.#execution,
+        delivery: control ? "foreground" : "background",
         origin: event.origin,
       });
     }

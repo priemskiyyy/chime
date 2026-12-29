@@ -113,10 +113,10 @@ export class InteractionCoordinator<
     return { status: "accepted" };
   };
 
-  enable = (mode: "open" | "held" | "abandoned") => {
-    this.#enabled = mode === "open";
+  enable = (isEnabled: boolean) => {
+    this.#enabled = isEnabled;
 
-    if (mode === "abandoned") {
+    if (!isEnabled) {
       this.#invalidate();
     }
 

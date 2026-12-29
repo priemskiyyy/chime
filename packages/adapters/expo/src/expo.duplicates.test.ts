@@ -165,15 +165,15 @@ test("a foreground push the listener delivered is not delivered again by the tas
   const { fake, client, seen, task } = await start();
   const received: string[] = [];
 
-  client.events.on("received", ({ execution }) => {
-    received.push(execution.runtime);
+  client.events.on("received", ({ delivery }) => {
+    received.push(delivery);
   });
   fake.sdk.addNotificationReceivedListener.mock.calls[0]?.[0](
     fakeExpoNotification(),
   );
   await task({ notification: null, data: { chime: ENVELOPE } });
 
-  expect(received).toEqual(["unknown"]);
+  expect(received).toEqual(["foreground"]);
   expect(seen).toEqual([]);
   client.dispose();
 });
@@ -182,15 +182,15 @@ test("a push the foreground handler answered is not delivered again by the task"
   const { fake, client, seen, task } = await start();
   const received: string[] = [];
 
-  client.events.on("received", ({ execution }) => {
-    received.push(execution.runtime);
+  client.events.on("received", ({ delivery }) => {
+    received.push(delivery);
   });
   await fake.sdk.setNotificationHandler.mock.calls[0]?.[0]?.handleNotification(
     fakeExpoNotification(),
   );
   await task({ notification: null, data: { chime: ENVELOPE } });
 
-  expect(received).toEqual(["unknown"]);
+  expect(received).toEqual(["foreground"]);
   expect(seen).toEqual([]);
   client.dispose();
 });
@@ -214,8 +214,8 @@ test("a push the task delivered before the listener is delivered once when both 
   const { fake, client, task } = await start();
   const received: string[] = [];
 
-  client.events.on("received", ({ execution }) => {
-    received.push(execution.runtime);
+  client.events.on("received", ({ delivery }) => {
+    received.push(delivery);
   });
   await task({ notification: null, data: { chime: ENVELOPE } }, "m1");
   fake.sdk.addNotificationReceivedListener.mock.calls[0]?.[0](
@@ -225,7 +225,7 @@ test("a push the task delivered before the listener is delivered once when both 
     fakeExpoNotification("m1", "m1"),
   );
 
-  expect(received).toEqual(["headless"]);
+  expect(received).toEqual(["background"]);
   client.dispose();
 });
 
@@ -234,8 +234,8 @@ test("the shared FCM message id also drops a late task after the listener, beyon
   const { fake, client, task } = await start(() => now);
   const received: string[] = [];
 
-  client.events.on("received", ({ execution }) => {
-    received.push(execution.runtime);
+  client.events.on("received", ({ delivery }) => {
+    received.push(delivery);
   });
   fake.sdk.addNotificationReceivedListener.mock.calls[0]?.[0](
     fakeExpoNotification("m1", "m1"),
@@ -243,7 +243,7 @@ test("the shared FCM message id also drops a late task after the listener, beyon
   now = 9000;
   await task({ notification: null, data: { chime: ENVELOPE } }, "m1");
 
-  expect(received).toEqual(["unknown"]);
+  expect(received).toEqual(["foreground"]);
   client.dispose();
 });
 
@@ -251,15 +251,15 @@ test("two messages with different ids and the same envelope are two pushes in ei
   const { fake, client, task } = await start();
   const received: string[] = [];
 
-  client.events.on("received", ({ execution }) => {
-    received.push(execution.runtime);
+  client.events.on("received", ({ delivery }) => {
+    received.push(delivery);
   });
   await task({ notification: null, data: { chime: ENVELOPE } }, "m1");
   fake.sdk.addNotificationReceivedListener.mock.calls[0]?.[0](
     fakeExpoNotification("m2", "m2"),
   );
 
-  expect(received).toEqual(["headless", "unknown"]);
+  expect(received).toEqual(["background", "foreground"]);
   client.dispose();
 });
 
@@ -267,15 +267,15 @@ test("without a message id a task that ran before the listener is not recognized
   const { fake, client, task } = await start();
   const received: string[] = [];
 
-  client.events.on("received", ({ execution }) => {
-    received.push(execution.runtime);
+  client.events.on("received", ({ delivery }) => {
+    received.push(delivery);
   });
   await task({ notification: null, data: { chime: ENVELOPE } });
   fake.sdk.addNotificationReceivedListener.mock.calls[0]?.[0](
     fakeExpoNotification(),
   );
 
-  expect(received).toEqual(["headless", "unknown"]);
+  expect(received).toEqual(["background", "foreground"]);
   client.dispose();
 });
 

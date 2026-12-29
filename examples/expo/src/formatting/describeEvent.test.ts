@@ -18,13 +18,14 @@ test("a received notification names its type, its text and its source", () => {
           audience: null,
         },
         native: {},
-        execution: { runtime: "application", visibility: "active" },
+        execution: { phase: "foreground", interaction: "available" },
+        delivery: "foreground",
         origin: "remote",
       },
     }),
   ).toEqual({
     tone: "info",
-    line: 'Message "Ada in #design" arrived from a push while the app was active',
+    line: 'Message "Ada in #design" arrived from a push while the app was in front',
   });
 });
 

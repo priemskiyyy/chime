@@ -53,7 +53,7 @@ export const SimulatedBreak: React.FunctionComponent<SimulatedBreakProps> = ({
           label="App in the background"
           description="Relay is behind another app. Chime holds interactions until the app is in front again, and a push is shown by the OS without telling the app."
           hint="push Ada's message from Try and tap its banner: the press waits in the Inbox until you turn this off."
-          on={execution.visibility === "background"}
+          on={execution.phase === "background"}
           onToggle={device.setBackground}
         />
         <SwitchRow

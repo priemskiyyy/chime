@@ -10,7 +10,7 @@ export const finishScript = async (run: ScriptRun, length: number) => {
     world.setMode(kind, "ok");
   }
 
-  world.setExecution({ runtime: "application", visibility: "active" });
+  world.setExecution({ phase: "foreground", interaction: "available" });
   world.releaseAll();
   await settleMicrotasks();
 

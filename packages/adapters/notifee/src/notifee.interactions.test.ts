@@ -282,7 +282,7 @@ test("a reply reaches the single consumer with its validated text", async () => 
     adapter: notifee({ sdk: fake.sdk, platform: "ios" }),
     schema: replying,
     execution: {
-      get: () => ({ runtime: "application", visibility: "active" }),
+      get: () => ({ phase: "foreground", interaction: "available" }),
       subscribe: () => () => undefined,
     },
   });

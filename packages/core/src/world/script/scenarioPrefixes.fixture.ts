@@ -38,8 +38,8 @@ export const SCENARIO_PREFIXES: ScriptEntry[][] = [
     start,
     settle({
       kind: "execution",
-      runtime: "application",
-      visibility: "inactive",
+      phase: "foreground",
+      interaction: "unavailable",
     }),
   ],
 ];

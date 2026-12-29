@@ -6,8 +6,8 @@ const hold = (
 
 const behind: WorldStep = {
   kind: "execution",
-  runtime: "application",
-  visibility: "background",
+  phase: "background",
+  interaction: "unavailable",
 };
 
 const ann: WorldStep = { kind: "consume", ready: true, scope: "ann" };

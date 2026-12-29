@@ -309,7 +309,7 @@ test("a reply waits for a ready consumer and arrives typed", async () => {
 });
 ```
 
-The test never sleeps: it releases the consumer with `update` and yields to the microtask queue. To test that a press waits while the app is behind another app, give the Chime an `execution` observable (any object with `get()` and `subscribe(listener)` over `{ runtime, visibility }`) that reads `visibility: "background"`, then flip it to `active`. For a handler that never settles, use fake timers and `interactions.timeout`, then assert the interaction is `uncertain` and that `retry(id)` without `uncertain: true` is refused.
+The test never sleeps: it releases the consumer with `update` and yields to the microtask queue. To test that a press waits while the app is behind another app, give the Chime an `execution` observable (any object with `get()` and `subscribe(listener)` over `{ phase, interaction }`) that reads `phase: "background"`, then flip it to `foreground`. For a handler that never settles, use fake timers and `interactions.timeout`, then assert the interaction is `uncertain` and that `retry(id)` without `uncertain: true` is refused.
 
 ## Script a slow or failing SDK
 

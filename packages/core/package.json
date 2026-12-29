@@ -72,5 +72,8 @@
     "chime",
     "tanstack-intent"
   ],
-  "homepage": "https://priemskiyyy.github.io/chime/"
+  "homepage": "https://priemskiyyy.github.io/chime/",
+  "devDependencies": {
+    "@priemskiyyy/pulse": "0.1.1"
+  }
 }

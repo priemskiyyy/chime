@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking, `@priemskiyyy/chime`.** The `execution` option takes `{ phase, interaction }`, which is the `state` of a [Pulse](https://github.com/priemskiyyy/pulse), and `appState` and `AppStateLike` are gone. Chime does not depend on Pulse. To change over, install `@priemskiyyy/pulse`, start one before the Chime and pass its state:
+
+  ```ts
+  const pulse = new Pulse({
+    adapter: reactNative({ appState: AppState, platform: Platform.OS }),
+  });
+
+  pulse.start();
+
+  const chime = new Chime({ adapter, schema, execution: pulse.state });
+  ```
+
+  A source of your own says `phase: "background"` where it said `runtime: "headless"` or `visibility: "background"`, and `phase: "foreground"` with `interaction: "unavailable"` where it said `visibility: "inactive"`. The `foreground` policy and the `received` event carry the new shape as well.
+
+- **Breaking, `@priemskiyyy/chime`.** A press that comes while the app is `inactive` on iOS, under a system dialog or Control Center, no longer waits until the app is active. Only the background holds one back. A system dialog and the notification shade of Android read the same, and a press must not wait for the shade.
+- **Breaking, `@priemskiyyy/chime`.** `received` says in `delivery`, `"foreground"` or `"background"`, which callback of the SDK reported the notification. Before, a background delivery had `execution.runtime: "headless"`, which hid what the application read at that moment.
+- `@priemskiyyy/chime`: the permission is also read again when the notification shade of Android or a dialog there closes, because notifications can be switched off in the shade.
+- `@priemskiyyy/chime`: the press that opened the app is also found when the application state becomes known only after `start()`.
+
 ## @priemskiyyy/chime-expo 0.1.1 - 2026-12-29
 
 - Android shows a heads-up banner while the app is open, when the channel has `importance: "high"`. Before, a notification that Chime presented in the foreground went into the shade without a banner on every channel: Chime told Expo to play no sound, Expo then marks the notification as silent, and Android shows no banner for a silent one. The channel now decides about the sound, so a channel with the default importance is heard in the foreground, as it is in the background. iOS is as before. Seen on a Samsung Galaxy A14 with Android 15.
