@@ -534,7 +534,7 @@ export const mutants = [
   {
     file: "packages/core/src/utils/Chime.ts",
     find: "!isInUse(this.#execution)",
-    replace: 'this.#execution.phase === "background"',
+    replace: 'this.#execution.phase !== "foreground"',
     describes: "an app asked for its launch press on its way to the front",
   },
   {
