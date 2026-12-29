@@ -148,13 +148,16 @@ Recorded on 2026-12-29 on the same two phones, a Samsung Galaxy A14 with Android
 - After a force stop and a start from the icon the old press did not come back.
 - Notifications switched off with a long press in the shade, over the open app: Android ended the process (`reason=8 PERMISSION CHANGE` in its exit info). The next start read `denied`. So the permission that Chime reads when the shade closes finds nothing new there.
 - Notifications switched on again in Settings, then back to the app: the same process read `authorized` without a tap.
+- The badge: with one notification shown, `badge.set(1)` left it there and `badge.set(0)` removed it. A process that had written 2 was ended, and the next one read 0. Expo does both, see [the Expo README](https://github.com/priemskiyyy/chime/blob/main/packages/adapters/expo/README.md#behavior), so the adapter has had no badge on Android since.
 
 **On the iPhone alone:**
 
 - For the press in Notification Centre, the Timeline said that the reminder arrived while the app was in front, and then one press.
 - A press followed at once by the way to the Home screen, twice: both were handled, and nothing stayed in the queue. The app was probably in the background already, so this says nothing about a handler that begins while the app is `inactive` on its way there.
+- A reply to a notification that the app had displayed itself, with a long press in Notification Centre while the process was alive in the background: it reached the consumer once, and nothing stayed in the queue.
+- The badge: written up to 3, and the process ended. The next one knew no count until it read the badge, and then read 3. After `badge.set(0)` it read 0. Nobody looked at the icon itself.
 
-**Not tried:** a system dialog that stays open on the iPhone, a handler that begins on the way to the background, a press from its lock screen, a press while a `Modal` is open, the reading of `pulse.state` itself, and everything that the run before left out, except the reply.
+**Not tried:** a system dialog that stays open on the iPhone, a handler that begins on the way to the background, a press from its lock screen, a press while a `Modal` is open, the reading of `pulse.state` itself, a push, provisional authorization, the limit of 64 pending notifications, the `suppress` policy, OEM battery managers over days, and the other adapters.
 
 ## The world fuzz
 
@@ -190,7 +193,7 @@ A maintainer runs this before a stable release, on real devices, and records the
 
 11. Foreground, background and terminated-app receipt, for a data-only push and for one with a `notification` block.
 12. The press that launched the app against the same press arriving live, to see whether it is duplicated, and an Android action tap that reaches both the Expo task and the live listener. Expo on the Android emulator and on the iOS simulator: the press that launched the app reached the consumer. Whether it is duplicated against a live press was not compared, and the action tap on both listeners was not run.
-13. Actions and replies, and what the OS shows: Android channels, iOS categories and the reply text. Expo reached the consumer with an inline reply on the emulator and on the simulator, see the runs. Not run: a reply to a notification the app displayed itself on iOS, Notifee, a physical device.
+13. Actions and replies, and what the OS shows: Android channels, iOS categories and the reply text. Expo reached the consumer with an inline reply on the emulator, on the simulator and on [two phones](#run-on-two-phones-with-a-pulse), see the runs. Not run: Notifee.
 14. Permission denial, provisional and ephemeral states: what `canAsk` reads, and what `request()` does after a denial. Expo on the Android emulator: the third request after two denials showed no dialog. Expo on the iOS simulator: after Settings turned notifications off, the permission read `denied` with `canAsk` `no`, and a press on Ask for permission showed no dialog and changed nothing. Not run: provisional and ephemeral.
 15. A local notification's echo, and a foreground original that Chime continues. Expo on the iOS simulator: with the foreground policy set to `suppress`, a pushed message was received and the OS showed no banner.
 16. Listing and cancelling owned notifications, and the same `id` displayed twice: does the second replace the first?
