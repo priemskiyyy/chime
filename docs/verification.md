@@ -6,7 +6,7 @@ description: "Exactly what each Chime gate proves and does not prove, how each l
 
 This page says what each check proves, what it does not, and what native evidence exists. It carries no test counts: run the gates and read the output.
 
-Every adapter is tested against an in-process fake of its SDK, and its types are checked against the real SDK's declarations. **None has been run against APNs or FCM, or against a provider's servers from this repository.** The Expo adapter was exercised once on an Android emulator, see [the run below](#run-on-an-android-emulator), once on an iOS simulator, see [the iOS run](#run-on-an-ios-simulator), and once on [an Android phone and an iPhone](#run-on-two-phones); no other adapter has run on a device, an emulator or a simulator. A fake SDK test is not a device test, an emulator or a simulator run is not a physical device, a cancellation is not a rollback, and an accepted native call is not a visible notification. Every adapter stays experimental until an exact build, device and profile has recorded evidence.
+Every adapter is tested against an in-process fake of its SDK, and its types are checked against the real SDK's declarations. **None has been run against APNs or FCM, or against a provider's servers from this repository.** The Expo adapter was exercised once on an Android emulator, see [the run below](#run-on-an-android-emulator), once on an iOS simulator, see [the iOS run](#run-on-an-ios-simulator), and twice on an Android phone and an iPhone, see [the first run](#run-on-two-phones) and [the second](#run-on-two-phones-with-a-pulse); no other adapter has run on a device, an emulator or a simulator. A fake SDK test is not a device test, an emulator or a simulator run is not a physical device, a cancellation is not a rollback, and an accepted native call is not a visible notification. Every adapter stays experimental until an exact build, device and profile has recorded evidence.
 
 ## What each gate proves
 
@@ -132,6 +132,30 @@ Recorded on 2026-12-28 with Release builds of the Relay example over `expo-notif
 
 **Not exercised:** a push, a reply, the badge, the `suppress` policy, OEM battery managers over days, and the other adapters. It is one phone of each system.
 
+## Run on two phones, with a Pulse
+
+Recorded on 2026-12-29 on the same two phones, a Samsung Galaxy A14 with Android 15 and an iPhone 12 Pro with iOS 18.3. The Relay example was built from the change that takes `execution` from a Pulse. Local notifications only.
+
+**On both phones:**
+
+- A press on a notification in the shade, or in Notification Centre, over the open app was handled at once, in the same process.
+- A press with the app in the background was handled once, in the same process.
+- A press after the process had been killed started the app and was handled once.
+
+**On the Galaxy alone:**
+
+- The Open button of a reminder in the shade was handled once. A reply typed in the shade over the open app reached the consumer, and the notification was gone afterwards.
+- After a force stop and a start from the icon the old press did not come back.
+- Notifications switched off with a long press in the shade, over the open app: Android ended the process (`reason=8 PERMISSION CHANGE` in its exit info). The next start read `denied`. So the permission that Chime reads when the shade closes finds nothing new there.
+- Notifications switched on again in Settings, then back to the app: the same process read `authorized` without a tap.
+
+**On the iPhone alone:**
+
+- For the press in Notification Centre, the Timeline said that the reminder arrived while the app was in front, and then one press.
+- A press followed at once by the way to the Home screen, twice: both were handled, and nothing stayed in the queue. The app was probably in the background already, so this says nothing about a handler that begins while the app is `inactive` on its way there.
+
+**Not tried:** a system dialog that stays open on the iPhone, a handler that begins on the way to the background, a press from its lock screen, a press while a `Modal` is open, the reading of `pulse.state` itself, and everything that the run before left out, except the reply.
+
 ## The world fuzz
 
 `packages/core/src/world` is an automated test. It runs inside `pnpm test:unit` with a small deterministic default, and `pnpm test:world` runs it at scale. Its oracles come from a fake world, not from Chime's own model. The world owns the truth: the permission, the push token, the badge, whether the app is in front and usable, the clock, and whether each SDK call is answered, held or rejected. It changes that truth between steps, while a random script of application calls (commands, starts, disposals, deliveries, consumer and background registrations) runs against Chime.
@@ -153,7 +177,7 @@ A maintainer runs this before a stable release, on real devices, and records the
 3. **iOS, Alerts off with Sounds on.** Leave Allow Notifications on, switch Alerts off and Sounds on. Read `permissions.get().settings`, then `display`: expect `submitted`. Record what the person gets: a sound, a list entry, nothing.
 4. **Expo and Notifee on Android 13 or later, before the first prompt.** On a fresh install, read `permissions.get()` and `display`. Expo was observed on the emulator and the simulator, see the runs above. Notifee, not run: expect `denied` with `canAsk` `unknown`, and `PERMISSION_REQUIRED` for `display` and `schedule` until `permissions.request()` is called. Record whether Notifee reads `denied` before the first prompt, and what Expo reads on a physical device.
 5. **iOS, `permissions.request()` awaited inside a consumer.** In a consumer handler, `await chime.permissions.request()`. Watch `pulse.state.get()` and `chime.interactions.get()` while the system dialog is up. Expect `foreground` with `unavailable`, the record to stay `handling`, and the handler to finish after the person answers. If it reads `background` instead, expect the record parked as `uncertain`. Record the states it takes.
-6. **Android, the notification shade.** With the app in front, open the shade: expect `pulse.state.get()` to read `foreground` with `unavailable`. Press a notification of the app there, and expect the consumer to run at once. Open the shade again, switch the notifications of the app off with a long press on one, close it, and expect `permissions.get()` to read `denied` without another tap, unless the system restarts the app.
+6. **Android, the notification shade.** With the app in front, open the shade: expect `pulse.state.get()` to read `foreground` with `unavailable`. Press a notification of the app there, and expect the consumer to run at once. Then switch the notifications of the app off with a long press on one: expect the system to end the process, and the next start to read `denied`. Observed on a Galaxy A14 with Android 15, see [the run](#run-on-two-phones-with-a-pulse), except for the reading of `pulse.state`.
 
 ### State that outlives the JavaScript runtime
 

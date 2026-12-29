@@ -58,8 +58,26 @@ const createPhone = (platform: "ios" | "android", initial: AppStateStatus) => {
     focus: () => tell("focus"),
     blur: () => tell("blur"),
     leave: () => {
+      if (platform === "ios") {
+        change("inactive");
+        change("background");
+
+        return;
+      }
+
       change("background");
       tell("blur");
+    },
+    enter: () => {
+      if (platform === "ios") {
+        change("inactive");
+        change("active");
+
+        return;
+      }
+
+      change("active");
+      tell("focus");
     },
   };
 };
@@ -232,29 +250,52 @@ test.each([
   },
 );
 
-test("the permission is read once for each return on Android, from behind and from the shade", async () => {
-  const phone = createPhone("android", "active");
-  const { client, read } = createClient(phone.pulse);
+test.each(["ios", "android"] satisfies ("ios" | "android")[])(
+  "the permission is read once for each return from behind on %s",
+  async (platform) => {
+    const phone = createPhone(platform, "active");
+    const { client, read } = createClient(phone.pulse);
+
+    phone.pulse.start();
+    phone.focus();
+    await client.start();
+    await flushMicrotasks();
+    read.mockClear();
+
+    phone.leave();
+    phone.enter();
+    await flushMicrotasks();
+
+    expect(read).toHaveBeenCalledTimes(1);
+    client.dispose();
+  },
+);
+
+test("what the person answered in a prompt that another library opened on iOS is read when it closes", async () => {
+  const phone = createPhone("ios", "active");
+  const { mock, client } = createClient(phone.pulse);
 
   phone.pulse.start();
-  phone.focus();
   await client.start();
   await flushMicrotasks();
-  read.mockClear();
 
-  phone.leave();
+  expect(client.permissions.get()).toMatchObject({
+    authorization: "authorized",
+  });
+
+  const before = client.permissions.get();
+
+  // The app never goes to the background for it.
+  phone.change("inactive");
+  mock.controls.permission = async () => ({
+    ...before,
+    authorization: "denied",
+    canAsk: "no",
+  });
   phone.change("active");
-  phone.focus();
   await flushMicrotasks();
 
-  expect(read).toHaveBeenCalledTimes(1);
-
-  // A long press in the shade can switch the notifications of the app off.
-  phone.blur();
-  phone.focus();
-  await flushMicrotasks();
-
-  expect(read).toHaveBeenCalledTimes(2);
+  expect(client.permissions.get()).toMatchObject({ authorization: "denied" });
   client.dispose();
 });
 

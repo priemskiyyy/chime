@@ -517,7 +517,8 @@ export const mutants = [
     file: "packages/core/src/utils/Chime.ts",
     find: '(phase === "background" || interaction === "unavailable")',
     replace: 'phase === "background"',
-    describes: "notifications switched off in the shade and never read",
+    describes:
+      "a prompt that another library opened on iOS, answered and never read",
   },
   {
     file: "packages/core/src/utils/internal/operations/BadgeStore.ts",
