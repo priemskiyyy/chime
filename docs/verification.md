@@ -1,5 +1,5 @@
 ---
-description: "Exactly what each Chime gate proves and does not prove, how each layer is tested, and the native evidence matrix: fake SDKs and pinned declarations, one Expo run each on an Android emulator and an iOS simulator, and nothing run on a physical device."
+description: "Exactly what each Chime gate proves and does not prove, how each layer is tested, and the native evidence matrix: fake SDKs and pinned declarations, Expo runs on an Android emulator, an iOS simulator, an Android phone and an iPhone, and nothing sent through APNs or FCM."
 ---
 
 # Verification matrix
@@ -167,7 +167,13 @@ Recorded on 2026-12-29 on the same two phones, a Samsung Galaxy A14 with Android
 - On the Galaxy the card "App icon badge" was gone and the other cards of the Try tab were there. **Display now** showed one notification.
 - On the iPhone the badge read 1 after **Add one** and **Read it**, and 0 after **Clear** and **Read it**.
 
-**Not tried:** a system dialog that stays open on the iPhone, a handler that begins on the way to the background, a press from its lock screen, a press while a `Modal` is open, the reading of `pulse.state` itself, a push, provisional authorization, the limit of 64 pending notifications, the `suppress` policy, OEM battery managers over days, and the other adapters.
+**The same day, seventy planned notifications and the foreground policy**, in Release builds of the example with a card of test buttons that is not in this repository:
+
+- Seventy calls of `schedule`, one minute apart and the latest first. On both phones all 70 answered `submitted`. The Galaxy held 70. The iPhone held 64: the six latest were missing, although they had been planned first. On both, `scheduled.list()` gave as many as `expo-notifications` itself.
+- `scheduled.cancel()` for every listed reference: 70 on the Galaxy and 64 on the iPhone, none failed, and the system then held none.
+- A notification made with `expo-notifications` directly, with a Chime envelope in its data, while the app was open. Chime asks the policy about such a one, as it does for a push. With `suppress` it was received and the system did not list it, and with `present` the system listed it. On both phones this comes from the system's list: what the screen showed was not recorded.
+
+**Not tried:** a system dialog that stays open on the iPhone, a handler that begins on the way to the background, a press from its lock screen, a press while a `Modal` is open, the reading of `pulse.state` itself, a push, provisional authorization, OEM battery managers over days, and the other adapters.
 
 ## The world fuzz
 
@@ -205,15 +211,15 @@ A maintainer runs this before a stable release, on real devices, and records the
 12. The press that launched the app against the same press arriving live, to see whether it is duplicated, and an Android action tap that reaches both the Expo task and the live listener. Expo on the Android emulator and on the iOS simulator: the press that launched the app reached the consumer. Whether it is duplicated against a live press was not compared, and the action tap on both listeners was not run.
 13. Actions and replies, and what the OS shows: Android channels, iOS categories and the reply text. Expo reached the consumer with an inline reply on the emulator, on the simulator and on [two phones](#run-on-two-phones-with-a-pulse), see the runs. Not run: Notifee.
 14. Permission denial, provisional and ephemeral states: what `canAsk` reads, and what `request()` does after a denial. Expo on the Android emulator: the third request after two denials showed no dialog. Expo on the iOS simulator: after Settings turned notifications off, the permission read `denied` with `canAsk` `no`, and a press on Ask for permission showed no dialog and changed nothing. Not run: provisional and ephemeral.
-15. A local notification's echo, and a foreground original that Chime continues. Expo on the iOS simulator: with the foreground policy set to `suppress`, a pushed message was received and the OS showed no banner.
-16. Listing and cancelling owned notifications, and the same `id` displayed twice: does the second replace the first?
+15. A local notification's echo, and a foreground original that Chime continues. Expo on the iOS simulator: with the foreground policy set to `suppress`, a pushed message was received and the OS showed no banner. Expo on [two phones](#run-on-two-phones-with-a-pulse): the same policy kept a notification from outside Chime off the system's list. Not run on a phone: a push.
+16. Listing and cancelling owned notifications, and the same `id` displayed twice: does the second replace the first? Expo on [two phones](#run-on-two-phones-with-a-pulse): every planned notification was listed and cancelled. The same `id` twice was not run.
 17. Native delegate and global-handler coexistence, including Firebase beside Notifee, and Android force-stop and iOS headless limits.
 18. **Expo, a raw push with `push: { service: "native" }`.** On iOS, `xcrun simctl push <device> <bundle id> payload.json` with `chime` at the payload root beside `aps`, then again with `chime` inside a `body` object. On Android, an FCM data message with `data.chime`. Expect `received` with the decoded type each time, in the foreground and, when `background` is configured, from the task, and no `unrecognized`. Record what `content.data` and the trigger held. Both iOS shapes were found on the simulator, see the run. `content.data` and the trigger were not recorded, and the Android FCM message and the background task were not run.
 
 ### Scheduling and the clock
 
 19. **Notifee on Android, schedule then force-stop.** `schedule` two minutes ahead, force-stop the app, and read `scheduled.list()` after relaunch. Does it fire? Repeat with the device idle in Doze. Expo on the emulator is in [the run](#run-on-an-android-emulator). Notifee was not run.
-20. **The iOS pending limit.** Schedule more than 64 local notifications and read `scheduled.list()`. Which ones does the system keep?
+20. **The iOS pending limit.** Schedule more than 64 local notifications and read `scheduled.list()`. Which ones does the system keep? Expo on [an iPhone](#run-on-two-phones-with-a-pulse): the 64 soonest, also when the latest ones were planned first. Notifee was not run.
 21. **The device clock.** Send a push whose `expires` is 30 minutes ahead, set the device clock forward one hour, and deliver it in the foreground, then in the background. Expect the foreground one suppressed, and the background one refused with `EXPIRED` on the `error` event and the handler not run. Set the clock back afterwards.
 
 A provider upgrade reopens the affected mapping. Never mark an adapter verified because the conformance suite, a fake, the world fuzz or a simulator build passes.
