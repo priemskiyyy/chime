@@ -132,7 +132,11 @@ const registration = chime.interactions.consume(
 );
 ```
 
-`ref` is the notification Chime displayed, so it is `null` for a push the OS presented itself, and Chime cannot dismiss that one. The spinner was observed on an Android emulator with Expo, and the dismissal was not run there, see [the run](verification.md#run-on-an-android-emulator). Notifee and physical devices were not run.
+`ref` is the notification Chime displayed, so it is `null` for a push the OS presented itself, and Chime cannot dismiss that one. What the dismissal does depends on Android. On a Galaxy with Android 15 the notification was gone, see [the run](verification.md#run-on-two-phones-with-a-pulse). On an emulator with Android 16 no spinner was left, but the notification stayed with the text of the reply, see [the run](verification.md#run-on-an-android-emulator). Both ran with Expo; Notifee was not run.
+
+## Folded groups on Android
+
+Android can fold several notifications of one app into a group. On an emulator with Android 16 it did so with two. A press on the folded group is not a press on a notification: Android opened the app as its icon does, removed them all, and no press arrived. Do not count on a press for what the person must see. When the app comes to the front, show from your own data what is new.
 
 ## The queue
 
