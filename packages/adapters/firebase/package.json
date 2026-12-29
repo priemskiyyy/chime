@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/chime-firebase",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Firebase Cloud Messaging adapter for Chime: push registration and delivery over the React Native Firebase messaging exports you inject, paired with a presenter such as Notifee.",
   "type": "module",
   "license": "MIT",
@@ -37,7 +37,7 @@
     "test:unit": "vitest run --root ../../.. --project firebase"
   },
   "peerDependencies": {
-    "@priemskiyyy/chime": ">=0.1.0 <0.2",
+    "@priemskiyyy/chime": ">=0.2.0 <0.3",
     "@react-native-firebase/messaging": ">=26.4.0 <27",
     "@react-native-firebase/app": ">=26.4.0 <27"
   },
