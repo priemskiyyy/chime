@@ -2,7 +2,7 @@
 
 Typed, provider-independent notification lifecycles for React Native and TypeScript. The core owns how a notification is declared and validated, which native resource has which owner, what the permission and the push registration are, in what order local commands reach the SDK and what is known about their outcome, and which interaction goes to which consumer. Adapters translate one injected notification SDK each: Expo Notifications, Firebase with Notifee, or OneSignal.
 
-No runtime dependencies, ESM only, no side effects on import. The native adapters are experimental and have not been run on a physical device.
+No runtime dependencies, ESM only, no side effects on import. The native adapters are experimental. Only the Expo adapter has been run on a phone, with local notifications.
 
 ## Installation
 
@@ -109,7 +109,7 @@ To write an adapter, use `createNotificationAdapter` and, to pair a push transpo
 
 ## Tests
 
-**Ran**: unit and property tests against the mock and in-process fakes, type contracts, the packed consumer, and a fuzz against a fake world. **Did not run**: a physical device, APNs, FCM or a provider's servers. See the [verification matrix](https://github.com/priemskiyyy/chime/blob/main/docs/verification.md).
+**Ran**: unit and property tests against the mock and in-process fakes, type contracts, the packed consumer, and a fuzz against a fake world. On an Android phone and an iPhone: the Expo adapter, with local notifications. **Did not run**: APNs, FCM or a provider's servers. See the [verification matrix](https://github.com/priemskiyyy/chime/blob/main/docs/verification.md).
 
 ## License
 
