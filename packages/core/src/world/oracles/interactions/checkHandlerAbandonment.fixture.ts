@@ -25,15 +25,11 @@ export const checkHandlerAbandonment = (trace: Trace): Violation[] =>
       ({ tick }) => tick > call.tick && tick < ended.tick,
     );
 
-    const away = inside.some(({ what, value }) => {
-      if (what !== "execution") {
-        return false;
-      }
-
-      const { runtime, visibility } = getExecutionChange(value);
-
-      return runtime === "headless" || visibility === "background";
-    });
+    const away = inside.some(
+      ({ what, value }) =>
+        what === "execution" &&
+        getExecutionChange(value).phase === "background",
+    );
 
     const changed = inside.some(
       ({ what }) => what === "consumer" || what === "dispose",
@@ -53,7 +49,7 @@ export const checkHandlerAbandonment = (trace: Trace): Violation[] =>
         violate(
           "handler.aborted-unexplained",
           call.delivery,
-          `${label} was abandoned although the world only made the app inactive or active and the consumer held still`,
+          `${label} was abandoned although the world never took the app away and the consumer held still`,
         ),
       ];
     }

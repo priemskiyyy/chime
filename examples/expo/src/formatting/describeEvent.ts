@@ -21,6 +21,12 @@ const ORIGINS = {
   unknown: "an unknown source",
 } satisfies Record<RelayEvents["received"]["origin"], string>;
 
+const PHASES = {
+  foreground: "in front",
+  background: "in the background",
+  unknown: "in an unknown state",
+} satisfies Record<RelayEvents["received"]["execution"]["phase"], string>;
+
 const UNRECOGNIZED = {
   "missing-envelope": "it carries no Chime data",
   "unknown-type": "its type is not in Relay's schema",
@@ -39,7 +45,7 @@ export const describeEvent = (input: EventInput): DescribedEvent =>
 
       return {
         tone: "info",
-        line: `${name} "${text}" arrived from ${ORIGINS[origin]} while the app was ${execution.visibility}`,
+        line: `${name} "${text}" arrived from ${ORIGINS[origin]} while the app was ${PHASES[execution.phase]}`,
       };
     })
     .with({ name: "interaction" }, ({ event: { interaction } }) => {

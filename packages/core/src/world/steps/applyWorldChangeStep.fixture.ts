@@ -44,8 +44,8 @@ export const applyWorldChangeStep = (world: World, step: WorldChangeStep) => {
 
   if (step.kind === "execution") {
     world.setExecution({
-      runtime: step.runtime,
-      visibility: step.visibility,
+      phase: step.phase,
+      interaction: step.interaction,
     });
 
     return;

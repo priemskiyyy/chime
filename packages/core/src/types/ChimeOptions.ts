@@ -17,7 +17,7 @@ import type { ObservableValue } from "src/types/ObservableValue";
  *   adapter,
  *   schema,
  *   namespace: "app",
- *   execution: appState({ sdk: AppState }),
+ *   execution: pulse.state,
  *   interactions: { timeout: 10_000 },
  * });
  * ```
@@ -58,16 +58,14 @@ export type ChimeOptions<
    */
   now?: () => number;
   /**
-   * What the application is doing right now. A registered, ready consumer
-   * receives presses and actions unless this reads a headless runtime or an
-   * app that is inactive or in the background, and an unknown reading
-   * dispatches. A running attempt is abandoned only when it turns headless
-   * or background, never for `inactive`, which only holds the next one. Pass
-   * `appState({ sdk: AppState })` in React Native to hold interactions while
-   * the app is behind. The runtime reads it from `start` until `dispose`, and
-   * reads the permission again when the app returns to the front. Without it
-   * the reading stays `unknown`, and a registered, ready consumer still
-   * receives interactions.
+   * What the application is doing right now: the `state` of a `Pulse` from
+   * `@priemskiyyy/pulse`, or anything of its shape. While `phase` reads
+   * `background`, presses and actions wait and a running attempt is
+   * abandoned. Nothing else holds them back, not `interaction` and not an
+   * unknown phase. The runtime reads it from `start` until `dispose`, and
+   * reads the permission again when the person returns to the app. Start the
+   * Pulse yourself, before the Chime. Without the option the reading stays
+   * `unknown`, and a registered, ready consumer receives every interaction.
    */
   execution?: ObservableValue<ExecutionContext>;
   /**

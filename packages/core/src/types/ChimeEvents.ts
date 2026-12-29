@@ -31,7 +31,15 @@ export type ChimeEvents<
      * The SDK's own event, with its concrete type.
      */
     native: TNative;
+    /**
+     * What the `execution` option read when the SDK reported it.
+     */
     execution: ExecutionContext;
+    /**
+     * Which callback of the SDK reported it: the listener of a running app,
+     * or its background callback, which can run without a UI.
+     */
+    delivery: "foreground" | "background";
     origin: "local" | "remote" | "unknown";
   };
   /**

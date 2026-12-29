@@ -1,5 +1,6 @@
-import { appState } from "@priemskiyyy/chime";
 import { expo } from "@priemskiyyy/chime-expo";
+import { Pulse } from "@priemskiyyy/pulse";
+import { reactNative } from "@priemskiyyy/pulse/react-native";
 import * as Notifications from "expo-notifications";
 import { AppState, Platform } from "react-native";
 import { createLab } from "src/lab/createLab";
@@ -14,8 +15,15 @@ const { major, minor, patch } = Platform.constants.reactNativeVersion;
  * a development build. A push token needs a physical device and the provider's
  * credentials, and without them registering fails, which the app shows.
  */
-export const startLab = (): Lab =>
-  createLab({
+export const startLab = (): Lab => {
+  const pulse = new Pulse({
+    adapter: reactNative({ appState: AppState, platform: Platform.OS }),
+  });
+
+  // Before the Chime, so its first reading is the real one.
+  pulse.start();
+
+  return createLab({
     adapter: expo({
       sdk: Notifications,
       platform: Platform.OS,
@@ -24,8 +32,9 @@ export const startLab = (): Lab =>
         channel: { id: "relay", name: "Relay", importance: "high" },
       },
     }),
-    execution: appState({ sdk: AppState }),
+    execution: pulse.state,
     device: null,
     timeline: createTimeline(),
     runtime: `${Platform.OS} ${Platform.Version}, React Native ${major}.${minor}.${patch}`,
   });
+};

@@ -1,25 +1,25 @@
 /**
- * What the native side knows about where the code is running. Whether the
- * application can act on an interaction stays the application's own call,
- * through the consumer's `ready`; a Chime holds interactions back only while
- * it knows the process is headless or the app is not in front.
+ * What the application is doing, in the shape of `pulse.state` from
+ * `@priemskiyyy/pulse`, so that observable is the `execution` option as it is.
+ * Any source of the same shape works.
  *
  * @example
  * ```ts
  * const execution: ExecutionContext = {
- *   runtime: "application",
- *   visibility: "active",
+ *   phase: "foreground",
+ *   interaction: "available",
  * };
  * ```
  */
 export type ExecutionContext = {
   /**
-   * `application` for the app process, `headless` for a background task and
-   * `unknown` when nothing reported.
+   * Whether the app is in front. Only `background` holds interactions back.
    */
-  runtime: "application" | "headless" | "unknown";
+  phase: "foreground" | "background" | "unknown";
   /**
-   * Whether the app is in front, `inactive` (transitioning), or behind.
+   * Whether the person can use the app right now. It is `unavailable` under a
+   * system dialog on iOS and under the notification shade on Android, and
+   * holds nothing back.
    */
-  visibility: "active" | "inactive" | "background" | "unknown";
+  interaction: "available" | "unavailable" | "unknown";
 };

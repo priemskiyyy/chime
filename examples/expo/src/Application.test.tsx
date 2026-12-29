@@ -246,7 +246,7 @@ test("display now lands: a receipt, a banner, the list and a line in the timelin
 
   expect(
     getTimeline().getByText(
-      /Message "Ada in #design" arrived from Relay itself while the app was active/,
+      /Message "Ada in #design" arrived from Relay itself while the app was in front/,
     ),
   ).toBeTruthy();
 });
@@ -659,7 +659,7 @@ test("the foreground policy decides whether a push shows while the app is open",
 
   expect(
     getTimeline().getByText(
-      /Reminder "Reminder: #launch" arrived from a push while the app was active/,
+      /Reminder "Reminder: #launch" arrived from a push while the app was in front/,
     ),
   ).toBeTruthy();
 
@@ -758,8 +758,8 @@ const createLabOnRealDevice = (mock: MockAdapter<RelaySchema>) => {
   const lab = createLab({
     adapter: mock.adapter,
     execution: createValueStore({
-      runtime: "application",
-      visibility: "active",
+      phase: "foreground",
+      interaction: "available",
     }),
     device: null,
     timeline: createTimeline(),
@@ -877,12 +877,12 @@ test("the OS of a real device reaches Relay through the typed mock: a due schedu
 
   expect(
     getTimeline().getByText(
-      /Reminder "Reminder: #launch" arrived from Relay itself while the app was active/,
+      /Reminder "Reminder: #launch" arrived from Relay itself while the app was in front/,
     ),
   ).toBeTruthy();
   expect(
     getTimeline().getByText(
-      /Reminder "Reminder: #launch" arrived from a push while the app was active/,
+      /Reminder "Reminder: #launch" arrived from a push while the app was in front/,
     ),
   ).toBeTruthy();
   expect(

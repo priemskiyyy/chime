@@ -144,6 +144,7 @@ test("an event carries what happened and the SDK's own event, and no counter, cl
   await flushMicrotasks();
 
   expect(Object.keys(received[0] ?? {}).sort()).toEqual([
+    "delivery",
     "execution",
     "native",
     "notification",

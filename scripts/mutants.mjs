@@ -118,10 +118,22 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/internal/runtime/Ingress.ts",
-    find: 'if (this.#execution.visibility === "inactive") {\n      this.#options.interactions.enable("held");',
-    replace:
-      'if (this.#execution.visibility === "inactive") {\n      this.#options.interactions.enable("abandoned");',
-    describes: "a handler abandoned when a system dialog opens",
+    find: 'this.#opened && this.#execution.phase !== "background",',
+    replace: 'this.#opened && this.#execution.interaction !== "unavailable",',
+    describes:
+      "a press held back while the shade or a system dialog covers the app",
+  },
+  {
+    file: "packages/core/src/utils/internal/runtime/Ingress.ts",
+    find: 'this.#opened && this.#execution.phase !== "background",',
+    replace: 'this.#opened && this.#execution.phase === "foreground",',
+    describes: "a press held back while nobody says where the app is",
+  },
+  {
+    file: "packages/core/src/utils/internal/runtime/Ingress.ts",
+    find: 'delivery: control ? "foreground" : "background",',
+    replace: 'delivery: "foreground",',
+    describes: "a background delivery told as one to the running app",
   },
   {
     file: "packages/core/src/utils/internal/operations/BadgeStore.ts",
@@ -242,15 +254,15 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "this.#unopened = isBehind && openings === this.#openings;",
+    find: "this.#unopened = !isInFront && openings === this.#openings;",
     replace: "this.#unopened = false;",
     describes:
       "a launch press never asked for again when a push had started the app",
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "const isBehind = isAway(this.#execution);",
-    replace: 'const isBehind = this.#execution.visibility !== "active";',
+    find: 'const isInFront = this.#execution.phase === "foreground";',
+    replace: 'const isInFront = this.#execution.interaction !== "unavailable";',
     describes: "a launch press asked for twice in an app that a dialog covers",
   },
   {
@@ -262,8 +274,8 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "isBehind && openings === this.#openings;",
-    replace: "isBehind;",
+    find: "!isInFront && openings === this.#openings;",
+    replace: "!isInFront;",
     describes:
       "a launch press asked for a third time, after it was asked for in front",
   },
@@ -324,9 +336,9 @@ export const mutants = [
     describes: "a command refused by a denial that a prompt has just undone",
   },
   {
-    file: "packages/core/src/utils/internal/runtime/isAway.ts",
-    find: 'execution.runtime === "headless" || execution.visibility === "background"',
-    replace: 'execution.runtime === "headless"',
+    file: "packages/core/src/utils/internal/runtime/Ingress.ts",
+    find: 'this.#opened && this.#execution.phase !== "background",',
+    replace: "this.#opened,",
     describes: "a press handled while the app is behind",
   },
   {
@@ -496,9 +508,16 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: "const isBehind = isAway(this.#execution);",
-    replace: 'const isBehind = this.#execution.visibility === "background";',
-    describes: "a launch press after a headless start never asked for again",
+    find: 'const isInFront = this.#execution.phase === "foreground";',
+    replace: 'const isInFront = this.#execution.phase !== "background";',
+    describes:
+      "the press that opened an app lost when the Pulse starts after the Chime",
+  },
+  {
+    file: "packages/core/src/utils/Chime.ts",
+    find: '(phase === "background" || interaction === "unavailable")',
+    replace: 'phase === "background"',
+    describes: "notifications switched off in the shade and never read",
   },
   {
     file: "packages/core/src/utils/internal/operations/BadgeStore.ts",
@@ -514,8 +533,8 @@ export const mutants = [
   },
   {
     file: "packages/core/src/utils/Chime.ts",
-    find: '      isAway(this.#execution) ||\n      this.#execution.visibility !== "active"\n',
-    replace: "      isAway(this.#execution)\n",
+    find: "!isInUse(this.#execution)",
+    replace: 'this.#execution.phase === "background"',
     describes: "an app asked for its launch press on its way to the front",
   },
   {

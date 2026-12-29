@@ -78,7 +78,7 @@ Firebase registers the device and receives pushes, Notifee presents and owns eve
 | initial open                       | `getInitialNotification()`                                                | Read once after start. Becomes a `press` or an `action` interaction.                  |
 | `received`                         | `onForegroundEvent`, `DELIVERED`                                          | Also `onBackgroundEvent`: to the background handler once one is registered.           |
 | `press`, `action`, `dismiss`       | `PRESS`, `ACTION_PRESS` (with `input` for a reply), `DISMISSED`           | Other event types and events without a notification are ignored.                      |
-| background handler                 | `onBackgroundEvent(handler)`                                              | Installed at `start()`. A registered handler reports a `headless` runtime.            |
+| background handler                 | `onBackgroundEvent(handler)`                                              | Installed at `start()`. What it receives is told with `delivery: "background"`.       |
 
 Display text maps to `title`, `body` and `subtitle`. On Android every notification gets Notifee's default press action, because Notifee reports a press only for a notification that has one. `ios.thread` becomes `threadId`, and `android.group` becomes `groupId`.
 

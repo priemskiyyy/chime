@@ -676,8 +676,8 @@ test("the foreground policy still decides for a live sighting that follows its h
     foreground: policy,
   });
 
-  client.events.on("received", ({ execution }) => {
-    received.push(execution.runtime);
+  client.events.on("received", ({ delivery }) => {
+    received.push(delivery);
   });
   await client.registerBackgroundHandler(() => undefined);
   await client.start();
@@ -688,7 +688,7 @@ test("the foreground policy still decides for a live sighting that follows its h
   expect(policy).toHaveBeenCalledOnce();
   expect(mock.foreground(observation())).toBe("suppress-original");
   expect(policy).toHaveBeenCalledOnce();
-  expect(received).toEqual(["headless"]);
+  expect(received).toEqual(["background"]);
   client.dispose();
 });
 
@@ -703,8 +703,8 @@ test("a headless sighting after the live one neither asks the policy again nor r
     foreground: policy,
   });
 
-  client.events.on("received", ({ execution }) => {
-    received.push(execution.runtime);
+  client.events.on("received", ({ delivery }) => {
+    received.push(delivery);
   });
   await client.registerBackgroundHandler(() => undefined);
   await client.start();
@@ -715,7 +715,7 @@ test("a headless sighting after the live one neither asks the policy again nor r
 
   expect(mock.foreground(observation())).toBe("permit-original");
   expect(policy).toHaveBeenCalledOnce();
-  expect(received).toEqual(["unknown"]);
+  expect(received).toEqual(["foreground"]);
   client.dispose();
 });
 

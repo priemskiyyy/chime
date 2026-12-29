@@ -1,5 +1,4 @@
 import { Chime } from "@priemskiyyy/chime";
-import type { ExecutionContext } from "@priemskiyyy/chime";
 import { fakeFirebase } from "src/fakeFirebase.fixture";
 import { firebase } from "src/firebase";
 import { expect, test } from "vitest";
@@ -39,22 +38,22 @@ test("background callback is installed synchronously and finishes after disposal
   expect(calls).toBe(1);
 });
 
-test("a background receipt runs headless without a UI, whatever the foreground context says", async () => {
+test("a background receipt is told as one, whatever the application reads", async () => {
   const fixture = fakeFirebase();
 
   const client = new Chime({
     adapter: firebase({ ...fixture, platform: "android" }),
     schema: { message: z.string() },
     execution: {
-      get: () => ({ runtime: "application", visibility: "active" }),
+      get: () => ({ phase: "foreground", interaction: "available" }),
       subscribe: () => () => undefined,
     },
   });
 
-  const seen: ExecutionContext[] = [];
+  const seen: string[] = [];
 
-  client.events.on("received", ({ execution }) => {
-    seen.push(execution);
+  client.events.on("received", ({ delivery }) => {
+    seen.push(delivery);
   });
   await client.registerBackgroundHandler(() => undefined);
   await fixture.sdk.setBackgroundMessageHandler.mock.calls[0]?.[1]({
@@ -62,6 +61,6 @@ test("a background receipt runs headless without a UI, whatever the foreground c
     data: { chime: ENVELOPE },
   });
 
-  expect(seen).toEqual([{ runtime: "headless", visibility: "unknown" }]);
+  expect(seen).toEqual(["background"]);
   client.dispose();
 });

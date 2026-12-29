@@ -3,7 +3,7 @@ import { getExecutionChange } from "src/world/trace/getExecutionChange.fixture";
 import type { Trace } from "src/world/types/Trace";
 import type { Violation } from "src/world/types/Violation";
 
-// Whether nobody had the app in front, the last time the world said so.
+// Whether the app was not known to be in front, the last time the world said something.
 const isBehind = (trace: Trace, tick: number) => {
   const last = trace.changes
     .filter((change) => change.what === "execution" && change.tick < tick)
@@ -13,9 +13,7 @@ const isBehind = (trace: Trace, tick: number) => {
     return false;
   }
 
-  const { runtime, visibility } = getExecutionChange(last.value);
-
-  return runtime === "headless" || visibility === "background";
+  return getExecutionChange(last.value).phase !== "foreground";
 };
 
 export const checkLaunchReads = (trace: Trace): Violation[] => {

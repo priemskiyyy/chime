@@ -46,6 +46,7 @@
     "@priemskiyyy/chime-notifee": "workspace:*",
     "@priemskiyyy/chime-onesignal": "workspace:*",
     "@priemskiyyy/chime-react": "workspace:*",
+    "@priemskiyyy/pulse": "0.1.1",
     "@react-native-firebase/app": "26.4.0",
     "@react-native-firebase/messaging": "26.4.0",
     "@standard-schema/spec": "1.1.0",

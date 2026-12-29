@@ -5,7 +5,7 @@ import type { Violation } from "src/world/types/Violation";
 export const checkHandlerRuns = (trace: Trace): Violation[] =>
   trace.handlerCalls.flatMap((call) => {
     const label = `handler call for step ${call.delivery}`;
-    const { runtime, visibility } = call.execution;
+    const { phase, interaction } = call.execution;
     const violations: Violation[] = [];
 
     if (call.disposed) {
@@ -28,16 +28,12 @@ export const checkHandlerRuns = (trace: Trace): Violation[] =>
       );
     }
 
-    if (
-      runtime === "headless" ||
-      visibility === "inactive" ||
-      visibility === "background"
-    ) {
+    if (phase === "background") {
       violations.push(
         violate(
           "interaction.unable",
           call.delivery,
-          `${label} ran while the world said ${runtime}/${visibility}`,
+          `${label} ran while the world said ${phase}/${interaction}`,
         ),
       );
     }

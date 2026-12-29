@@ -41,7 +41,7 @@ const decide = (
     },
     {
       foreground: options.policy,
-      execution: { runtime: "application", visibility: "active" },
+      execution: { phase: "foreground", interaction: "available" },
       now: () => 1_000,
       report,
     },

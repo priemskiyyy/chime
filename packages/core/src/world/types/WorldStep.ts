@@ -1,3 +1,4 @@
+import type { ExecutionContext } from "src/types/ExecutionContext";
 import type { Authorization } from "src/world/types/Authorization";
 import type { CallKind } from "src/world/types/CallKind";
 import type { CallMode } from "src/world/types/CallMode";
@@ -9,8 +10,8 @@ export type WorldStep =
   | { kind: "badge-world"; value: number }
   | {
       kind: "execution";
-      runtime: "application" | "headless" | "unknown";
-      visibility: "active" | "inactive" | "background" | "unknown";
+      phase: ExecutionContext["phase"];
+      interaction: ExecutionContext["interaction"];
     }
   | { kind: "clock"; advance: number }
   | { kind: "mode"; target: CallKind; mode: CallMode }

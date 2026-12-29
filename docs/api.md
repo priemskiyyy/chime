@@ -22,14 +22,22 @@ One `Chime` serves one application, over one adapter and one schema. This page i
 ## Create a Chime
 
 ```ts
-import { AppState } from "react-native";
-import { appState, Chime } from "@priemskiyyy/chime";
+import { Chime } from "@priemskiyyy/chime";
+import { Pulse } from "@priemskiyyy/pulse";
+import { reactNative } from "@priemskiyyy/pulse/react-native";
+import { AppState, Platform } from "react-native";
+
+const pulse = new Pulse({
+  adapter: reactNative({ appState: AppState, platform: Platform.OS }),
+});
+
+pulse.start();
 
 export const app = new Chime({
   adapter,
   schema,
   namespace: "app",
-  execution: appState({ sdk: AppState }),
+  execution: pulse.state,
   foreground: () => ({ action: "present" }),
   interactions: { timeout: 30_000 },
   diagnostics: { history: 50 },
@@ -42,7 +50,7 @@ export const app = new Chime({
 | `schema`               | required    | A plain object of notification names. Each value is a Standard Schema validator, or `notification({ schema, actions })`. See [the schema](#the-schema).                                                                                                                                    |
 | `namespace`            | `"default"` | 1 to 256 characters. It scopes the native references Chime mints, so two runtimes in one app can tell their notifications apart. It is encoded into every native notification id and iOS category, so renaming it later orphans what is already scheduled or showing under the old name.   |
 | `now`                  | `Date.now`  | The clock, in epoch milliseconds, handed to the adapter too. Expiries, deadlines, `checked.at` and diagnostic timestamps read it, and it reads `Date.now()` at each call, so fake timers move it. A wait (a command's timeout, the start's 10 seconds) is a real timer and never reads it. |
-| `execution`            | none        | Optional. An observable of `{ runtime, visibility }` that tells Chime when the app is in front, usually `appState({ sdk: AppState })`. See [interactions](interactions.md#execution) for what it holds back.                                                                               |
+| `execution`            | none        | Optional. An observable of `{ phase, interaction }` that tells Chime when the app is in front, usually the `state` of a [Pulse](https://github.com/priemskiyyy/pulse). See [interactions](interactions.md#execution) for what it holds back.                                               |
 | `foreground`           | delegate    | A synchronous policy for a notification that arrives in the foreground. See [foreground presentation](#foreground-presentation).                                                                                                                                                           |
 | `interactions.timeout` | 30,000      | How long one consumer attempt may run, in milliseconds, from 1 to 2,147,483,647. The queue itself is fixed: 32 interactions, each valid for 24 hours.                                                                                                                                      |
 | `onNativeError`        | none        | Optional, for development: receives the SDK's raw error, see [seeing the raw SDK error](#seeing-the-raw-sdk-error).                                                                                                                                                                        |
@@ -106,7 +114,7 @@ chime.start().then((startup) => {
 
 - `start()` returns a `StartupReport`, `{ status: "active" }` or `{ status: "failed", error }`. Concurrent calls share one result. The adapter has 10 seconds to become ready, then the start fails with `TIMEOUT`. A failed start releases what it took and can be retried; a start after `dispose()` answers `DISPOSED`. `OWNERSHIP_CONFLICT` means another Chime already holds the same SDK object: one native resource has one owner until that Chime is disposed.
 - Do not `await` `start()` at module scope, but keep its promise and log a `failed` report, as above. A command made while `start()` is in flight (`display`, `schedule`, the lists, `badge`, `permissions` and `push`) waits for it inside its own `timeout` and then runs, so an unawaited start is safe for commands. When the start fails, the commands that waited fail with the start's own error code, such as `OWNERSHIP_CONFLICT` or `TIMEOUT`, without touching the SDK: `display` resolves `failed` with it, and `permissions.request()` and `push.register()` resolve a snapshot whose `status` is `error` and whose `error` carries it. A command made when `start()` was never called, or after a failed start has finished and before the next one, answers `RUNTIME_NOT_STARTED`, and one made after `dispose()` answers `DISPOSED`. A notification Chime presents from a background handler does not wait for `start()`.
-- Active infrastructure is not a permission and not a push token. `start()` starts a permission read without waiting for it, so the snapshot fills in right after, and it never prompts, registers or reads a token. The press that launched the application, when the adapter can read it, is captured during `start()`. A push can start your JavaScript before anybody opens the app. With an `execution` option such as `appState({ sdk: AppState })`, a Chime that started in the background, or headless, without a launch press reads it once more when the app is first active.
+- Active infrastructure is not a permission and not a push token. `start()` starts a permission read without waiting for it, so the snapshot fills in right after, and it never prompts, registers or reads a token. The press that launched the application, when the adapter can read it, is captured during `start()`. A push can start your JavaScript before anybody opens the app. With the `execution` option, a Chime that did not know the app in front when it started, and found no launch press, reads it once more when the app is first in front.
 - `registerBackgroundHandler(handler)` acquires the adapter by itself, so it works before and without `start()`. The two share one acquisition: when the adapter cannot open, for example on an `OWNERSHIP_CONFLICT`, a `start()` and a background registration fail together, in either order. Registering the same handler again joins the first call; a different handler throws `BACKGROUND_HANDLER_CONFLICT`. An adapter without background support answers `UNSUPPORTED_OPERATION`. It resolves `{ status: "registered" }` or a failure. See [background work](interactions.md#background-work).
 - `dispose()` removes the listeners and claims Chime added, stops notifying observers, drops the interaction queue and makes every later call answer `DISPOSED`. It is not a rollback: it never unregisters the device, deletes a token, cancels a schedule, dismisses a notification or restores a handler you replaced. Whatever the SDK keeps, it keeps.
 - `chime.native` is `{ status: "unavailable" }` until the Chime has acquired the adapter, through `start()` or `registerBackgroundHandler()`, and again after a failed start or `dispose()`. In between it is `{ status: "available", adapter }`. `adapter` is the SDK you passed in, with its own type; for `combine` it is `{ transport, presenter }`. Calls through it bypass Chime's ordering and capability checks, so do not replace handlers or mutate resources Chime owns.
@@ -149,7 +157,7 @@ await chime.permissions.openSettings();
 - `authorization: "unknown"` means either that nothing was read yet or that the SDK did not say, and `status` tells them apart: `uninitialized` is not read yet, `ready` is an SDK that gave no answer, `unsupported` is an adapter that cannot read permission and `error` is a read that failed. `canAsk` is a word because `unknown` is a real value, not a falsy one: test `canAsk === "yes"`, never `if (canAsk)`. The snapshot is a union on `status`: `status === "error"` gives a non-null `error`, `status === "ready"` gives `checked.at`, and `push.get()` and `badge.get()` narrow the same way.
 - The prompt has no deadline of its own beyond the longest timer, about 24.8 days, so `request()` waits for as long as the person takes, and an answer that arrives late is committed. `refresh()` never waits for it: while a prompt is open, `refresh()` resolves the current snapshot at once and starts no read, so an `await chime.permissions.refresh()` in an app-resume handler cannot hang behind the dialog, and the prompt commits its own answer when the person gives it. A `refresh()` that finds a read already in flight joins it. A plain read gives up after 10 seconds with a `TIMEOUT` error on the snapshot, and still commits what the SDK answers later unless a newer read has started.
 - `request()` after a denial resolves a snapshot and does not promise a prompt. iOS shows its prompt once, so there the call changes nothing and `canAsk` reads `no`; only Settings can change the answer. On Android with Expo, `canAsk` follows `canAskAgain`, and below Android 13, or in an app that targets below 13, there is no dialog at all, so `request()` only reads. These are the platforms' rules as the SDKs' declarations and source state them, not run on a physical device; the emulator and simulator runs are in [the verification matrix](verification.md#native-evidence).
-- There is no permission event, and a change the person makes in Settings raises none either. The snapshot learns of it when Chime reads again: at the next `display`, `schedule` or presentation, at `refresh()`, and, when you gave the Chime an `execution` option such as `appState({ sdk: AppState })`, when the app returns to `active` from `inactive` or the background. That read is always a new one: it does not join a read that was asked before the return, whose late answer changes nothing once the new one has succeeded, and whoever waits for the older one gets the answer of the new one. While a prompt is open the return reads nothing. Without `execution`, call `permissions.refresh()` yourself when the app resumes and after `openSettings()`. Subscribe to `chime.permissions`, or read it with `useNotificationPermission()` in [React](react.md).
+- There is no permission event, and a change the person makes in Settings raises none either. The snapshot learns of it when Chime reads again: at the next `display`, `schedule` or presentation, at `refresh()`, and, when you gave the Chime an `execution` option, when the person returns to the app: from the background, or from something that covered it, such as a system dialog or the notification shade of Android, where notifications can be switched off as well. That read is always a new one: it does not join a read that was asked before the return, whose late answer changes nothing once the new one has succeeded, and whoever waits for the older one gets the answer of the new one. While a prompt is open the return reads nothing. Without `execution`, call `permissions.refresh()` yourself when the app resumes and after `openSettings()`. Subscribe to `chime.permissions`, or read it with `useNotificationPermission()` in [React](react.md).
 - `openSettings()` resolves `{ status: "submitted" }`, which says the SDK accepted the call and not that the page opened, or a failure. Where the SDK has no such call it fails with `UNSUPPORTED_OPERATION`, see [what each one implements](adapters.md#what-each-one-implements); React Native's `Linking.openSettings()` works with any adapter.
 
 ## Push registration
@@ -354,7 +362,7 @@ export const debugging = new Chime({
 
 ## Foreground presentation
 
-A notification that arrives while the application is open goes through the `foreground` option, a synchronous function that answers `{ action: "present" | "suppress" | "delegate" }`. It defaults to `delegate`. Only `present` takes `content`, the text for a data-only message. Its second argument is a `ForegroundContext`, `{ execution, presentation }`: what the Chime's `execution` option reads (Chime stamps it, and it reads `unknown` without the option), and who controls the presentation.
+A notification that arrives while the application is open goes through the `foreground` option, a synchronous function that answers `{ action: "present" | "suppress" | "delegate" }`. It defaults to `delegate`. Only `present` takes `content`, the text for a data-only message. Its second argument is a `ForegroundContext`, `{ execution, presentation }`: what the Chime's `execution` option reads (both fields read `unknown` without the option), and who controls the presentation.
 
 ```ts
 import { Chime } from "@priemskiyyy/chime";
@@ -367,7 +375,7 @@ export const withPolicy = new Chime({
       return { action: "present" };
     }
 
-    if (execution.visibility === "active") {
+    if (execution.interaction === "available") {
       return { action: "suppress" };
     }
 
@@ -406,14 +414,14 @@ export const withContent = new Chime({
 
 | Event                 | Payload                                                                                                                                                    |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `received`            | `{ notification, native, execution, origin }`, with `notification` typed by the schema                                                                     |
+| `received`            | `{ notification, native, execution, delivery, origin }`, with `notification` typed by the schema                                                           |
 | `interaction`         | `{ interaction, native }`: every press, action and dismissal, foreground or background                                                                     |
 | `registrationChanged` | The new push snapshot, for the first read and then only when the endpoints, `freshness` or `subscription` differ                                           |
 | `invalid`             | `{ error }`: an envelope, an action or a reply the schema refuses                                                                                          |
 | `unrecognized`        | `{ reason }`: no envelope, an unknown type or a future version, none of which reaches a typed handler                                                      |
 | `error`               | `{ error }`: a `ChimeError` the runtime met outside a call, such as a full queue, a failed background handler or a background action that found no handler |
 
-`native` is the SDK's own event object with its own type. `execution` is what the Chime's `execution` option read when the callback ran, or `headless` for a background delivery; Chime stamps it, and an adapter reports none. Handler exceptions and rejected promises are contained. `received` fires before the OS lists the notification, so read `displayed.list()` after a tick, not inside the handler.
+`native` is the SDK's own event object with its own type. `execution` is what the Chime's `execution` option read when the callback ran. `delivery` says which callback it was: `foreground` for the listener of a running app, and `background` for the background callback, which can run without a UI, and with Expo on Android also while the app is in front. Chime stamps both, and an adapter reports neither. Handler exceptions and rejected promises are contained. `received` fires before the OS lists the notification, so read `displayed.list()` after a tick, not inside the handler.
 
 ## Diagnostics
 

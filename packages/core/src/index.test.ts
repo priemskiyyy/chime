@@ -17,7 +17,6 @@ test("the package exposes the runtime, its error and the helpers, and no interna
   expect(Object.keys(api).sort()).toEqual([
     "Chime",
     "ChimeError",
-    "appState",
     "combine",
     "createNotificationAdapter",
     "decodeNotificationRef",
@@ -49,7 +48,6 @@ test("the public types are exactly these, so a new one is always deliberate", ()
     "AdapterDescriptor",
     "AdapterOptions",
     "AdapterSink",
-    "AppStateLike",
     "BackgroundContext",
     "BackgroundEvent",
     "BadgeResult",

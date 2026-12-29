@@ -39,29 +39,35 @@ Every interaction also carries the notification's fields (`data`, `content`, `ev
 
 ## Execution
 
-Chime holds interactions back only when it knows the application cannot act on them. A registered, ready consumer receives them unless the `execution` option reads a headless runtime, or an app that is `inactive` or in the `background`. An unknown reading dispatches, and without the option nothing is ever known, so a ready consumer always runs. Dispatch starts when `start()` completes; a press that arrives during startup waits in the queue.
+Chime holds interactions back only when it knows the application cannot act on them. A registered, ready consumer receives them unless the `execution` option reads an app in the `background`. An unknown reading dispatches, and without the option nothing is ever known, so a ready consumer always runs. Dispatch starts when `start()` completes; a press that arrives during startup waits in the queue.
 
-`execution` is an optional refinement: an observable of `{ runtime, visibility }`. In React Native, `appState` builds it from `AppState`, so a press waits while the app is behind another app and runs when the app is active again:
+`execution` is an optional refinement: an observable of `{ phase, interaction }`, which is what the `state` of a [Pulse](https://github.com/priemskiyyy/pulse) is. With it a press waits while the app is behind another app, and runs when the app is in front again:
 
 ```ts
-import { AppState } from "react-native";
-import { appState, Chime } from "@priemskiyyy/chime";
+import { Chime } from "@priemskiyyy/chime";
+import { Pulse } from "@priemskiyyy/pulse";
+import { reactNative } from "@priemskiyyy/pulse/react-native";
+import { AppState, Platform } from "react-native";
 
-const chime = new Chime({
-  adapter,
-  schema,
-  execution: appState({ sdk: AppState }),
+const pulse = new Pulse({
+  adapter: reactNative({ appState: AppState, platform: Platform.OS }),
 });
+
+pulse.start();
+
+const chime = new Chime({ adapter, schema, execution: pulse.state });
 ```
 
-| Field        | Values                                          |
-| ------------ | ----------------------------------------------- |
-| `runtime`    | `application`, `headless` or `unknown`          |
-| `visibility` | `active`, `inactive`, `background` or `unknown` |
+| Field         | Values                                  | What Chime does with it                                                                              |
+| ------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `phase`       | `foreground`, `background` or `unknown` | `background` holds the next interaction and ends the attempt that runs. Nothing else holds one back. |
+| `interaction` | `available`, `unavailable` or `unknown` | Never holds anything back. When it is no longer `unavailable`, Chime reads the permission again.     |
 
-`appState` reports `runtime: "application"` and maps `AppState.currentState` to `visibility`: `active`, `inactive` and `background` as they are, and any other state, such as `extension`, as `unknown`, which dispatches. It reads and listens to nothing until the Chime acquires its adapter, and removes its listener when the Chime is disposed. Its snapshot is frozen and stays the same object until the visibility changes. Its `sdk` is typed `AppStateLike`, so any object with `currentState` and an `addEventListener("change", listener)` that returns `{ remove }` works, such as a fake in a test. For another runtime, any object with `get()` and `subscribe(listener)` over an `ExecutionContext` works.
+Chime does not depend on Pulse. Any object with `get()` and `subscribe(listener)` over an `ExecutionContext` works, such as a store of your own in a test. Start the Pulse yourself, and before the Chime: until it starts its state is `unknown`, which holds nothing back. Chime follows the state from the moment it acquires its adapter, and stops when it is disposed. It never starts or disposes the Pulse.
 
-While the reading is `inactive`, `background` or `headless`, the next interaction is held. A handler that is already running is aborted and parked as `uncertain` only when the visibility turns `background` or the runtime turns `headless`, or for the other reasons that end an attempt: `ready: false`, a new `scope`, the timeout and disposal. A transient `inactive`, which iOS reports for a system dialog or Control Center, pauses new dispatch only, so a handler that is mid-flight when a permission dialog opens finishes. Which events make iOS report `inactive` was not run on a device, see [the device checklist](verification.md#the-device-checklist). Chime stamps the same reading on what it reports, so the `received` event and the `foreground` policy say where a notification arrived, and a background delivery reads as `headless`. An adapter reports none of it. With `execution`, the permission is also read again when the app returns to `active`, see [the permission](api.md#permission). Whether the application can act, with navigation mounted and the session hydrated, is the consumer's `ready`.
+`interaction` turns `unavailable` when something covers an app that is still in front: a system dialog or Control Center on iOS, where `AppState` reads `inactive`, and on Android whatever takes the focus of the window, such as the notification shade or a `Modal`. A press can come from exactly there, so none waits for it to pass, and a handler that is running when it happens finishes. A handler that is running when `phase` turns `background` is aborted and parked as `uncertain`, as it is for the other reasons that end an attempt: `ready: false`, a new `scope`, the timeout and disposal. Which events make iOS report `inactive`, and Android a lost focus, was read in the source of React Native 0.86.3 and not run on a device, see [the device checklist](verification.md#the-device-checklist).
+
+Chime stamps the same reading on what it reports, so the `received` event and the `foreground` policy say where a notification arrived. An adapter reports none of it. With `execution`, the permission is also read again when the person returns to the app, see [the permission](api.md#permission). Whether the application can act, with navigation mounted and the session hydrated, is the consumer's `ready`.
 
 ## The consumer
 

@@ -1,6 +1,5 @@
-import { appState, Chime, ChimeError, combine } from "@priemskiyyy/chime";
+import { Chime, ChimeError, combine } from "@priemskiyyy/chime";
 import type {
-  AppStateLike,
   ChimeErrorOptions,
   ChimeOptions,
   CombineOptions,
@@ -11,15 +10,11 @@ import type {
   NotificationAdapter,
 } from "@priemskiyyy/chime";
 import { createMockAdapter } from "@priemskiyyy/chime/mock";
-import { AppState } from "react-native";
 import { expectTypeOf } from "vitest";
 
 import { schema } from "tests/types/schema";
 
 // The shapes a user writes by hand are all importable from the package root.
-export const sdk: AppStateLike = AppState;
-export const execution = appState({ sdk });
-
 const transport = createMockAdapter().adapter;
 const presenter = createMockAdapter().adapter;
 

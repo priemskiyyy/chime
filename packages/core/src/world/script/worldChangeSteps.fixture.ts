@@ -1,4 +1,5 @@
 import fc from "fast-check";
+import type { ExecutionContext } from "src/types/ExecutionContext";
 import { CALL_KINDS } from "src/world/fake/callKinds.fixture";
 import { BADGE_COUNT } from "src/world/script/badgeCount.fixture";
 import type { Authorization } from "src/world/types/Authorization";
@@ -64,21 +65,15 @@ export const WORLD_CHANGE_STEPS: fc.WeightedArbitrary<WorldStep>[] = [
   {
     weight: 3,
     arbitrary: fc
-      .tuple(
-        fc.constantFrom("application", "application", "headless", "unknown"),
-        fc.constantFrom(
-          "active",
-          "active",
-          "inactive",
-          "background",
-          "unknown",
-        ),
+      .constantFrom<ExecutionContext>(
+        { phase: "foreground", interaction: "available" },
+        { phase: "foreground", interaction: "available" },
+        { phase: "foreground", interaction: "unavailable" },
+        { phase: "foreground", interaction: "unknown" },
+        { phase: "background", interaction: "unavailable" },
+        { phase: "unknown", interaction: "unknown" },
       )
-      .map(([runtime, visibility]): WorldStep => ({
-        kind: "execution",
-        runtime,
-        visibility,
-      })),
+      .map((execution): WorldStep => ({ kind: "execution", ...execution })),
   },
   {
     weight: 3,

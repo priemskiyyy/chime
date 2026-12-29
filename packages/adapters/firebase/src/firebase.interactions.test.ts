@@ -1,4 +1,5 @@
-import { appState, Chime } from "@priemskiyyy/chime";
+import { Chime } from "@priemskiyyy/chime";
+import type { ExecutionContext } from "@priemskiyyy/chime";
 import { fakeFirebase } from "src/fakeFirebase.fixture";
 import { firebase } from "src/firebase";
 import { expect, test, vi } from "vitest";
@@ -100,12 +101,12 @@ test("an initial notification without a Chime envelope is unrecognized, not pres
 
 test("a press on Android that opens an app whose JavaScript a push had started is not lost", async () => {
   const fixture = fakeFirebase();
-  const listeners = new Set<(state: string) => void>();
-  let current = "background";
+  const listeners = new Set<() => void>();
+  let phase: ExecutionContext["phase"] = "background";
 
   // NativeRNFBTurboMessaging.java reads the intent of the current activity, and there is none before somebody opens the app. The new activity raises no onNewIntent, so no listener hears of it.
   fixture.sdk.getInitialNotification.mockImplementation(async () => {
-    if (current === "background") {
+    if (phase === "background") {
       return null;
     }
 
@@ -119,18 +120,14 @@ test("a press on Android that opens an app whose JavaScript a push had started i
   const client = new Chime({
     adapter: firebase({ ...fixture, platform: "android" }),
     schema: { message: z.string() },
-    execution: appState({
-      sdk: {
-        get currentState() {
-          return current;
-        },
-        addEventListener: (_type, listener) => {
-          listeners.add(listener);
+    execution: {
+      get: () => ({ phase, interaction: "unknown" }),
+      subscribe: (listener) => {
+        listeners.add(listener);
 
-          return { remove: () => listeners.delete(listener) };
-        },
+        return () => listeners.delete(listener);
       },
-    }),
+    },
   });
 
   await client.registerBackgroundHandler(() => {});
@@ -138,10 +135,10 @@ test("a press on Android that opens an app whose JavaScript a push had started i
 
   expect(client.interactions.get()).toEqual([]);
 
-  current = "active";
+  phase = "foreground";
 
   for (const listener of listeners) {
-    listener(current);
+    listener();
   }
 
   await vi.waitFor(() => {

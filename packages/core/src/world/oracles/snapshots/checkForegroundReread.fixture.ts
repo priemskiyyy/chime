@@ -7,20 +7,21 @@ import type { Violation } from "src/world/types/Violation";
 export const checkForegroundReread = (trace: Trace): Violation[] => {
   const violations: Violation[] = [];
   const disposal = trace.disposal?.tick ?? Infinity;
-  let visibility = "active";
+  let execution = { phase: "foreground", interaction: "available" };
 
   for (const change of trace.changes) {
     if (change.what !== "execution") {
       continue;
     }
 
-    const before = visibility;
+    const before = execution;
 
-    visibility = getExecutionChange(change.value).visibility;
+    execution = getExecutionChange(change.value);
 
     const resumed =
-      visibility === "active" &&
-      (before === "inactive" || before === "background");
+      execution.phase === "foreground" &&
+      execution.interaction !== "unavailable" &&
+      (before.phase === "background" || before.interaction === "unavailable");
 
     const active = trace.commands.some(
       ({ op, resolved }) =>
@@ -69,7 +70,7 @@ export const checkForegroundReread = (trace: Trace): Violation[] => {
       violate(
         "foreground.no-reread",
         null,
-        `the app came back from ${before} (tick ${change.tick}) and the runtime never read the permission again`,
+        `the app came back from ${before.phase}/${before.interaction} (tick ${change.tick}) and the runtime never read the permission again`,
       ),
     );
   }

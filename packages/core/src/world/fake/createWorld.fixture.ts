@@ -33,11 +33,7 @@ export const createWorld = ({ timers }: { timers: TimerMode }) => {
   const execution = createExecutionView({ record: log.record });
 
   const launch = createLaunch({
-    isInFront: () => {
-      const { runtime, visibility } = execution.get();
-
-      return runtime !== "headless" && visibility !== "background";
-    },
+    isInFront: () => execution.get().phase === "foreground",
   });
 
   const setExecution = (value: ExecutionContext) => {
@@ -88,7 +84,7 @@ export const createWorld = ({ timers }: { timers: TimerMode }) => {
   // The app shows itself first, and only then somebody asks for the press that opened it.
   const openWithPress = (press: LaunchPress) => {
     launch.launch(press);
-    setExecution({ runtime: "application", visibility: "active" });
+    setExecution({ phase: "foreground", interaction: "available" });
   };
 
   return {

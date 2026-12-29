@@ -36,7 +36,7 @@ import { RegistrationStore } from "src/utils/internal/registration/RegistrationS
 import { Acquisition } from "src/utils/internal/runtime/Acquisition";
 import { ConnectionOwner } from "src/utils/internal/runtime/ConnectionOwner";
 import { Ingress } from "src/utils/internal/runtime/Ingress";
-import { isAway } from "src/utils/internal/runtime/isAway";
+import { isInUse } from "src/utils/internal/runtime/isInUse";
 import { getDefinitions } from "src/utils/internal/schema/getDefinitions";
 
 /**
@@ -85,8 +85,8 @@ export class Chime<
   #openings = 0;
   #executionCleanup: (() => void) | null = null;
   #execution: ExecutionContext = Object.freeze({
-    runtime: "unknown",
-    visibility: "unknown",
+    phase: "unknown",
+    interaction: "unknown",
   });
 
   constructor(options: ChimeOptions<TSchema, TAdapter>) {
@@ -406,17 +406,16 @@ export class Chime<
       /**
        * Registers the one consumer of the queue. It receives one interaction
        * at a time, oldest first, while `ready` is true and `execution` does
-       * not read a headless runtime or an app that is inactive or in the
-       * background. Returning completes and removes the interaction, a throw
-       * parks it as `failed`, and running past `interactions.timeout` parks
-       * it as `uncertain`. A running attempt is also abandoned as `uncertain`
-       * when `execution` turns headless or background, but not when the app
-       * turns inactive, which iOS reports for a system dialog or the app
-       * switcher: that only holds the next interaction. The handler is typed
-       * by the schema: the interaction narrows by `type`, then `action`, then
-       * `input`. It returns `void | Promise<void>`, so an arrow that returns
-       * another API's promise, such as `(interaction) => api.send(interaction)`,
-       * does not compile: give it a block body.
+       * not read an app in the background. Returning completes and removes the
+       * interaction, a throw parks it as `failed`, and running past
+       * `interactions.timeout` parks it as `uncertain`. A running attempt is
+       * also abandoned as `uncertain` when the app goes to the background, but
+       * not when a system dialog or the notification shade covers it. The
+       * handler is typed by the schema: the interaction narrows by `type`,
+       * then `action`, then `input`. It returns `void | Promise<void>`, so an
+       * arrow that returns another API's promise, such as
+       * `(interaction) => api.send(interaction)`, does not compile: give it a
+       * block body.
        *
        * `ready` is required: pass `false` until the application can act on an
        * interaction, such as before navigation is mounted. `scope` is a key
@@ -1004,11 +1003,11 @@ export class Chime<
   };
 
   #follow(next: ExecutionContext) {
-    const { visibility } = this.#execution;
+    const { phase, interaction } = this.#execution;
 
     const resumed =
-      next.visibility === "active" &&
-      (visibility === "inactive" || visibility === "background");
+      isInUse(next) &&
+      (phase === "background" || interaction === "unavailable");
 
     this.#execution = Object.freeze({ ...next });
     this.#ingress.setExecution(next);
@@ -1113,7 +1112,8 @@ export class Chime<
   }
 
   async #readInitial(initial: NonNullable<NativePorts["initial"]>) {
-    const isBehind = isAway(this.#execution);
+    // Also while nothing is known: a Pulse can start after the Chime.
+    const isInFront = this.#execution.phase === "foreground";
     const openings = this.#openings;
 
     const result = await waitFor(
@@ -1126,7 +1126,7 @@ export class Chime<
           }
 
           // A read that began in front meanwhile has asked for that press already.
-          this.#unopened = isBehind && openings === this.#openings;
+          this.#unopened = !isInFront && openings === this.#openings;
           this.#readOpened();
         }),
       {},
@@ -1142,11 +1142,7 @@ export class Chime<
 
   // A push can start the JavaScript while the app is behind, before anybody has opened it. Not every SDK tells a listener about the press that then does, so it is read once more.
   #readOpened() {
-    if (
-      !this.#unopened ||
-      isAway(this.#execution) ||
-      this.#execution.visibility !== "active"
-    ) {
+    if (!this.#unopened || !isInUse(this.#execution)) {
       return;
     }
 

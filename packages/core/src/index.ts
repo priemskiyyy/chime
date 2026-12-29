@@ -1,4 +1,3 @@
-export { appState } from "src/utils/appState";
 export { Chime } from "src/utils/Chime";
 export { ChimeError } from "src/utils/ChimeError";
 export { combine } from "src/utils/combine";
@@ -12,7 +11,6 @@ export type { AdapterContext } from "src/types/AdapterContext";
 export type { AdapterDescriptor } from "src/types/AdapterDescriptor";
 export type { AdapterOptions } from "src/types/AdapterOptions";
 export type { AdapterSink } from "src/types/AdapterSink";
-export type { AppStateLike } from "src/types/AppStateLike";
 export type { BackgroundContext } from "src/types/BackgroundContext";
 export type { BackgroundEvent } from "src/types/BackgroundEvent";
 export type { BadgeResult } from "src/types/BadgeResult";

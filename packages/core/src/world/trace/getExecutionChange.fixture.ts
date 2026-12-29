@@ -1,5 +1,5 @@
 export const getExecutionChange = (value: string | number) => {
-  const [runtime = "", visibility = ""] = String(value).split("/");
+  const [phase = "", interaction = ""] = String(value).split("/");
 
-  return { runtime, visibility };
+  return { phase, interaction };
 };

@@ -9,15 +9,30 @@ import { getObservationTick } from "src/world/trace/getObservationTick.fixture";
 import type { Trace } from "src/world/types/Trace";
 import { expect, test } from "vitest";
 
-const away = (visibility: "active" | "inactive" | "background") =>
-  settle({ kind: "execution", runtime: "application", visibility });
+const inUse = settle({
+  kind: "execution",
+  phase: "foreground",
+  interaction: "available",
+});
 
-test("coming back to the foreground reads the permission again, so a change made in Settings meanwhile is seen", async () => {
+const covered = settle({
+  kind: "execution",
+  phase: "foreground",
+  interaction: "unavailable",
+});
+
+const behind = settle({
+  kind: "execution",
+  phase: "background",
+  interaction: "unavailable",
+});
+
+test("coming back to the app reads the permission again, so a change made in Settings meanwhile is seen", async () => {
   const { trace, found } = await replay([
     settle({ kind: "start" }),
-    away("inactive"),
+    covered,
     settle({ kind: "permission", value: "denied" }),
-    away("active"),
+    inUse,
   ]);
 
   const [last] = trace.observations.filter(({ step }) => step === 3);
@@ -26,14 +41,14 @@ test("coming back to the foreground reads the permission again, so a change made
   expect(last?.permission.authorization).toBe("denied");
 });
 
-test("a handler running when the app turns inactive and back completes and its record is removed", async () => {
+test("a handler running when something covers the app and leaves again completes and its record is removed", async () => {
   const { trace, found } = await replay([
     settle({ kind: "start" }),
     settle({ kind: "consume", ready: true, scope: null }),
     settle({ kind: "mode", target: "handler", mode: "hold" }),
     settle({ kind: "press" }),
-    away("inactive"),
-    away("active"),
+    covered,
+    inUse,
     settle({ kind: "release", target: "handler", order: "all" }),
   ]);
 
@@ -51,8 +66,8 @@ test("a handler running when the app goes to the background is abandoned and par
     settle({ kind: "consume", ready: true, scope: null }),
     settle({ kind: "mode", target: "handler", mode: "hold" }),
     settle({ kind: "press" }),
-    away("background"),
-    away("active"),
+    behind,
+    inUse,
     settle({ kind: "release", target: "handler", order: "all" }),
   ]);
 
@@ -129,7 +144,7 @@ test("the press that opens the app waits in the SDK until the Chime starts, and 
 
 test("the press that opens an app which a push had started is asked for again and handled", async () => {
   const { trace, found } = await replay([
-    away("background"),
+    behind,
     settle({ kind: "start" }),
     ann,
     settle({ kind: "launch" }),
