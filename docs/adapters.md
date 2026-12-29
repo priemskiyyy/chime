@@ -39,7 +39,7 @@ An operation an adapter does not implement is absent from `chime.operations` and
 | `push.register`, `push.refresh`                    | yes                      | yes             | no           | yes           | yes, Firebase's       |
 | `display`, `schedule`                              | yes                      | no              | yes          | no            | yes, Notifee's        |
 | displayed and scheduled lists, `dismiss`, `cancel` | yes                      | no              | yes          | no            | yes, Notifee's        |
-| `badge.read`, `badge.set`                          | yes                      | no              | iOS only     | no            | iOS only              |
+| `badge.read`, `badge.set`                          | iOS only                 | no              | iOS only     | no            | iOS only              |
 | `background`                                       | with `expo-task-manager` | yes             | yes          | no            | both, when declared   |
 | Foreground actions                                 | yes                      | no              | yes          | click actions | yes                   |
 | Background actions                                 | Android, with a task     | no              | yes          | no            | yes                   |
@@ -63,7 +63,7 @@ On Android 13 and later Notifee and Expo read `denied` before the first prompt, 
 
 ## Expo
 
-Push registration, permission, local display, scheduling, the badge, actions and optional background work, all in `expo-notifications`. The [Expo README](https://github.com/priemskiyyy/chime/blob/main/packages/adapters/expo/README.md) has the options, the full mapping and what it cannot do. It reads the envelope from every place the SDK exposes a push, including a raw APNs payload on iOS, see [the wire protocol](protocol.md#encode-on-the-sender).
+Push registration, permission, local display, scheduling, the iOS badge, actions and optional background work, all in `expo-notifications`. The [Expo README](https://github.com/priemskiyyy/chime/blob/main/packages/adapters/expo/README.md) has the options, the full mapping and what it cannot do. It reads the envelope from every place the SDK exposes a push, including a raw APNs payload on iOS, see [the wire protocol](protocol.md#encode-on-the-sender).
 
 ## Firebase with Notifee
 

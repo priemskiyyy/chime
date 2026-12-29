@@ -551,6 +551,12 @@ export const mutants = [
     describes: "an Android notification in the foreground made silent",
   },
   {
+    file: "packages/adapters/expo/src/expo.ts",
+    find: 'const hasBadge = os === "ios"',
+    replace: "const hasBadge = true",
+    describes: "a badge on Android, where 0 removes every notification",
+  },
+  {
     file: "packages/core/src/utils/internal/interactions/InteractionCoordinator.ts",
     find: "    if (this.#getIdleConsumer() === null) {\n      return;\n    }\n\n    const record",
     replace: "    const record",

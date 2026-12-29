@@ -5,26 +5,22 @@ import { getPermission } from "src/utils/getPermission";
 
 export const setBadge = async ({
   sdk,
-  os,
   count,
 }: {
   sdk: ExpoLike;
-  os: "ios" | "android";
   count: number;
 }): Promise<NativeResult<undefined>> => {
   if (await sdk.setBadgeCountAsync(count)) {
     return { status: "accepted", value: undefined };
   }
 
-  // Expo answers false both without the iOS badge permission and on launchers without badges.
-  const permission =
-    os === "ios" ? getPermission(await sdk.getPermissionsAsync()) : null;
+  // Expo answers false for every badge setting of iOS other than enabled.
+  const permission = getPermission(await sdk.getPermissionsAsync());
 
   if (
-    permission !== null &&
-    (permission.settings.badge === "disabled" ||
-      permission.authorization === "denied" ||
-      permission.authorization === "not-determined")
+    permission.settings.badge === "disabled" ||
+    permission.authorization === "denied" ||
+    permission.authorization === "not-determined"
   ) {
     return {
       status: "rejected",
