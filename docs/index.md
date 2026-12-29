@@ -31,7 +31,7 @@ Calling `Notifications.scheduleNotificationAsync` is one line. The cases around 
 
 Chime is not a push sender or a server: it ships the typed envelope a sender and the app agree on, and your backend sends it through APNs, FCM, Expo or OneSignal. It does not navigate, so a press is handed to your router. It is not analytics, a durable queue or an account system: interactions live in memory, and Chime never signs anyone in, opts anyone in or binds a token to a user. It never initializes, configures or closes an SDK, and it does not claim a notification was visible, delivered or still scheduled.
 
-The adapters are [experimental](verification.md): they are tested against fake SDKs, and only the Expo adapter has been exercised, once on an Android emulator and once on an iOS simulator, never on a physical device.
+The adapters are [experimental](verification.md): they are tested against fake SDKs, and only the Expo adapter has been exercised, on an Android emulator, an iOS simulator, one Android phone and one iPhone, never with a push through APNs or FCM.
 
 ## Where to go next
 

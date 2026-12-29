@@ -7,7 +7,7 @@ description: "Choose a Chime adapter: Expo Notifications, Firebase Cloud Messagi
 An adapter translates one notification SDK into Chime's contract: what it can read, request, display and observe, and which native resources it owns. You pass in the SDK your application already set up, and the adapter never initializes, configures, logs in or closes it.
 
 ::: warning Experimental
-Every adapter is tested against an in-process fake of its SDK and has never run on a physical device. Only Expo has been exercised, once on an Android emulator and once on an iOS simulator. Each adapter's README says what its tests ran and did not run, and the [verification matrix](verification.md) holds the evidence.
+Every adapter is tested against an in-process fake of its SDK. Only Expo has run on a device, one Android phone and one iPhone, and on an Android emulator and an iOS simulator, never with a push through APNs or FCM. Each adapter's README says what its tests ran and did not run, and the [verification matrix](verification.md) holds the evidence.
 :::
 
 ## Packages and peers

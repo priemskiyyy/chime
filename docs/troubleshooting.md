@@ -136,7 +136,7 @@ A message with a `notification` payload is shown by the system, never by Chime, 
 
 - `INVALID_TRIGGER` is a returned result, see [above](#a-display-shows-nothing). iOS truncates the time to whole seconds, so a time less than a second ahead can be refused by the OS.
 - Delivery time is the system's decision. On Android, Notifee uses WorkManager, so delivery can be late.
-- Apple limits the number of pending local notifications per application.
+- **Planned notifications are missing on iOS, although `schedule` answered `submitted`.** The system keeps only the 64 soonest of an app, see [local commands](api.md#local-commands).
 - **The lists are behind the OS.** The event stream does not report a notification delivered while the app was not running, so read the lists when the app returns to the front and again right before an action that depends on them, see [local commands](api.md#local-commands).
 - **A text reply leaves a "sending" spinner on Android.** Dismiss the notification or display it again after the consumer handles the reply, see [replies on Android](interactions.md#replies-on-android).
 
