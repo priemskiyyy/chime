@@ -166,6 +166,7 @@ test.each(["ios", "android"] satisfies ("ios" | "android")[])(
     await flushMicrotasks();
 
     expect(handled).toEqual(["press"]);
+    expect(client.interactions.get()).toEqual([]);
     client.dispose();
   },
 );

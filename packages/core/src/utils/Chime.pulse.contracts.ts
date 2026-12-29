@@ -1,26 +1,21 @@
-import { Chime } from "@priemskiyyy/chime";
-import type { ExecutionContext, ObservableValue } from "@priemskiyyy/chime";
-import { oneSignal } from "@priemskiyyy/chime-onesignal";
-import { Pulse } from "@priemskiyyy/pulse";
-import type { LifecycleState } from "@priemskiyyy/pulse";
-import { reactNative } from "@priemskiyyy/pulse/react-native";
-import { AppState, Platform } from "react-native";
-import type { OneSignal } from "react-native-onesignal";
+import type { LifecycleState, Pulse } from "@priemskiyyy/pulse";
+import type { AppStateLike } from "@priemskiyyy/pulse/react-native";
+import { createMockAdapter } from "src/mock/createMockAdapter";
+import type { ExecutionContext } from "src/types/ExecutionContext";
+import type { ObservableValue } from "src/types/ObservableValue";
+import { Chime } from "src/utils/Chime";
 import { expectTypeOf } from "vitest";
+import { z } from "zod";
 
-import { schema } from "tests/types/schema";
-
-declare const sdk: typeof OneSignal;
-
-const pulse = new Pulse({
-  adapter: reactNative({ appState: AppState, platform: Platform.OS }),
-});
+declare const pulse: Pulse;
+declare const appState: AppStateLike;
 
 // Chime does not depend on Pulse, so nothing but this says that the two shapes stay the same.
 expectTypeOf<ExecutionContext>().toEqualTypeOf<LifecycleState>();
 expectTypeOf(pulse.state).toExtend<ObservableValue<ExecutionContext>>();
 
-const adapter = oneSignal({ sdk, platform: "ios" });
+const schema = { message: z.string() };
+const { adapter } = createMockAdapter();
 
 export const chime = new Chime({ schema, adapter, execution: pulse.state });
 
@@ -28,7 +23,7 @@ export const chime = new Chime({ schema, adapter, execution: pulse.state });
 new Chime({ schema, adapter, execution: pulse });
 
 // @ts-expect-error React Native's AppState says nothing in this shape, so it goes through a Pulse.
-new Chime({ schema, adapter, execution: AppState });
+new Chime({ schema, adapter, execution: appState });
 
 new Chime({
   schema,
