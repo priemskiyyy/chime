@@ -527,6 +527,27 @@ test("foreground decisions run once per native occurrence and expired control ca
   client.dispose();
 });
 
+test("no two presses get the same interaction id, not even from the next Chime", async () => {
+  const mock = createMockAdapter();
+  const ids: string[] = [];
+
+  for (let run = 0; run < 2; run += 1) {
+    const client = new Chime({ adapter: mock.adapter, schema });
+
+    await client.start();
+
+    for (const id of ["one", "two"]) {
+      mock.interaction(press({ occurrence: { id, confidence: "native" } }));
+    }
+
+    ids.push(...client.interactions.get().map(({ id }) => id));
+    client.dispose();
+  }
+
+  expect(ids).toHaveLength(4);
+  expect(new Set(ids).size).toBe(4);
+});
+
 test("automatic presentation IDs do not replace an earlier runtime's notifications", async () => {
   const mock = createMockAdapter();
 

@@ -35,7 +35,7 @@ const registration = chime.interactions.consume(
 );
 ```
 
-Every interaction also carries the notification's fields (`data`, `content`, `event`, `ref`, `expires`, `created`, `audience`), its own `interaction.id` and `captured.at`, and `execution`, which is `foreground` for everything the consumer receives. Actions are validated before they are queued: a name the schema does not declare, or an input the action's validator refuses, is reported on the `invalid` event and never reaches a consumer.
+Every interaction also carries the notification's fields (`data`, `content`, `event`, `ref`, `expires`, `created`, `audience`), its own `interaction.id` and `captured.at`, and `execution`, which is `foreground` for everything the consumer receives. An `interaction.id` is never used again: a retried press keeps its id, and no other press gets it, not even after a restart. Actions are validated before they are queued: a name the schema does not declare, or an input the action's validator refuses, is reported on the `invalid` event and never reaches a consumer.
 
 ## Execution
 
