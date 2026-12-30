@@ -175,6 +175,22 @@ Recorded on 2026-12-29 on the same two phones, a Samsung Galaxy A14 with Android
 
 **Not tried:** a system dialog that stays open on the iPhone, a handler that begins on the way to the background, a press from its lock screen, a press while a `Modal` is open, the reading of `pulse.state` itself, a push, provisional authorization, OEM battery managers over days, and the other adapters.
 
+## Run on two phones, with Expo SDK 58
+
+Recorded on 2026-12-30 on the same two phones. The Relay example was built from a copy in which Expo SDK 58.1.5, React Native 0.88.2 and `expo-notifications` 58.1.12 replace those of SDK 57, with a [Junction](https://github.com/priemskiyyy/junction) that takes the presses from Chime. Release builds, local notifications only.
+
+**On both phones, each handled exactly once:**
+
+- A press with the app in the background, in the same process.
+- A press after the process had been killed, which started the app.
+- A press on a reminder that was planned before the process was killed and came while there was none.
+- A press while nobody was signed in. It waited, and was handled after the sign-in.
+- A reply typed in the notification, with its text.
+
+**On the Galaxy alone:** the first `request()` showed the system prompt, and the app read `authorized` after it. The button Open was handled once. Killed and opened again, the app handled nothing a second time.
+
+**Not tried with SDK 58:** a push, a background task, and everything else that this page lists for SDK 57 only.
+
 ## The world fuzz
 
 `packages/core/src/world` is an automated test. It runs inside `pnpm test:unit` with a small deterministic default, and `pnpm test:world` runs it at scale. Its oracles come from a fake world, not from Chime's own model. The world owns the truth: the permission, the push token, the badge, whether the app is in front and usable, the clock, and whether each SDK call is answered, held or rejected. It changes that truth between steps, while a random script of application calls (commands, starts, disposals, deliveries, consumer and background registrations) runs against Chime.
