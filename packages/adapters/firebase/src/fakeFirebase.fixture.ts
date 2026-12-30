@@ -3,7 +3,7 @@ import type { FirebaseLike } from "src/types/FirebaseLike";
 import { vi } from "vitest";
 
 /**
- * The modular functions of @react-native-firebase/messaging 26.4.0 the
+ * The modular functions of @react-native-firebase/messaging 27.2.0 the
  * adapter calls, over a bare `Messaging` stand-in. Every listener subscription
  * is counted until its unsubscribe runs, and, like the real module, a device
  * counts as registered for remote messages only once

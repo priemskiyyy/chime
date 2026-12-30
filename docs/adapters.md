@@ -19,7 +19,7 @@ Every package is ESM only and has no side effects on import. The core has no run
 | `@priemskiyyy/chime`           | The runtime, with the `./protocol`, `./mock` and `./testing` entry points                 | `vitest` `>=4 <6`, optional, for `./testing` only                                                           |
 | `@priemskiyyy/chime-react`     | Provider and hooks: status, permission, push registration, the queue and its consumer     | the core, `react` `>=19.2.0 <20`                                                                            |
 | `@priemskiyyy/chime-expo`      | An Expo application: push registration, permission, local display, scheduling and actions | the core, `expo-notifications` `>=57.0.0 <59`, and `expo-task-manager` `>=57.0.0 <59` for background work   |
-| `@priemskiyyy/chime-firebase`  | FCM registration and delivery. It carries messages and does not display them              | the core, `@react-native-firebase/app` `>=26.4.0 <27` and `@react-native-firebase/messaging` `>=26.4.0 <27` |
+| `@priemskiyyy/chime-firebase`  | FCM registration and delivery. It carries messages and does not display them              | the core, `@react-native-firebase/app` `>=26.4.0 <28` and `@react-native-firebase/messaging` `>=26.4.0 <28` |
 | `@priemskiyyy/chime-notifee`   | Local presentation, channels, actions and replies. Alone, or paired with Firebase         | the core, `@notifee/react-native` `>=9.1.0 <10`                                                             |
 | `@priemskiyyy/chime-onesignal` | Managed push: permission, subscription discovery and click actions                        | the core, `react-native-onesignal` `>=5.5.0 <6`                                                             |
 
