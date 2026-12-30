@@ -1,5 +1,9 @@
 # Changelog
 
+## @priemskiyyy/chime-expo - Unreleased
+
+- On Android, a data message without the fields `chime` and `body`, such as one of another service, no longer makes the background task throw a `TypeError`. It reaches Chime as an event without an envelope, as on iOS.
+
 ## @priemskiyyy/chime - Unreleased
 
 - The mock gives each delivery an id that no other mock gives. It counted from 1 in every mock, so an application that stores its presses, as with the persisted inbox of [Junction](https://github.com/priemskiyyy/junction), dropped the presses of the next launch as repeated ones. The SDK adapters were never affected.

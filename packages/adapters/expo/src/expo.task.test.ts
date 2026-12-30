@@ -10,6 +10,8 @@ import { expect, test, vi } from "vitest";
 
 const ENVELOPE = '{"v":1,"type":"message","event":{"id":"e1"},"data":"hello"}';
 
+const parsePayload: (input: string) => NotificationTaskPayload = JSON.parse;
+
 const start = async (platform: "ios" | "android" = "android") => {
   const fake = fakeExpo();
   const subject = fakeExpoContext();
@@ -107,6 +109,22 @@ test("Android dataString is parsed once, bounded, and only an object with a stri
       JSON.stringify({ chime: ENVELOPE, pad: "x".repeat(70_000) }),
     ),
   ).toEqual([undefined]);
+  subject.dispose();
+});
+
+test("an Android data message of somebody else, where Expo leaves dataString null, is received without a payload", async () => {
+  const { subject, execute } = await start();
+
+  // Expo's native module writes null when the message has no `body`, whatever its type says.
+  await execute(
+    parsePayload(
+      '{ "notification": null, "data": { "dataString": null, "from": "another service" } }',
+    ),
+  );
+
+  expect(subject.sink.background).toHaveBeenCalledWith(
+    expect.objectContaining({ payload: undefined }),
+  );
   subject.dispose();
 });
 
