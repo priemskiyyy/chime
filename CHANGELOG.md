@@ -1,5 +1,9 @@
 # Changelog
 
+## @priemskiyyy/chime - Unreleased
+
+- The mock gives each delivery an id that no other mock gives. It counted from 1 in every mock, so an application that stores its presses, as with the persisted inbox of [Junction](https://github.com/priemskiyyy/junction), dropped the presses of the next launch as repeated ones. The SDK adapters were never affected.
+
 ## @priemskiyyy/chime 0.2.0 - 2026-12-30
 
 - **Breaking.** The `execution` option takes `{ phase, interaction }`, which is the `state` of a [Pulse](https://github.com/priemskiyyy/pulse), and `appState` and `AppStateLike` are gone. Chime does not depend on Pulse. To change over, install `@priemskiyyy/pulse`, start one before the Chime and pass its state:
