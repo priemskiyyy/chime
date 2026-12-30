@@ -2,6 +2,7 @@
 
 ## @priemskiyyy/chime-expo - Unreleased
 
+- It takes `expo-notifications` and `expo-task-manager` of Expo SDK 58 too. One thing is different there on Android, and it comes from Expo: in a data message, a field that you name `dataString` yourself is ignored. Put the envelope at `chime`, or in the JSON of `body`.
 - On Android, a data message without the fields `chime` and `body`, such as one of another service, no longer makes the background task throw a `TypeError`. It reaches Chime as an event without an envelope, as on iOS.
 
 ## @priemskiyyy/chime - Unreleased

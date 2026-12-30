@@ -1,0 +1,11 @@
+// The same contracts, over the modules of Expo SDK 58.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "src/*": ["./src/*"],
+      "expo-notifications": ["../../../node_modules/expo-notifications-58"],
+      "expo-task-manager": ["../../../node_modules/expo-task-manager-58"]
+    }
+  }
+}
