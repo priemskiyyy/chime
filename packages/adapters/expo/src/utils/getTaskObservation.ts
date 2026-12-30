@@ -17,7 +17,8 @@ export const getTaskObservation = (
 
   if (
     payload === undefined &&
-    data.data.dataString !== undefined &&
+    // Null on Android when the message has no `body`, whatever Expo's type says.
+    typeof data.data.dataString === "string" &&
     data.data.dataString.length <= 65_536
   ) {
     try {
