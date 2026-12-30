@@ -32,6 +32,20 @@ export const fakeExpoRemoteMessage = (
   notification: null,
 });
 
+// `image` is new in Expo SDK 58. As a value of its own this fits the types of 57 too.
+const CONTENT = {
+  title: "Hello",
+  body: "World",
+  subtitle: null,
+  sound: null,
+  categoryIdentifier: null,
+  image: null,
+  threadIdentifier: null,
+  data: {
+    chime: '{"v":1,"type":"message","event":{"id":"e1"},"data":"hello"}',
+  },
+};
+
 export const fakeExpoNotification = (
   id = "remote",
   messageId?: string,
@@ -43,16 +57,7 @@ export const fakeExpoNotification = (
       messageId === undefined
         ? null
         : { type: "push", remoteMessage: fakeExpoRemoteMessage(messageId) },
-    content: {
-      title: "Hello",
-      body: "World",
-      subtitle: null,
-      sound: null,
-      categoryIdentifier: null,
-      data: {
-        chime: '{"v":1,"type":"message","event":{"id":"e1"},"data":"hello"}',
-      },
-    },
+    content: CONTENT,
   },
 });
 
