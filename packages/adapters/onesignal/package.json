@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/chime-onesignal",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "OneSignal adapter for Chime: subscription discovery, foreground handling and click actions over the initialized react-native-onesignal module you inject.",
   "type": "module",
   "license": "MIT",

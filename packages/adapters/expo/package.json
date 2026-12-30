@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/chime-expo",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Expo adapter for Chime: push registration, permission, local display, one-shot scheduling and interactions over the expo-notifications and expo-task-manager modules you inject.",
   "type": "module",
   "license": "MIT",

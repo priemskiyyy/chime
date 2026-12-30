@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/chime-react",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "React bindings for Chime: a provider and hooks for notification status, permission, push registration, the interaction queue and the badge, plus a hook that consumes foreground presses. Nothing starts or acquires anything by itself.",
   "type": "module",
   "license": "MIT",
