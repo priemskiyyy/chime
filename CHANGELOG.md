@@ -14,7 +14,7 @@
   const chime = new Chime({ adapter, schema, execution: pulse.state });
   ```
 
-  A source of your own says `phase: "background"` where it said `runtime: "headless"` or `visibility: "background"`, and `phase: "foreground"` with `interaction: "unavailable"` where it said `visibility: "inactive"`. The `foreground` policy and the `received` event carry the new shape as well.
+  A source of your own says `phase: "background"` where it said `runtime: "headless"` or `visibility: "background"`, and `phase: "foreground"` with `interaction: "unavailable"` where it said `visibility: "inactive"`. Without TypeScript, the old shape is taken without an error, and a press in the background is then handled at once. The `foreground` policy and the `received` event carry the new shape as well.
 
 - **Breaking.** A press that comes while the app is `inactive` on iOS, under a system dialog or Control Center, no longer waits until the app is active. Only the background holds one back. A system dialog and the notification shade of Android read the same, and a press must not wait for the shade.
 - **Breaking.** `received` says in `delivery`, `"foreground"` or `"background"`, which callback of the SDK reported the notification. Before, a background delivery had `execution.runtime: "headless"`, which hid what the application read at that moment.
