@@ -1,6 +1,12 @@
 // Each one is a mistake that a test has to notice. `find` has to fit exactly one place in its file.
 export const mutants = [
   {
+    file: "packages/core/src/mock/createMock.ts",
+    find: "`${prefix}-${run}-${sequence}`",
+    replace: "`${prefix}-${sequence}`",
+    describes: "the mock giving a press the id of one from the last launch",
+  },
+  {
     file: "packages/adapters/onesignal/src/oneSignal.ts",
     find: '        "push.refresh",',
     replace: "",

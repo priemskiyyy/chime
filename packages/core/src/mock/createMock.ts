@@ -15,6 +15,7 @@ import type { PermissionOptions } from "src/types/PermissionOptions";
 import type { PermissionState } from "src/types/PermissionState";
 import type { RegistrationState } from "src/types/RegistrationState";
 import { ChimeError } from "src/utils/ChimeError";
+import { createRuntimeId } from "src/utils/common/createRuntimeId";
 import { createNotificationAdapter } from "src/utils/createNotificationAdapter";
 import { encodeEnvelope } from "src/utils/protocol/encodeEnvelope";
 
@@ -34,6 +35,8 @@ export const createMock = <
   const displayed = new Map<string, NotificationRef>();
   const scheduled = new Map<string, NativeNotificationRequest>();
   const submissions: NativeNotificationRequest[] = [];
+  // An SDK never repeats an id, and an application may have stored the ones of its last launch.
+  const run = createRuntimeId();
   let sequence = 0;
   let authorization: MockAuthorization = "authorized";
   let choice: "authorized" | "denied" = "authorized";
@@ -41,7 +44,7 @@ export const createMock = <
   const nextId = (prefix: string) => {
     sequence += 1;
 
-    return `${prefix}-${sequence}`;
+    return `${prefix}-${run}-${sequence}`;
   };
 
   const getPermission = (): PermissionState => {
