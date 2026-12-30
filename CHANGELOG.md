@@ -1,13 +1,29 @@
 # Changelog
 
-## @priemskiyyy/chime-expo - Unreleased
+## @priemskiyyy/chime 0.2.1 - 2026-12-30
+
+- The mock gives each delivery an id that no other mock gives. It counted from 1 in every mock, so an application that stores its presses, as with the persisted inbox of [Junction](https://github.com/priemskiyyy/junction), dropped the presses of the next launch as repeated ones. The SDK adapters were never affected.
+
+## @priemskiyyy/chime-expo 0.2.1 - 2026-12-30
 
 - It takes `expo-notifications` and `expo-task-manager` of Expo SDK 58 too. One thing is different there on Android, and it comes from Expo: in a data message, a field that you name `dataString` yourself is ignored. Put the envelope at `chime`, or in the JSON of `body`.
 - On Android, a data message without the fields `chime` and `body`, such as one of another service, no longer makes the background task throw a `TypeError`. It reaches Chime as an event without an envelope, as on iOS.
 
-## @priemskiyyy/chime - Unreleased
+## @priemskiyyy/chime-firebase 0.2.1 - 2026-12-30
 
-- The mock gives each delivery an id that no other mock gives. It counted from 1 in every mock, so an application that stores its presses, as with the persisted inbox of [Junction](https://github.com/priemskiyyy/junction), dropped the presses of the next launch as repeated ones. The SDK adapters were never affected.
+- No change of its own. It has the version of the others.
+
+## @priemskiyyy/chime-notifee 0.2.1 - 2026-12-30
+
+- No change of its own. It has the version of the others.
+
+## @priemskiyyy/chime-onesignal 0.2.1 - 2026-12-30
+
+- No change of its own. It has the version of the others.
+
+## @priemskiyyy/chime-react 0.2.1 - 2026-12-30
+
+- No change of its own. It has the version of the others.
 
 ## @priemskiyyy/chime 0.2.0 - 2026-12-30
 
