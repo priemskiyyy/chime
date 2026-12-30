@@ -257,6 +257,32 @@ test("a press and an action reach the consumer typed, and the same press twice i
   ]);
 });
 
+test("a press on a new mock is a new press, also for who stored the ones of the last launch", async () => {
+  const seen: (string | undefined)[] = [];
+  const events: string[] = [];
+
+  const launch = async () => {
+    const mock = createMockAdapter({ schema: typed });
+    const client = new Chime({ adapter: mock.adapter, schema: typed });
+
+    client.interactions.consume(({ event }, { idempotency }) => {
+      seen.push(idempotency?.key);
+      events.push(event.id);
+    }, context);
+    await client.start();
+    mock.press({ type: "message", data });
+    await flushMicrotasks();
+    client.dispose();
+  };
+
+  await launch();
+  await launch();
+
+  expect(seen).toEqual([expect.any(String), expect.any(String)]);
+  expect(new Set(seen).size).toBe(2);
+  expect(new Set(events).size).toBe(2);
+});
+
 test("a background action goes to the background handler, not the consumer", async () => {
   const mock = createMockAdapter({ schema: typed });
   const client = new Chime({ adapter: mock.adapter, schema: typed });
