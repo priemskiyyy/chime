@@ -574,4 +574,10 @@ export const mutants = [
     replace: "    const record",
     describes: "an expired press dropped while nobody could take it",
   },
+  {
+    file: "packages/core/src/utils/common/copyJson.ts",
+    find: "Object.getPrototypeOf(prototype) !== null",
+    replace: "prototype !== Object.prototype",
+    describes: "data of another realm refused",
+  },
 ];

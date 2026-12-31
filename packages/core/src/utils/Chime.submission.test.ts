@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import type { NativeNotificationRequest } from "src/types/NativeNotificationRequest";
 import type { NativePorts } from "src/types/NativePorts";
 import type { NativeResult } from "src/types/NativeResult";
@@ -159,6 +160,33 @@ test("data the schema refuses never reaches the adapter", async () => {
     status: "failed",
     error: { code: "INVALID_PAYLOAD", operation: "validate" },
   });
+  client.dispose();
+});
+
+test("data of another realm is data, and its date or class instance is not", async () => {
+  const { client } = create({
+    display: (native) => Promise.resolve(accepted(native.ref)),
+  });
+
+  const display = (source: string): unknown => {
+    const data: unknown = runInNewContext(`(${source})`);
+
+    return Reflect.apply(client.display, client, [{ ...request, data }]);
+  };
+
+  await client.start();
+
+  expect(await display('{ conversation: { id: "a" } }')).toMatchObject({
+    status: "submitted",
+  });
+
+  for (const source of ["new Date(0)", "new (class Message {})()"]) {
+    expect(await display(source)).toMatchObject({
+      status: "failed",
+      error: { code: "INVALID_PAYLOAD", operation: "json.object" },
+    });
+  }
+
   client.dispose();
 });
 

@@ -43,10 +43,13 @@ export const copyJson = (
       });
     }
 
+    const prototype: unknown = Object.getPrototypeOf(value);
+
+    // Another realm, such as the one of `fetch` in a test with Jest, has an `Object.prototype` of its own.
     if (
       !Array.isArray(value) &&
-      Object.getPrototypeOf(value) !== Object.prototype &&
-      Object.getPrototypeOf(value) !== null
+      prototype !== null &&
+      Object.getPrototypeOf(prototype) !== null
     ) {
       throw new ChimeError({
         code: "INVALID_PAYLOAD",
