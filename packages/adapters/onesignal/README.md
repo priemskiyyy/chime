@@ -76,7 +76,8 @@ Do not `await` `start()` at module scope, see [the lifecycle](https://github.com
 ## Tests
 
 - **Ran**: the adapter through a real Chime against an in-process fake of the `OneSignal` export, typed from react-native-onesignal 5.5.14's declarations, including the `null` titles and action IDs its Android bridge source can produce; the conformance suite; type contracts against 5.5.14's declarations, with negative checks.
-- **Did not run**: a device, APNs, FCM or OneSignal's servers, and the iOS native bridge, whose source is not in the package. Whether a foreground notification is shown or held, what action ID a tap reports on each platform, and whether a launching tap reaches the listener are decided by OneSignal and the OS.
+- **Ran by hand, not in CI**: react-native-onesignal 5.7.1 in an Expo release build on a Samsung Galaxy A14 against OneSignal's servers, on 2026-12-31. Permission read `not-determined`, then `authorized` once it was granted. The first `push.register()` came before OneSignal had made a subscription, so it had no endpoint and read `opted-out`; the `subscription-id` arrived by itself within 8 seconds, as `opted-in`. `optOut()` and `optIn()` reached Chime, and after `dispose()` its snapshot stayed.
+- **Did not run**: a push through FCM or APNs, a native token (Firebase was not configured), the permission dialog itself, and any iPhone, whose native bridge has no source in the package. Whether a foreground notification is shown or held, what action ID a tap reports on each platform, and whether a launching tap reaches the listener are decided by OneSignal and the OS.
 
 ## License
 
