@@ -1,5 +1,29 @@
 # Changelog
 
+## @priemskiyyy/chime 0.2.3 - 2026-12-31
+
+- Data of another JavaScript realm is data. A test in Jest runs in a realm of its own, so what `await response.json()` and `structuredClone()` give there comes from another one. `display`, `schedule` and `encodeEnvelope` refused it with `INVALID_PAYLOAD`. A finished app is hardly affected, because it has one realm. A Date and a class instance are refused as before.
+
+## @priemskiyyy/chime-expo 0.2.3 - 2026-12-31
+
+- No change of its own. It has the version of the others.
+
+## @priemskiyyy/chime-firebase 0.2.3 - 2026-12-31
+
+- No change of its own. It has the version of the others.
+
+## @priemskiyyy/chime-notifee 0.2.3 - 2026-12-31
+
+- No change of its own. It has the version of the others.
+
+## @priemskiyyy/chime-onesignal 0.2.3 - 2026-12-31
+
+- No change of its own. It has the version of the others.
+
+## @priemskiyyy/chime-react 0.2.3 - 2026-12-31
+
+- No change of its own. It has the version of the others.
+
 ## @priemskiyyy/chime-firebase 0.2.2 - 2026-12-30
 
 - It takes version 27 of `@react-native-firebase/app` and `@react-native-firebase/messaging` too. That one asks for more of the application: Android from API 24, Kotlin 2.4.0 or newer, and Firebase from the Swift Package Manager on iOS. With version 26 nothing changes.

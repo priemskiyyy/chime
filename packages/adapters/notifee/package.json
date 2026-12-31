@@ -1,6 +1,6 @@
 {
   "name": "@priemskiyyy/chime-notifee",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Notifee adapter for Chime: local display, channels, actions and interactions over the Notifee module you inject.",
   "type": "module",
   "license": "MIT",
