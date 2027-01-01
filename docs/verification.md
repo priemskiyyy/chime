@@ -205,7 +205,14 @@ Recorded on 2027-01-01 on a Samsung Galaxy A14 with Android 15, in a Release bui
 - A message with a `notification` payload, to the app in the background, was shown once, by Android. The background handler heard of it, `context.present` answered `UNSUPPORTED_OPERATION` and nothing was shown twice. A press on it opened the app and did not reach the consumer, as [the pair's page](adapters.md#send-data-only-messages-to-the-pair) says.
 - The first build crashed when it started, because R8 had removed a constructor that Notifee's WorkManager needs. A keep rule in `proguard-rules.pro` repaired it, see [Notifee's README](https://github.com/priemskiyyy/chime/blob/main/packages/adapters/notifee/README.md).
 
-**Not exercised:** an iPhone and APNs, the permission dialog (the permission was granted over adb), Doze, a force-stopped app, a token rotation, actions and replies.
+Later the same day, on the same phone with `@priemskiyyy/chime-firebase` and `@priemskiyyy/chime-notifee` 0.2.3:
+
+- **The permission dialog.** `permissions.request()` opened Android's own dialog. "Don't allow" resolved to `denied`, "Allow" to `authorized`. Before anyone was asked, Notifee read `denied` with `canAsk: "unknown"`, so an application that asks only at `not-determined` never asks on Android.
+- **A changed token.** After `deleteToken()` and `getToken()` of Firebase, `push` held the new endpoint without another `register()`, and a push to it arrived.
+- **Doze.** With the phone forced into deep idle, a data-only message with high priority reached the handler within about a second and was shown.
+- **A force-stopped app.** It got nothing, and a push sent meanwhile did not arrive after the app was opened again either. That is Android's rule.
+
+**Not exercised:** an iPhone and APNs, actions and replies.
 
 ## The world fuzz
 
