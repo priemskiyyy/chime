@@ -110,6 +110,25 @@ The core fails `display` and `schedule` with `PERMISSION_REQUIRED` when a read m
 
 **Evidence.** A display resolving means Notifee accepted it, not that anything is visible. Cancelling is not rolling back a delivery that already happened.
 
+**Expo release builds on Android.** Expo SDK 58 shrinks release builds with R8. Notifee 9.1.8 brings WorkManager 2.8.0 with Room 2.2.5, whose rules let R8 remove the constructor of its database, and the app then crashes when it starts: `Failed to create an instance of class androidx.work.impl.WorkDatabase`. Debug builds do not show it. Keep the constructor, in Expo through `expo-build-properties`, otherwise in `android/app/proguard-rules.pro`:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class * extends androidx.room.RoomDatabase { <init>(); }"
+          }
+        }
+      ]
+    ]
+  }
+}
+```
+
 ## Tests
 
 The adapter runs the Chime conformance suite, for iOS and Android and for the pair with a fake transport through `combine`, and its own tests against an in-process fake of the Notifee module. Its structural types are typechecked against `@notifee/react-native` 9.1.8. Where the mapping depends on behavior the declarations do not state, such as the iOS category replacement, the no-op settings call on iOS, the trigger conversion and entries without a notification, it follows Notifee's JavaScript and iOS native source as shipped in that package. That is reading, not running.
@@ -119,6 +138,7 @@ Ran:
 - Conformance and adapter tests against the fake module, including every `Platform.OS` value passed as a plain string, the Android options on iOS, the missing Android channel at construction, and a press delivered through the background slot after only `start()`.
 - Type checks against the pinned declarations, including negative checks for wrong inputs.
 - Lint and formatting.
+- By hand, not in CI, on 2027-01-01: the pair with Firebase on a Samsung Galaxy A14, see [the run](https://github.com/priemskiyyy/chime/blob/main/docs/verification.md#run-on-a-galaxy-with-real-pushes).
 
 Did not run:
 

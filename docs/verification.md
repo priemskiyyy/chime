@@ -45,14 +45,14 @@ Every adapter is tested against an in-process fake of its SDK, and its types are
 
 ## Every adapter
 
-| Adapter   | Conformance                                           | Fake modeled on                                          | Contract against the real SDK | Device run                       |
-| --------- | ----------------------------------------------------- | -------------------------------------------------------- | ----------------------------- | -------------------------------- |
-| Expo      | yes, iOS and Android with the native token service    | `expo-notifications` and `expo-task-manager`             | yes, with negative checks     | Android emulator only, see below |
-| Firebase  | yes, iOS and Android                                  | `@react-native-firebase/messaging`                       | yes, with negative checks     | never                            |
-| Notifee   | yes, iOS and Android, alone and with a fake transport | `@notifee/react-native`                                  | yes, with negative checks     | never                            |
-| OneSignal | yes, iOS                                              | `react-native-onesignal`, including bridge `null` values | yes, with negative checks     | by hand on a Galaxy A14, no push |
+| Adapter   | Conformance                                           | Fake modeled on                                          | Contract against the real SDK | Device run                        |
+| --------- | ----------------------------------------------------- | -------------------------------------------------------- | ----------------------------- | --------------------------------- |
+| Expo      | yes, iOS and Android with the native token service    | `expo-notifications` and `expo-task-manager`             | yes, with negative checks     | Android emulator only, see below  |
+| Firebase  | yes, iOS and Android                                  | `@react-native-firebase/messaging`                       | yes, with negative checks     | by hand as a pair on a Galaxy A14 |
+| Notifee   | yes, iOS and Android, alone and with a fake transport | `@notifee/react-native`                                  | yes, with negative checks     | by hand as a pair on a Galaxy A14 |
+| OneSignal | yes, iOS                                              | `react-native-onesignal`, including bridge `null` values | yes, with negative checks     | by hand on a Galaxy A14, no push  |
 
-Each fake follows the SDK version pinned in the root `package.json`. Conformance runs the configurations in each row. It runs Expo without a task manager, so Expo's background task is covered by the adapter's own tests and not by the suite. Firebase and Notifee have never been run together: Firebase's pairing tests use a stub presenter, Notifee's use a stub transport, and the packed-consumer check only typechecks the real pair.
+Each fake follows the SDK version pinned in the root `package.json`. Conformance runs the configurations in each row. It runs Expo without a task manager, so Expo's background task is covered by the adapter's own tests and not by the suite. In the tests Firebase and Notifee never run together: Firebase's pairing tests use a stub presenter, and Notifee's a fake transport. On a phone they did, see [the run](#run-on-a-galaxy-with-real-pushes).
 
 ## Native evidence
 
@@ -60,7 +60,7 @@ Each fake follows the SDK version pinned in the root `package.json`. Conformance
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Expo, iOS                         | Fake-SDK tests and contracts against the pinned declarations. The Metro export gate bundles the example. The Expo lab was built for the iOS simulator on 2026-09-29, and a Release build of the Relay example ran on an iOS 26.5 simulator (iPhone 17e) on 2026-10-02. | Exercised on a simulator, see [the run below](#run-on-an-ios-simulator), and on [an iPhone 12 Pro](#run-on-two-phones). Not run through APNs, or with a push token. |
 | Expo, Android                     | Fake-SDK tests and contracts. Metro export. A Release build of the Relay example ran on an Android 16 emulator on 2026-10-02.                                                                                                                                          | Exercised on an emulator, see [the run below](#run-on-an-android-emulator), and on [a Samsung Galaxy A14](#run-on-two-phones). No push.                             |
-| Firebase 27.2.0 and Notifee 9.1.8 | Fake-SDK tests and contracts against the pinned declarations.                                                                                                                                                                                                          | Not run. Credentials and native configuration are required.                                                                                                         |
+| Firebase 27.2.0 and Notifee 9.1.8 | Fake-SDK tests and contracts against the pinned declarations.                                                                                                                                                                                                          | [Real pushes on a Galaxy A14](#run-on-a-galaxy-with-real-pushes), by hand. No iPhone.                                                                               |
 | OneSignal 5.5.14                  | Fake-SDK tests and contracts against the pinned declarations.                                                                                                                                                                                                          | With 5.7.1 by hand on a Galaxy A14: permission, subscription, opting out and in. No push through FCM or APNs.                                                       |
 
 Where a mapping follows an SDK's JavaScript or native source, such as Expo's token events, Notifee's category replacement or React Native Firebase's registration, the adapter README says so. That is reading, not running.
@@ -190,6 +190,22 @@ Recorded on 2026-12-30 on the same two phones. The Relay example was built from 
 **On the Galaxy alone:** the first `request()` showed the system prompt, and the app read `authorized` after it. The button Open was handled once. Killed and opened again, the app handled nothing a second time.
 
 **Not tried with SDK 58:** a push, a background task, and everything else that this page lists for SDK 57 only.
+
+## Run on a Galaxy with real pushes
+
+Recorded on 2027-01-01 on a Samsung Galaxy A14 with Android 15, in a Release build with Expo SDK 58, React Native 0.88.2, `@react-native-firebase/messaging` 27.2.0 and `@notifee/react-native` 9.1.8, joined with `combine`. The pushes were data-only messages with high priority, sent through FCM's HTTP v1 API with an envelope from `encodeEnvelope`. By hand, and the app is not in this repository.
+
+| The app                | The push                                                                                        | A press on it                              |
+| ---------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| In front               | `received` 0.13 seconds after FCM accepted it, then shown by the `foreground` policy            | reached the consumer once                  |
+| In the background      | the background handler ran within 0.1 seconds, and `context.present` showed it                  | reached the consumer once                  |
+| Its process was killed | Android started the process, the handler ran after 0.5 seconds, and `context.present` showed it | started the app, reached the consumer once |
+
+- `push.register()` gave an `fcm-token` endpoint. One second later FCM answered 404 to a push to this new token, 17 seconds later it accepted one. A server that sends right after a registration should try again.
+- A message with a `notification` payload, to the app in the background, was shown once, by Android. The background handler heard of it, `context.present` answered `UNSUPPORTED_OPERATION` and nothing was shown twice. A press on it opened the app and did not reach the consumer, as [the pair's page](adapters.md#send-data-only-messages-to-the-pair) says.
+- The first build crashed when it started, because R8 had removed a constructor that Notifee's WorkManager needs. A keep rule in `proguard-rules.pro` repaired it, see [Notifee's README](https://github.com/priemskiyyy/chime/blob/main/packages/adapters/notifee/README.md).
+
+**Not exercised:** an iPhone and APNs, the permission dialog (the permission was granted over adb), Doze, a force-stopped app, a token rotation, actions and replies.
 
 ## The world fuzz
 
