@@ -122,10 +122,12 @@ Ran, from the repository root:
 - `eslint` and `prettier --check` on this package.
 - The SDK declarations and native sources in `node_modules` were read for the mappings above. They are reading, not a run.
 
+Ran by hand, not in CI, on 2027-01-01: the pair with Notifee on a Samsung Galaxy A14 with real FCM pushes, to an open app, to one in the background and to one whose process was gone, and a press on each, see [the run](https://github.com/priemskiyyy/chime/blob/main/docs/verification.md#run-on-a-galaxy-with-real-pushes).
+
 Did not run:
 
-- Any iOS or Android device or simulator. Nothing here establishes that a token is issued, that FCM or APNs delivers, that a background handler wakes a terminated app, that a notification is shown or suppressed, or what the permission prompt does.
-- Firebase paired with Notifee on a device. The paired test uses a stub presenter, not Notifee.
+- Any iPhone or simulator, and APNs.
+- This adapter without Notifee on a device, a token rotation, a force-stopped app and Doze.
 - The packed consumer, mutation and Metro bundle checks of the repository's release gate.
 - The behavior of FCM and APNs described in the caveats beyond what the SDK declarations and sources state.
 
